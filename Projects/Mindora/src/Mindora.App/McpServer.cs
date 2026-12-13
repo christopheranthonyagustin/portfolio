@@ -276,6 +276,7 @@ public sealed class McpServer(QueryEngine engine, Store store, MindoraOptions op
             var r = await engine.RetrieveDetailedAsync(query, maxChars, request, ct, forceHybrid: mode == "hybrid");
             context = r.Context; form = r.Form; diag = r.Diagnostics;
             route = r.Trace.FirstOrDefault(l => l.StartsWith("route:", StringComparison.Ordinal))?[6..].Trim() ?? "hybrid";
+            if (diag.Route is { } dr && dr.StartsWith("RuntimeStatus", StringComparison.Ordinal)) route = dr;
         }
         else throw new ArgumentException("mode must be auto, hybrid, lexical or semantic");
         var results = context.Select(c => new
@@ -284,8 +285,8 @@ public sealed class McpServer(QueryEngine engine, Store store, MindoraOptions op
             lexical_score = c.LexicalScore is { } ls ? Math.Round(ls, 4) : (double?)null,
             semantic_score = c.DenseScore is { } ds ? Math.Round(ds, 4) : (double?)null,
             retriever = c.Retriever.Length == 0 ? null : c.Retriever,
-            id = "chunk:" + c.ChunkId,
-            source = "source:" + c.SourceId,
+            id = c.ChunkId > 0 ? "chunk:" + c.ChunkId : c.SourceUri,
+            source = c.ChunkId > 0 ? "source:" + c.SourceId : c.SourceUri,
             title = c.Title,
             path = PathOf(c.SourceUri),
             url = engine.NoteLink(c.SourceUri),
@@ -334,11 +335,18 @@ public sealed class McpServer(QueryEngine engine, Store store, MindoraOptions op
     public async Task<string> VerifyAnswerAsync(string question, string answer, IReadOnlyCollection<string>? evidenceIds, bool includeChats, CancellationToken ct)
     {
         IReadOnlyList<RetrievedChunk> evidence;
+        List<string> missingIds = [];
         if (evidenceIds is { Count: > 0 })
         {
-            var ids = evidenceIds.Select(i => i.StartsWith("chunk:", StringComparison.Ordinal) && long.TryParse(i[6..], out var x) ? x : throw new ArgumentException("evidence_ids must be chunk ids (chunk:N): " + i)).ToList();
+            // runtime:health is the live health reading a search returned for a live operational question (remediation 2026-12-14).
+            var live = evidenceIds.Any(i => i == Mindora.Core.Retrieval.RuntimeStatus.SourceUri) && engine.LiveStatus is { } ls ? await ls(ct) : null;
+            var ids = evidenceIds.Where(i => i != Mindora.Core.Retrieval.RuntimeStatus.SourceUri)
+                .Select(i => i.StartsWith("chunk:", StringComparison.Ordinal) && long.TryParse(i[6..], out var x) ? x : throw new ArgumentException("evidence_ids must be chunk ids (chunk:N) or runtime:health: " + i)).ToList();
             var found = store.GetChunks(ids).ToDictionary(c => c.ChunkId);
             evidence = ids.Where(found.ContainsKey).Select(i => Mindora.Core.Security.UntrustedContent.Clean(found[i])).ToList();
+            if (live is not null) evidence = [live, .. evidence];
+            // An id that names no indexed passage is reported, not silently dropped (remediation 2026-12-14, P4).
+            missingIds = ids.Where(i => !found.ContainsKey(i)).Select(i => "chunk:" + i).ToList();
         }
         else
         {
@@ -353,6 +361,8 @@ public sealed class McpServer(QueryEngine engine, Store store, MindoraOptions op
         return JsonSerializer.Serialize(new
         {
             outcome = audit.Outcome.ToString(), audit.Issues, material_claims = audit.Material, supported_claims = audit.SupportedCount,
+            unknown_evidence_ids = missingIds.Count > 0 ? missingIds : null,
+            cited = audit.Claims.SelectMany(c => c.Citations).Distinct().ToList(),
             claims = audit.Claims.Select(c => new { c.Id, c.Text, c.Type, status = c.Status.ToString(), evidence = c.EvidenceChunkId is { } e ? "chunk:" + e : null, quote = c.EvidenceQuote, c.Overlap, c.Citations, c.Issues }),
             evidence = new { sufficiency = audit.Evidence.Sufficiency.ToString(), audit.Evidence.Coverage, audit.Evidence.Missing, audit.Evidence.Conflicts, possible_conflicts = audit.Evidence.PossibleConflicts, audit.Evidence.Reasons,
                 items = audit.Evidence.Items.Select(i => new { id = "chunk:" + i.ChunkId, source = "source:" + i.SourceId, path = PathOf(i.SourceUri), i.Title, i.Location, i.SourceType, i.Status, i.Authority, i.Classification, i.Freshness, i.Relevance, i.Quality, i.SourceModified, i.Ingested, i.Version, i.Retriever, i.Notes }) },

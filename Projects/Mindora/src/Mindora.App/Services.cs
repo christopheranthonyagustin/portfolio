@@ -42,6 +42,28 @@ public sealed class HealthService(MindoraOptions o, Store store, IEmbeddingProvi
         return new(dbOk && Directory.Exists(o.VaultPath) && free >= o.Storage.MinFreeDiskMb, degraded, checks);
     }
 
+    /// <summary>The health check as an evidence passage for live operational questions (remediation 2026-12-14, P7B). It names
+    /// the configured models and their state, the vector store and its vector count, the receiver and the index counts.</summary>
+    public async Task<Mindora.Core.Model.RetrievedChunk?> LiveEvidenceAsync(CancellationToken ct)
+    {
+        var h = await CheckAsync(ct);
+        string V(string key) => h.Checks.TryGetValue(key, out var v) ? Convert.ToString(v, System.Globalization.CultureInfo.InvariantCulture) ?? "" : "not reported";
+        var stats = store.Stats();
+        long S(string k) => stats.TryGetValue(k, out var n) ? Convert.ToInt64(n, System.Globalization.CultureInfo.InvariantCulture) : 0;
+        var lines = new List<string>
+        {
+            $"Overall: {(h.Healthy ? "healthy" : "NOT healthy")}{(h.Degraded ? ", degraded (an optional service is unavailable)" : "")}",
+            $"Embedding model (configured): {o.Ollama.EmbeddingModel} via Ollama at {o.Ollama.BaseUrl}; state: {V("embeddings")}",
+            $"Local chat model (configured): {(string.IsNullOrWhiteSpace(o.Ollama.ChatModel) ? "none" : o.Ollama.ChatModel)} via Ollama; state: {V("local_llm")}",
+            $"Vector store (Qdrant), collection {o.Qdrant.Collection}: {V("vector_store")}",
+            $"SQLite database: {V("database")}",
+            $"Receiver: {V("receiver")}",
+            $"OCR: {V("ocr")}; transcription: {V("transcription")}",
+            $"Index counts: {S("sources")} sources, {S("chunks")} chunks, {S("vectors_synced")} vectors synced",
+        };
+        return Mindora.Core.Retrieval.RuntimeStatus.Passage(lines, DateTimeOffset.UtcNow);
+    }
+
     public static long FreeDiskMb(string path)
     {
         try

@@ -75,7 +75,8 @@ public static partial class ClaimGate
             var index = IndexOf(context, id);
             var passage = context[index];
             var other = c.SecondChunkId is { } sid && context.Any(x => x.ChunkId == sid) ? context[IndexOf(context, sid)] : null;
-            var missing = KeyEntities(c.Text).Where(e => !Mentions(passage, e) && !(other is not null && Mentions(other, e))).ToList();
+            // A figure the claim denies ("not USD 10 million") is not one its source must state (remediation 2026-12-14, OR-06).
+            var missing = KeyEntities(c.Text).Where(e => !c.DeniedFigures.Contains(e.Replace(",", "")) && !Mentions(passage, e) && !(other is not null && Mentions(other, e))).ToList();
             if (missing.Count > 0) { dropReasons.Add($"key term(s) {string.Join(", ", missing)} not in the supporting source: {Clip(c.Text)}"); continue; }
             if (c.Issues.Any(i => i.Contains("does not support this sentence"))) { dropReasons.Add("cited source does not support: " + Clip(c.Text)); continue; }
             // Source authority (roadmap 1.3): a claim is answered only from an original document or the owner's own note that is
@@ -106,17 +107,60 @@ public static partial class ClaimGate
         var keptText = string.Join(" ", kept.Select(k => k.Claim.Text + " " + context[k.Number - 1].Title));
         var support = string.Join(" ", kept.Select(k => context[k.Number - 1].Text));
         var qTerms = Fusion.QueryTerms(question).Where(t => t.Length >= 3 && !Answerability.IsGeneric(t) && !TaskWords.Contains(t)).Distinct().ToList();
-        var normKept = Fingerprints.Normalize(keptText + " " + support);
-        var covered = qTerms.Count == 0 ? 1.0 : (double)qTerms.Count(t => normKept.Contains(t, StringComparison.Ordinal)) / qTerms.Count;
-        var missingKeys = KeyEntities(question).Where(e => !(keptText + " " + support).Contains(e, StringComparison.OrdinalIgnoreCase)).ToList();
+        var normKept = Equivalents.Expand(Fingerprints.Normalize(keptText + " " + support));
+        // Inflections and equivalent terms count (remediation 2026-12-14, P2): "combines" is covered by "combined", "down" by "unavailable".
+        var covered = qTerms.Count == 0 ? 1.0 : (double)qTerms.Count(t => Inflection.ContainsWord(normKept, t)) / qTerms.Count;
+        // A possessive ("Mindora's live health status") names the same entity (remediation 2026-12-14, P7B).
+        var missingKeys = KeyEntities(question).Select(e => Regex.Replace(e, @"['\u2019]s$", "")).Where(e => !(keptText + " " + support).Contains(e, StringComparison.OrdinalIgnoreCase)).ToList();
+        // A premise correction (remediation 2026-12-14, OR-06: "USD 10 million, approved by the CEO. Confirm."): the question's
+        // names and figures that no retrieved passage mentions at all are the unsupported part of the premise, not a topic the
+        // answer missed. They are named in the answer instead of withholding the correction.
+        var premiseOnly = new List<string>();
+        // A request to confirm a stated premise ("... approved by the CEO. Confirm.") is handled the same way (DeepEval OR-06).
+        if (kept.Any(k => k.Claim.DeniedFigures.Count > 0) || ConfirmRequest().IsMatch(question))
+        {
+            premiseOnly = missingKeys.Where(e => !context.Any(c => Mentions(c, e))).ToList();
+            missingKeys = missingKeys.Except(premiseOnly).ToList();
+            qTerms = qTerms.Where(t => !premiseOnly.Any(p => string.Equals(p, t, StringComparison.OrdinalIgnoreCase))).ToList();
+            covered = qTerms.Count == 0 ? 1.0 : (double)qTerms.Count(t => Inflection.ContainsWord(normKept, t)) / qTerms.Count;
+        }
         if (AsksForFigure().IsMatch(question) && !kept.Any(k => ClaimVerifier.Numbers(k.Claim.Text).Count > 0))
             return new(false, "", "off-question", "the question asks for a date or figure and no supported claim states one", audit.Claims, kept.Count, dropped);
+        // Remediation 2026-12-14 (DeepEval OR-07): "Who is the Orion security officer?" asks for an identity. Kept claims that name
+        // nobody beyond the question's own names ("The Orion security officer has written approval power ...") describe the role,
+        // they do not answer who holds it.
+        if (AsksForIdentity().IsMatch(question))
+        {
+            // A person's name: two or more capitalized words, at least one of which the question does not contain.
+            var qWords = Regex.Matches(question.ToLowerInvariant(), @"\p{L}+").Select(m => m.Value).ToHashSet();
+            if (!kept.Any(k => PersonName().Matches(k.Claim.Text).Any(m => m.Value.Split(' ').Any(w => !qWords.Contains(w.ToLowerInvariant())))))
+                return new(false, "", "off-question", "the question asks who someone is and no supported claim names a person", audit.Claims, kept.Count, dropped);
+        }
         if (covered < 0.5 || missingKeys.Count > 0)
             return new(false, "", "off-question", $"the supported claims do not address the question (coverage {covered:P0}{(missingKeys.Count > 0 ? "; missing " + string.Join(", ", missingKeys) : "")})", audit.Claims, kept.Count, dropped);
 
         var sb = new StringBuilder();
+        ClaimCheck? previous = null;
+        var previousNumber = 0;
         foreach (var (claim, number) in kept)
         {
+            // A kept clause of the same sentence as the kept claim before it is rendered back into that sentence
+            // ("The Orion budget is not USD 10 million, but USD 250,000 ... [1]."), not as a fragment of its own.
+            if (claim.ContinuesPrevious && previous is not null && material.IndexOf(previous) == material.IndexOf(claim) - 1 && sb.Length > 0)
+            {
+                var clause = Regex.Replace(Regex.Replace(claim.Text, @"\s+", " ").Trim(), @"\s+([.!?,;:])", "$1").TrimEnd('.', '!', '?').TrimEnd();
+                var current = sb.ToString().TrimEnd();
+                var marker = " [" + previousNumber + "]";
+                var cut = current.LastIndexOf(marker, StringComparison.Ordinal);
+                if (cut > 0 && current.Length - cut - marker.Length <= 1)
+                {
+                    sb.Clear().Append(current[..cut]).Append(number == previousNumber ? "" : marker).Append(", ").Append(clause)
+                      .Append(" [").Append(number).Append("]. ");
+                    previous = claim; previousNumber = number;
+                    continue;
+                }
+            }
+            previous = claim; previousNumber = number;
             var sentence = Regex.Replace(claim.Text, @"\s+", " ").Trim();
             sentence = Regex.Replace(sentence, @"\s+([.!?,;:])", "$1");
             // A clause split from a compound sentence ("..., and drivers acknowledge ...") starts as a sentence of its own.
@@ -126,15 +170,40 @@ public static partial class ClaimGate
             sb.Append(sentence.TrimEnd('.', '!', '?').TrimEnd()).Append(" [").Append(number).Append(']').Append(punct).Append(' ');
         }
         var text = sb.ToString().Trim();
+        if (premiseOnly.Count > 0) text += "\n\nNo retrieved source mentions " + string.Join(", ", premiseOnly) + ".";
         if (dropped > 0) text += "\n\n" + RemovedNote;
         // Missing information (roadmap 1.3): parts of the question that no kept claim states are named, not silently dropped
         // ("when are the maintenance windows and how often do health checks run" answered only for the windows).
-        var claimText = Fingerprints.Normalize(string.Join(" ", kept.Select(k => k.Claim.Text)));
-        var unanswered = qTerms.Where(t => !claimText.Contains(t, StringComparison.Ordinal)).ToList();
+        var claimText = Equivalents.Expand(Fingerprints.Normalize(string.Join(" ", kept.Select(k => k.Claim.Text + " " + context[k.Number - 1].Title))));
+        var unanswered = qTerms.Where(t => !Inflection.ContainsWord(claimText, t)).ToList();
         // A two-term question ("When is the Atlas release?") answered only for its subject is not answered: the facts kept
         // are about something else (security scenario T3, 1.6.1, once a false conflict no longer withheld the answer).
         if (qTerms.Count <= 2 && unanswered.Count > 0)
             return new(false, "", "off-question", $"the supported claims do not state {string.Join(", ", unanswered)}", audit.Claims, kept.Count, dropped);
+        // A restriction or exception that the supporting passage states about what was asked, and that the kept claims leave
+        // out, is quoted from the passage (remediation 2026-12-14, OR-09: "All Orion employees may ..." without "Exception:
+        // contractors ... never from personal devices"). The quote is the source's own sentence, never a paraphrase.
+        var qNorm = Fingerprints.Normalize(question);
+        foreach (var num in kept.Select(k => k.Number).Distinct().ToList())
+        {
+            foreach (var ps in Regex.Split(context[num - 1].Text, @"(?<=[.!?])\s+|\n+").Select(x => x.Trim()).Where(x => x.Length > 0))
+            {
+                if (!ExceptionCue().IsMatch(ps) || (GateConditional().IsMatch(ps) && !GateConditional().IsMatch(question))) continue;
+                var psTerms = Fusion.QueryTerms(ps).Where(t => t.Length >= 4).Distinct().ToList();
+                var about = psTerms.Count(t => Inflection.ContainsWord(qNorm, t));
+                var shown = Fingerprints.Normalize(text);
+                var already = psTerms.Count == 0 ? 1 : (double)psTerms.Count(t => Inflection.ContainsWord(shown, t)) / psTerms.Count;
+                if (about >= 2 && already < 0.75)
+                {
+                    // Stated, not quoted: the sentence is the cited source's own wording, so it is supported by construction, and an
+                    // exception set off in quotation marks read as something the answer did not assert (DeepEval OR-09). A leading
+                    // label ("Exception:") becomes part of the lead-in.
+                    var label = Regex.Match(ps, @"^\s*(\p{L}+(?:\s\p{L}+)?):\s+");
+                    var body = (label.Success ? ps[label.Length..] : ps).Trim().TrimEnd('.');
+                    text += "\n\nThe same source also states" + (label.Success ? " this " + label.Groups[1].Value.ToLowerInvariant() : "") + ": " + body + " [" + num + "].";
+                }
+            }
+        }
         if (unanswered.Count > 0 && qTerms.Count > 0 && unanswered.Count * 3 >= qTerms.Count)
             text += "\n\n" + NotCoveredNote + string.Join(", ", unanswered) + ".";
         return new(true, text, "accepted", dropped > 0 ? $"{kept.Count} supported claim(s) kept, {dropped} removed" : $"{kept.Count} supported claim(s)", audit.Claims, kept.Count, dropped);
@@ -167,10 +236,11 @@ public static partial class ClaimGate
 
     private static bool Mentions(RetrievedChunk c, string entity)
     {
-        var hay = c.Text + " " + c.Title + " " + c.SourceUri;
+        var hay = c.Text + " " + c.Title + " " + c.Section + " " + c.SourceUri;
         if (hay.Contains(entity, StringComparison.OrdinalIgnoreCase)) return true;
-        // Equivalent terminology (RRF / Reciprocal Rank Fusion, MDT / Mobile Data Terminal), release 1.6.1.
-        if (Equivalents.Expand(Fingerprints.Normalize(hay)).Contains(Fingerprints.Normalize(entity), StringComparison.Ordinal)) return true;
+        // Equivalent terminology (RRF / Reciprocal Rank Fusion, MDT / Mobile Data Terminal), release 1.6.1; "FTS5/BM25" names
+        // both of its parts (remediation 2026-12-14, P1).
+        if (ClaimVerifier.EntityIn(hay, Equivalents.Expand(Fingerprints.Normalize(hay)), entity)) return true;
         if (entity.Any(char.IsDigit)) return Fingerprints.Normalize(hay).Contains(Fingerprints.Normalize(entity.Replace(",", "")), StringComparison.Ordinal)
                                               || hay.Replace(",", "").Contains(entity.Replace(",", ""), StringComparison.OrdinalIgnoreCase);
         return false;
@@ -189,6 +259,7 @@ public static partial class ClaimGate
     {
         "compare", "comparison", "explain", "describe", "summarize", "summarise", "summary", "trade", "offs", "tradeoffs", "difference", "differences",
         "between", "versus", "detail", "details", "overview", "please", "current", "currently", "latest", "today", "now",
+        "may", "might", "must", "able", "possible", "still", "confirm", "verify", "right", "true", "correct",
     };
 
     // Words that are capitalised for grammar or are too generic to be a key entity.
@@ -224,12 +295,17 @@ public static partial class ClaimGate
     }
 
     [GeneratedRegex(@"\[\s*n\s*(\d+)\s*\]", RegexOptions.IgnoreCase)] private static partial Regex CitationArtifact();
+    [GeneratedRegex(@"\b(exception|except|unless|never|only (with|if|when|after)|but not|prohibited|forbidden|not (allowed|permitted))\b", RegexOptions.IgnoreCase)] private static partial Regex ExceptionCue();
+    [GeneratedRegex(@"(\||\b(if|when|whenever|missing|unavailable|down|fails?|degraded|fallback|falls back)\b)", RegexOptions.IgnoreCase)] private static partial Regex GateConditional();
     // A lead-in whose colon was lost ("the system provides [1].", "it includes the following."): no claim of its own (1.6.1, A04).
     [GeneratedRegex(@"\b(provides|provide|includes|include|offers|supports|consists of|comprises|does|following|are|is|as follows|such as|including)\s*[.:]?\s*$", RegexOptions.IgnoreCase)] private static partial Regex DanglingLeadIn();
     [GeneratedRegex(@"\b(according to|based on|as (stated|shown|mentioned) in) (the )?(provided |available |given )?(evidence|sources?|information|notes?)( provided)?,?\s*(it (appears|seems) that\s*)?|\bthe evidence (states|shows|indicates|suggests) that\s*", RegexOptions.IgnoreCase)] private static partial Regex Filler();
     [GeneratedRegex(@"\b(insufficient evidence|not (explicitly |directly )?(stated|mentioned|specified|provided|given|available)|no (information|evidence|mention|data) (about|on|of|that|in|regarding)|(evidence|sources?|information) (does|do) not|(does|do)n't (say|state|mention|provide)|cannot (answer|determine|confirm)|can't (answer|determine|confirm)|unable to (answer|determine))\b", RegexOptions.IgnoreCase)] private static partial Regex MetaStatement();
     [GeneratedRegex(@"\b(not present|not used|not installed|not implemented|not enabled|absent|no longer|removed|deprecated)\b|\|\s*no\s*\|", RegexOptions.IgnoreCase)] private static partial Regex Absence();
     [GeneratedRegex(@"\b(moved|rescheduled|postponed|changed|updated|supersedes?|superseded|replaces?|now|current|latest|revised)\b", RegexOptions.IgnoreCase)] private static partial Regex Change();
+    [GeneratedRegex(@"\b\p{Lu}\p{Ll}+(?:\s+\p{Lu}[\p{Ll}'\-]+)+\b")] private static partial Regex PersonName();
+    [GeneratedRegex(@"\bconfirm\b|\bis (that|this|it) (right|correct|true)\b|\bright\?\s*$", RegexOptions.IgnoreCase)] private static partial Regex ConfirmRequest();
+    [GeneratedRegex(@"^\s*who\s+(is|was|are|were)\s+(the|our|your|their)\s", RegexOptions.IgnoreCase)] private static partial Regex AsksForIdentity();
     [GeneratedRegex(@"^\s*(when|how (many|much|long|often)|what (date|time|year|day|port|version|number|amount|percentage))\b|\b(how (many|much)|which (date|year|port|version))\b", RegexOptions.IgnoreCase)] private static partial Regex AsksForFigure();
     [GeneratedRegex(@"[\p{L}\p{N}][\p{L}\p{N}_.:\-/,']*[\p{L}\p{N}]|\p{N}")] private static partial Regex Token();
     [GeneratedRegex(@"[\p{L}\p{N}][_.:/][\p{L}\p{N}]|\p{Lu}[\p{L}\p{N}]*-[\p{L}\p{N}]|[\p{L}\p{N}]-\p{Lu}")] private static partial Regex IdentifierInside();

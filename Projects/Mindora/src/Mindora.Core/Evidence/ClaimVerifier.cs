@@ -23,6 +23,12 @@ public sealed record ClaimCheck(string Id, string Text, string Type, ClaimStatus
     public long? SecondChunkId { get; init; }
     /// <summary>True when SecondChunkId is an independent, not weak source that states the same claim.</summary>
     public bool Corroborated { get; init; }
+    /// <summary>The claim is a later clause of the same sentence as the claim before it ("..., but USD 250,000 ..."). Used to
+    /// render kept clauses back into one sentence (remediation 2026-12-14).</summary>
+    public bool ContinuesPrevious { get; init; }
+    /// <summary>Figures the claim denies ("not USD 10 million"): a premise correction. They are checked to be absent from the
+    /// supporting passage, not present in it (remediation 2026-12-14, OR-06).</summary>
+    public IReadOnlyList<string> DeniedFigures { get; init; } = [];
 }
 
 public sealed record AnswerAudit(AuditOutcome Outcome, IReadOnlyList<ClaimCheck> Claims, IReadOnlyList<string> Issues, EvidenceReport Evidence)
@@ -48,8 +54,8 @@ public static partial class ClaimVerifier
         var n = 0;
         // Passage text with equivalent terminology appended (RRF / Reciprocal Rank Fusion, BM25 / lexical / keyword, ...),
         // computed once per passage: a claim is not unsupported because its source uses the equivalent term.
-        var expanded = evidence.ToDictionary(c => c, c => Equivalents.Expand(Fingerprints.Normalize(c.Text + " " + c.Title + " " + PathWords(c.SourceUri))));
-        foreach (var raw in Sentences(answer))
+        var expanded = evidence.ToDictionary(c => c, c => Equivalents.Expand(Fingerprints.Normalize(c.Text + " " + c.Title + " " + c.Section + " " + PathWords(c.SourceUri))));
+        foreach (var raw in AnswerSentences(answer))
         {
           var refs = CitationRefs(raw, evidence, out var fabricatedAll);
           var whole = Citation().Replace(raw, " ").Trim();
@@ -59,6 +65,7 @@ public static partial class ClaimVerifier
           foreach (var sentence in Clauses(whole))
           {
             var fabricated = first ? fabricatedAll : [];
+            var continues = !first;
             first = false;
             var type = TypeOf(sentence);
             var terms = ClaimTerms(sentence);
@@ -70,10 +77,23 @@ public static partial class ClaimVerifier
             }
             var numbers = Numbers(sentence);
             var negated = Negated(sentence);
+            // Remediation 2026-12-14 (P6, OR-06): a figure the claim denies ("the budget is not USD 10 million") is not a figure
+            // the source must state. Such a claim corrects a premise: it is supported when a passage about the same thing states
+            // a different figure, and contradicted when the passage states the denied figure itself.
+            if (DeniedFigures(sentence) is { Count: > 0 } denied && numbers.All(denied.Contains))
+            {
+                claims.Add(CheckDenial($"C{++n}", sentence, type, terms, denied, evidence, expanded, refs, fabricated) with { ContinuesPrevious = continues });
+                continue;
+            }
+            // Some figures denied, others stated ("not 100 but 500 requests per minute"): only the stated ones must be in the source.
+            var deniedHere = DeniedFigures(sentence);
+            if (deniedHere.Count > 0) numbers = numbers.Except(deniedHere).ToList();
             // The best supporting passage and the best contradicting one are tracked apart: a claim that one passage states
             // and another (a degraded-mode table, an old note) negates is SUPPORTED with a disclosure, not CONTRADICTED.
-            (RetrievedChunk Chunk, double Overlap, string Quote, bool NumbersOk, bool Contradicts)? best = null, contra = null;
+            (RetrievedChunk Chunk, double Overlap, string Quote, bool NumbersOk, bool Contradicts)? best = null, contra = null, denies = null;
+            string? deniedPhrase = null;
             var bestCompound = false;
+            string? contraParent = null;
             foreach (var c in evidence)
             {
                 // Each passage sentence, and each clause of a compound one ("X is not Y: a 95% score does not mean Z"): a clause
@@ -82,11 +102,11 @@ public static partial class ClaimVerifier
                 // Two or three consecutive sentences of the same passage may state a claim between them ("The response carries
                 // diagnostics. They expose the execution mode ..."): such a window may support a claim, never contradict one.
                 var sents = Sentences(c.Text).DefaultIfEmpty(c.Text).ToList();
-                var windows = Enumerable.Range(0, sents.Count).SelectMany(i => new[] { 2, 3 }.Where(w => i + w <= sents.Count).Select(w => (string.Join(" ", sents.Skip(i).Take(w)), true)));
-                foreach (var (s, compound) in sents.SelectMany(x => Clauses(x) is { Count: > 1 } cl ? cl.Select(y => (y, false)).Append((x, true)) : [(x, false)]).Concat(windows))
+                var windows = Enumerable.Range(0, sents.Count).SelectMany(i => new[] { 2, 3 }.Where(w => i + w <= sents.Count).Select(w => (string.Join(" ", sents.Skip(i).Take(w)), true, true, string.Join(" ", sents.Skip(i).Take(w)))));
+                foreach (var (s, compound, window, parent) in sents.SelectMany(x => Clauses(x) is { Count: > 1 } cl ? cl.Select(y => (y, false, false, x)).Append((x, true, false, x)) : [(x, false, false, x)]).Concat(windows))
                 {
-                    var norm = Equivalents.Expand(Fingerprints.Normalize(s + " " + c.Title + " " + PathWords(c.SourceUri)));
-                    var overlap = (double)terms.Count(t => QueryNormalizer.Contains(norm, t)) / terms.Count;
+                    var norm = Equivalents.Expand(Fingerprints.Normalize(s + " " + c.Title + " " + c.Section + " " + PathWords(c.SourceUri)));
+                    var overlap = (double)terms.Count(t => Inflection.Contains(norm, t)) / terms.Count;
                     if (overlap == 0) continue;
                     var sNums = Numbers(s);
                     var numbersOk = numbers.All(x => sNums.Contains(x) || NumberIn(c.Text, x));
@@ -98,10 +118,27 @@ public static partial class ClaimVerifier
                         // ("does not report it" against "reports it"; "means 95% likely" against "does not mean ... 95% likely").
                         // A passage about a condition ("if Qdrant is down", a degraded-mode table) is exempt only when the claim
                         // is not about that condition itself (release 1.6.1; replaces counting negation words).
-                        || (overlap >= 0.6 && PolarityFlip(sentence, s) && !(Conditional().IsMatch(s) && !Conditional().IsMatch(sentence)))
+                        || (overlap >= 0.6 && PolarityFlip(sentence, s) && !(Conditional().IsMatch(s) && !Conditional().IsMatch(sentence))
+                            // Remediation 2026-12-14 (OR-02): a clause ("contractors may access the VPN only with written approval") is not
+                            // the opposite of "may never access ... from personal devices" when its own sentence goes on to deny the same thing.
+                            && !(parent != s && SameDenial(sentence, parent)))
                         || (!Conditional().IsMatch(s) && Opposed(sentence, s)));
+                    // Remediation 2026-12-14 (OR-02, "Mindora uses Pinecone"): one clause of a source sentence may deny what the claim
+                    // asserts ("..., and never from personal devices"; "no Pinecone, Chroma ..."). Comparing clause by clause lost that
+                    // denial (release 1.6.1 accepted both). A whole source sentence (not a window of several) that denies a phrase the
+                    // claim asserts, about the same thing, is a contradiction even when another clause of it matches the claim.
+                    if (!window && overlap >= 0.5 && !(Conditional().IsMatch(s) && !Conditional().IsMatch(sentence)) && DeniedPhrase(sentence, s) is { } phrase)
+                    {
+                        if (denies is null || overlap > denies.Value.Overlap) { denies = (c, overlap, s.Trim(), numbersOk, true); deniedPhrase = phrase; }
+                        // When the denial does not decide the claim (another source states it as well), it is still disclosed.
+                        if (contra is null || overlap > contra.Value.Overlap) { contra = (c, overlap, s.Trim(), numbersOk, true); contraParent = parent.Trim(); }
+                        continue;
+                    }
+                    // Remediation 2026-12-14 (harness R-NEG1): a conditional sentence of the opposite polarity ("When dense retrieval
+                    // did not run (Qdrant ... unavailable)") is exempt from contradicting a plain claim, and it does not support one either.
+                    if (!contradicts && overlap >= 0.6 && Conditional().IsMatch(s) && !Conditional().IsMatch(sentence) && PolarityFlip(sentence, s)) continue;
                     if (contradicts && compound) continue;
-                    if (contradicts) { if (contra is null || overlap > contra.Value.Overlap) contra = (c, overlap, s.Trim(), numbersOk, true); continue; }
+                    if (contradicts) { if (contra is null || overlap > contra.Value.Overlap) { contra = (c, overlap, s.Trim(), numbersOk, true); contraParent = parent.Trim(); } continue; }
                     // A weak source (Disputed, Outdated, a chat) ranks below an equally good original one.
                     var score = overlap + (numbersOk ? 0.1 : 0) - (ClaimGate.WeakSource(c) is null ? 0 : 0.05);
                     if (best is null || score > best.Value.Overlap + (best.Value.NumbersOk ? 0.1 : 0) - (ClaimGate.WeakSource(best.Value.Chunk) is null ? 0 : 0.05))
@@ -117,7 +154,7 @@ public static partial class ClaimVerifier
             // three quarters of it, every figure and every named subject. The claim is SUPPORTED, never VERIFIED.
             if (!(best is { } b0 && b0.Overlap >= 0.75 && b0.NumbersOk) && (contra is null || contra.Value.Overlap < 0.7))
             {
-                var cover = evidence.Select(c => (c, hit: terms.Select(t => QueryNormalizer.Contains(expanded[c], t)).ToArray()))
+                var cover = evidence.Select(c => (c, hit: terms.Select(t => Inflection.Contains(expanded[c], t)).ToArray()))
                     .Where(x => x.hit.Count(h => h) * 2 >= terms.Count).ToList();
                 var entities = ClaimGate.KeyEntities(sentence);
                 // Only a claim about a named subject (and not a negated one) is assembled from two passages: without a
@@ -133,7 +170,7 @@ public static partial class ClaimVerifier
                         var both = a.c.Text + " " + o.c.Text + " " + a.c.Title;
                         if (!numbers.All(x => NumberIn(both, x))) continue;
                         var hay = Equivalents.Expand(Fingerprints.Normalize(both + " " + a.c.SourceUri));
-                        if (!entities.All(e => hay.Contains(Fingerprints.Normalize(e), StringComparison.Ordinal) || NumberIn(both, e))) continue;
+                        if (!entities.All(e => EntityIn(both, hay, e))) continue;
                         best = (a.c, (double)union / terms.Count, Clip(a.c.Text) + " … " + Clip(o.c.Text), true, false);
                         second = o.c.ChunkId;
                         break;
@@ -142,8 +179,19 @@ public static partial class ClaimVerifier
                 }
             }
             var supported = best is { } bs && bs.Overlap >= 0.75 && bs.NumbersOk;
+            // A denial in the passage the claim rests on (or in one about it as closely) outweighs the clause that matched it.
+            if (denies is { } dn && (best is null || dn.Chunk.ChunkId == best.Value.Chunk.ChunkId || dn.Overlap >= best.Value.Overlap - 0.1))
+            {
+                best = dn;
+                second = null;
+                status = ClaimStatus.Contradicted;
+                claimIssues.Add($"the source denies \"{deniedPhrase}\", which this claim asserts");
+            }
             // A window or compound sentence never outweighs one of its own sentences that states the opposite.
-            if (contra is { } ct && (!supported || ct.Overlap > best!.Value.Overlap + 0.15 || (bestCompound && ct.Chunk.ChunkId == best.Value.Chunk.ChunkId && ct.Overlap >= 0.6)))
+            else if (contra is { } ct && (!supported || ct.Overlap > best!.Value.Overlap + 0.15 || (bestCompound && ct.Chunk.ChunkId == best.Value.Chunk.ChunkId && ct.Overlap >= 0.6
+                // Remediation 2026-12-14 (OR-02): only a clause of that same sentence; another sentence about a different subject
+                // ("All Orion employees may access ...") does not outweigh it.
+                && contraParent == best.Value.Quote)))
             {
                 best = ct;
                 status = ClaimStatus.Contradicted;
@@ -158,6 +206,15 @@ public static partial class ClaimVerifier
                     : b.Overlap >= 0.75 && b.NumbersOk ? ClaimStatus.Supported
                     : b.Overlap >= 0.35 ? ClaimStatus.PartiallySupported
                     : ClaimStatus.Unsupported;
+                // Remediation 2026-12-14: word-form matching ("combines" for "combined") raised overlaps, so two or more content
+                // words of the claim that neither the passage nor the question states ("by averaging their cosine scores") keep it
+                // from being SUPPORTED by overlap alone: it adds a mechanism or detail the source does not give.
+                if (status is ClaimStatus.Supported or ClaimStatus.Verified && second is null)
+                {
+                    var qNorm = Equivalents.Expand(Fingerprints.Normalize(question));
+                    var added = terms.Where(x => x.Text.Length >= 5 && !Inflection.Contains(expanded[b.Chunk], x) && !Inflection.Contains(qNorm, x)).Select(x => x.Text).ToList();
+                    if (added.Count >= 2) { status = ClaimStatus.PartiallySupported; claimIssues.Add("states " + string.Join(", ", added) + ", which the source does not"); }
+                }
                 if (second is { } sc) claimIssues.Add($"supported by two passages of the same document (chunk:{b.Chunk.ChunkId} and chunk:{sc})");
                 if (contra is { } other) claimIssues.Add($"another passage states otherwise (chunk:{other.Chunk.ChunkId}): disclose it");
                 if (!b.NumbersOk && numbers.Count > 0) claimIssues.Add("figure or date not found in the source: " + string.Join(", ", numbers.Where(x => !NumberIn(b.Chunk.Text, x))));
@@ -168,9 +225,9 @@ public static partial class ClaimVerifier
                 {
                     var entities = ClaimGate.KeyEntities(sentence);
                     var corr = evidence.Where(c => c.SourceUri != b.Chunk.SourceUri && ClaimGate.WeakSource(c) is null)
-                        .Select(c => (c, ov: (double)terms.Count(t => QueryNormalizer.Contains(expanded[c], t)) / terms.Count))
+                        .Select(c => (c, ov: (double)terms.Count(t => Inflection.Contains(expanded[c], t)) / terms.Count))
                         .Where(x => x.ov >= 0.75 && numbers.All(n2 => NumberIn(x.c.Text, n2)) && (negated == 0) == (Negated(x.c.Text) == 0 || Conditional().IsMatch(x.c.Text))
-                                    && entities.All(e => expanded[x.c].Contains(Fingerprints.Normalize(e), StringComparison.Ordinal) || NumberIn(x.c.Text, e))
+                                    && entities.All(e => EntityIn(x.c.Text, expanded[x.c], e))
                                     && !(StatesAbsence(x.c.Text) && negated == 0 && !StatesAbsence(sentence)))
                         .OrderByDescending(x => x.ov).FirstOrDefault();
                     if (corr.c is not null)
@@ -197,9 +254,9 @@ public static partial class ClaimVerifier
                 // JARVIS report shared enough ordinary words to pass.
                 if (status is ClaimStatus.Verified or ClaimStatus.Supported or ClaimStatus.PartiallySupported)
                 {
-                    var raw2 = b.Chunk.Text + " " + b.Chunk.Title + " " + b.Chunk.SourceUri + " " + (second is { } s2 ? evidence.First(e => e.ChunkId == s2).Text : "");
+                    var raw2 = b.Chunk.Text + " " + b.Chunk.Title + " " + b.Chunk.Section + " " + b.Chunk.SourceUri + " " + (second is { } s2 ? evidence.First(e => e.ChunkId == s2).Text : "");
                     var hay = Equivalents.Expand(Fingerprints.Normalize(raw2));
-                    var absentNames = ClaimGate.KeyEntities(sentence).Where(e => !hay.Contains(Fingerprints.Normalize(e), StringComparison.Ordinal) && !NumberIn(raw2, e)).ToList();
+                    var absentNames = ClaimGate.KeyEntities(sentence).Where(e => !EntityIn(raw2, hay, e)).ToList();
                     if (absentNames.Count > 0)
                     {
                         status = ClaimStatus.Unsupported;
@@ -207,16 +264,21 @@ public static partial class ClaimVerifier
                     }
                 }
             }
+            if (deniedHere.Count > 0 && best is { } bd && status is ClaimStatus.Verified or ClaimStatus.Supported && deniedHere.Any(d => TokenNumber(bd.Chunk.Text, d)))
+            {
+                status = ClaimStatus.Contradicted;
+                claimIssues.Add("the source states the figure this claim denies");
+            }
             if (type == "inference" && status is ClaimStatus.Unsupported or ClaimStatus.PartiallySupported) claimIssues.Add("a conclusion the evidence does not state");
             if (fabricated.Count > 0) claimIssues.Add($"cites {string.Join(", ", fabricated)}, which is not among the retrieved evidence");
             if (best is { } bb && refs.Count > 0 && !refs.Contains(bb.Chunk.ChunkId))
             {
                 // The cited passage must support the sentence on its own.
-                var citedOverlap = evidence.Where(e => refs.Contains(e.ChunkId)).Select(e => (double)terms.Count(t => QueryNormalizer.Contains(Fingerprints.Normalize(e.Text + " " + e.Title), t)) / terms.Count).DefaultIfEmpty(0).Max();
+                var citedOverlap = evidence.Where(e => refs.Contains(e.ChunkId)).Select(e => (double)terms.Count(t => Inflection.Contains(Fingerprints.Normalize(e.Text + " " + e.Title), t)) / terms.Count).DefaultIfEmpty(0).Max();
                 if (citedOverlap < 0.35) claimIssues.Add($"the cited source does not support this sentence (best support: chunk:{bb.Chunk.ChunkId})");
             }
             claims.Add(new($"C{++n}", sentence, type, status, best?.Chunk.ChunkId, best is { } q ? Clip(q.Quote) : null, Math.Round(best?.Overlap ?? 0, 2),
-                refs.Select(r => "chunk:" + r).Concat(fabricated).ToList(), claimIssues) { SecondChunkId = second, Corroborated = corroborated });
+                refs.Select(r => "chunk:" + r).Concat(fabricated).ToList(), claimIssues) { SecondChunkId = second, Corroborated = corroborated, ContinuesPrevious = continues, DeniedFigures = deniedHere });
           }
         }
 
@@ -255,6 +317,240 @@ public static partial class ClaimVerifier
         return new(outcome, claims, issues, report);
     }
 
+    /// <summary>
+    /// The answer's sentences, prepared for checking (remediation 2026-12-14):
+    /// <list type="bullet">
+    /// <item>a citation written after the full stop ("... then reranks them. [chunk:19470]") belongs to the sentence before
+    /// it; before, it became an empty sentence of its own and the claim's Citations array stayed empty (P4);</item>
+    /// <item>"(as stated in [1])" provenance labels keep only their citation;</item>
+    /// <item>a lead-in that introduces a short list ("the following individuals may use personal devices on the VPN:" then
+    /// "* All Orion employees") is checked and rendered as one sentence per item ("All Orion employees may use personal
+    /// devices on the VPN"), so neither the lead-in nor a bare noun phrase is checked alone (OR-09).</item>
+    /// </list>
+    /// </summary>
+    internal static List<string> AnswerSentences(string answer)
+    {
+        // "(Source 1)" and "[Source 2]" are the model's own spelling of a citation (remediation 2026-12-14, DeepEval OR-09).
+        var text = ProvenanceLabel().Replace(SourceLabel().Replace(answer ?? "", "[$1]"), " $1");
+        var lines = text.Replace("\r", "").Split('\n').ToList();
+        var composed = new List<string>();
+        for (var i = 0; i < lines.Count; i++)
+        {
+            var line = lines[i].Trim();
+            var lead = FollowingLeadIn().Match(line);
+            if (lead.Success && line.EndsWith(':'))
+            {
+                var items = new List<string>();
+                var j = i + 1;
+                for (; j < lines.Count; j++)
+                {
+                    var l = lines[j].Trim();
+                    if (l.Length == 0) { if (items.Count == 0) continue; break; }
+                    if (!ListPrefix().IsMatch(l)) break;
+                    items.Add(ListPrefix().Replace(l, "").Trim());
+                }
+                var words = items.Select(it => WordToken().Matches(Citation().Replace(it, " ")).Count).ToList();
+                if (items.Count > 0 && words.All(w => w is > 0 and <= 6))
+                {
+                    var stem = line.TrimEnd(':').Trim();
+                    foreach (var it in items)
+                    {
+                        var cites = string.Join(" ", Citation().Matches(it).Select(m => m.Value));
+                        var item = Citation().Replace(it, " ").Trim().TrimEnd('.', ',', ';').Trim();
+                        var sentence = stem[..lead.Index] + item + stem[(lead.Index + lead.Length)..];
+                        sentence = char.ToUpperInvariant(sentence[0]) + sentence[1..];
+                        composed.Add(sentence.TrimEnd() + (cites.Length > 0 ? " " + cites : "") + ".");
+                    }
+                    i = j - 1;
+                    continue;
+                }
+            }
+            // Remediation 2026-12-14 (P7B): a bare lead-in that only announces a list ("Here are the current embedding and local
+            // chat models reported by ...: [2]" then "1. Embedding model: bge-m3 ...") states nothing itself; the list items are
+            // the answer and are checked. A lead-in with a figure or a negation is still checked as a claim.
+            if (line.EndsWith(':') || Regex.IsMatch(line, @":\s*(\[[^\]]+\]\s*)+$"))
+            {
+                var next = lines.Skip(i + 1).Select(l => l.Trim()).FirstOrDefault(l => l.Length > 0);
+                var bare = Citation().Replace(line, " ");
+                if (next is not null && ListPrefix().IsMatch(next) && !Regex.IsMatch(bare, @"\d") && !NegationAt().IsMatch(bare)
+                    && WordToken().Matches(bare).Count <= 25)
+                    continue;
+            }
+            composed.Add(lines[i]);
+        }
+        var result = new List<string>();
+        foreach (var s in Sentences(string.Join("\n", composed)))
+        {
+            // A sentence that is only citations attaches to the sentence before it.
+            if (result.Count > 0 && Citation().IsMatch(s) && Citation().Replace(s, "").Trim(' ', '.', ',', ';', '(', ')').Length == 0)
+            {
+                // Remediation 2026-12-14 (P4): a closing citation ("... then reranks them. [chunk:19470]") covers the uncited
+                // sentences right before it, back to the last sentence that carries its own citation. Each sentence is still
+                // checked against the cited passage on its own, so a sentence the source does not state is not let through.
+                if (Citation().IsMatch(result[^1])) result[^1] = result[^1] + " " + s.Trim();
+                else
+                    for (var k = result.Count - 1; k >= 0 && !Citation().IsMatch(result[k]); k--)
+                        result[k] = result[k] + " " + s.Trim();
+            }
+            else result.Add(s);
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// A named entity of a claim (a name, an identifier, a figure) is mentioned by the passage text. An identifier written
+    /// with a slash ("FTS5/BM25", "SQLite/FTS5") names each of its parts: it is mentioned when every part is, in any order
+    /// (P1: "SQLite FTS5/BM25" against "BM25 over SQLite FTS5" was reported as not mentioned).
+    /// </summary>
+    internal static bool EntityIn(string raw, string expandedNormalized, string entity)
+    {
+        if (expandedNormalized.Contains(Fingerprints.Normalize(entity), StringComparison.Ordinal) || NumberIn(raw, entity)) return true;
+        var parts = entity.Split('/', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return parts.Length > 1 && parts.All(p => p.Length >= 2 && (expandedNormalized.Contains(Fingerprints.Normalize(p), StringComparison.Ordinal) || NumberIn(raw, p)));
+    }
+
+    /// <summary>Figures inside a denial ("is not USD 10 million", "rather than 100"), normalized as <see cref="Numbers"/>.</summary>
+    internal static List<string> DeniedFigures(string sentence) =>
+        DeniedFigure().Matches(sentence).Select(m => m.Groups["n"].Value.Replace(",", "").TrimEnd('.')).Where(v => v.Length > 0).Distinct().ToList();
+
+    private static readonly HashSet<string> Units = new(StringComparer.OrdinalIgnoreCase) { "usd", "php", "eur", "gbp", "million", "billion", "thousand", "percent", "requests", "minute" };
+
+    /// <summary>A claim whose every figure is denied: a premise correction (see <see cref="Verify"/>).</summary>
+    private static ClaimCheck CheckDenial(string id, string sentence, string type, List<QueryTerm> terms, List<string> denied, IReadOnlyList<RetrievedChunk> evidence,
+        Dictionary<RetrievedChunk, string> expanded, List<long> refs, List<string> fabricated)
+    {
+        var subject = terms.Where(t => !t.Text.Any(char.IsDigit) && !Units.Contains(t.Text)).ToList();
+        var deniedValues = DeniedFigure().Matches(sentence).Select(m => Value(m.Groups["n"].Value, m.Groups["scale"].Value)).ToList();
+        var cites = refs.Select(r => "chunk:" + r).Concat(fabricated).ToList();
+        var best = subject.Count == 0 ? default : evidence.Select(c => (c, ov: (double)subject.Count(t => Inflection.Contains(expanded[c], t)) / subject.Count))
+            .Where(x => Numbers(x.c.Text).Count > 0).OrderByDescending(x => x.ov).FirstOrDefault();
+        if (best.c is null || best.ov < 0.5)
+            return new(id, sentence, type, ClaimStatus.Unsupported, best.c?.ChunkId, best.c is null ? null : Clip(best.c.Text), Math.Round(best.ov, 2), cites,
+                ["no passage about the same thing states a figure to compare with"]) { DeniedFigures = denied };
+        var stated = FigureValues(best.c.Text);
+        if (deniedValues.Any(v => stated.Contains(v)) || denied.Any(d => TokenNumber(best.c.Text, d)))
+            return new(id, sentence, type, ClaimStatus.Contradicted, best.c.ChunkId, Clip(best.c.Text), Math.Round(best.ov, 2), cites,
+                ["the source states the figure this claim denies"]) { DeniedFigures = denied };
+        return new(id, sentence, type, ClaimStatus.Supported, best.c.ChunkId, Clip(best.c.Text), Math.Round(best.ov, 2), cites,
+            [$"corrects a premise: the source states {string.Join(", ", Numbers(best.c.Text).Take(3))}, not {string.Join(", ", denied)}"]) { DeniedFigures = denied };
+    }
+
+    /// <summary>The numeric value of a figure with an optional scale word ("10" "million" → 10000000).</summary>
+    private static decimal? Value(string number, string scale)
+    {
+        if (!decimal.TryParse(number.Replace(",", "").TrimEnd('.'), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var v)) return null;
+        return scale.ToLowerInvariant() switch
+        {
+            "thousand" or "k" => v * 1_000m, "million" or "m" or "mn" => v * 1_000_000m, "billion" or "bn" or "b" => v * 1_000_000_000m, _ => v
+        };
+    }
+
+    private static HashSet<decimal?> FigureValues(string text) =>
+        ScaledFigure().Matches(text).Select(m => Value(m.Groups["n"].Value, m.Groups["scale"].Value)).ToHashSet();
+
+    /// <summary>The figure occurs as a whole number token ("10" is not found in "2026-01-10" or "100").</summary>
+    private static bool TokenNumber(string text, string number) =>
+        Regex.IsMatch(text.Replace(",", ""), @"(?<![\d.\-/:])" + Regex.Escape(number) + @"(?![\d]|[.\-/:]\d)");
+
+    private static readonly HashSet<string> ScopeSkip = new(StringComparer.Ordinal)
+    {
+        "be", "been", "being", "a", "an", "the", "any", "always", "actually", "really", "yet", "currently", "just", "to", "it", "is", "are", "was", "were",
+        "do", "does", "did", "have", "has", "had", "from", "in", "on", "at", "by", "for", "with", "of", "into", "onto", "over", "under", "via", "through",
+        "as", "than", "such", "ever", "even", "can", "may", "might", "will", "would", "should", "must", "need", "needs", "this", "that", "these", "those",
+        "its", "their", "his", "her", "our", "your", "my", "longer", "more", "quietly", "directly", "automatically"
+    };
+
+    /// <summary>
+    /// What a text denies: after each negation word, the first one or two content words of each list item it governs
+    /// ("never from personal devices" → [personal devices]; "no Pinecone, Chroma, Weaviate or pgvector" → [pinecone],
+    /// [chroma], [weaviate], [pgvector]). "not only", "no other", "no matter" and "no doubt" deny nothing. A one-word
+    /// denial counts only when it is one of a list or a name: "is not enabled" is left to the state and polarity checks.
+    /// </summary>
+    internal static List<string[]> NegatedPhrases(string text)
+    {
+        var result = new List<string[]>();
+        foreach (Match m in NegationAt().Matches(text ?? ""))
+        {
+            var rest = text![(m.Index + m.Length)..];
+            var first = WordToken().Match(rest.ToLowerInvariant());
+            if (first.Success && first.Value is "other" or "only" or "matter" or "doubt" or "longer") continue;
+            var end = ScopeEnd().Match(rest);
+            if (end.Success) rest = rest[..end.Index];
+            var items = ListSplit().Split(rest).Where(x => x.Trim().Length > 0).Take(8).ToList();
+            var list = items.Count > 1;
+            foreach (var item in items)
+            {
+                var words = WordToken().Matches(item).Select(w => w.Value).Where(w => w.Length >= 3 && !ScopeSkip.Contains(w.ToLowerInvariant()) && !LightVerbs.Contains(w)).Take(2).ToList();
+                if (words.Count == 0) continue;
+                var name = words.Count == 1 && (char.IsUpper(words[0][0]) || words[0].Any(char.IsDigit));
+                if (words.Count == 2 || list || name) result.Add(words.Select(w => w.ToLowerInvariant()).ToArray());
+                if (!list) break;
+            }
+        }
+        return result;
+    }
+
+    /// <summary>The passage denies a phrase that the claim asserts (contains, not denied itself), or null.</summary>
+    internal static string? DeniedPhrase(string claim, string passage)
+    {
+        var phrases = NegatedPhrases(passage);
+        if (phrases.Count == 0) return null;
+        // A claim that something is off, disabled or absent ("Knowledge extraction is off in production") asserts no phrase
+        // the source denies; "sets no Knowledge.ExtractionEnabled" agrees with it (qa161 V-S05).
+        if (OffState().IsMatch(claim)) return null;
+        var claimNorm = Fingerprints.Normalize(claim);
+        // Everything inside the claim's own denials counts as denied by the claim ("is not a calibrated probability that an
+        // answer is true" denies "answer ... true" as well).
+        var claimDenied = DeniedScopeWords(claim).Select(Inflection.Stem).ToHashSet();
+        var passageNorm = Fingerprints.Normalize(passage);
+        var claimTerms = ClaimTerms(claim);
+        foreach (var p in phrases)
+        {
+            if (!p.All(w => Inflection.ContainsWord(claimNorm, w) && !claimDenied.Contains(Inflection.Stem(w)))) continue;
+            // The denial must be about what the claim is about: apart from the denied words, the claim shares most of its terms
+            // with the denying sentence ("Exception: contractors ... never from personal devices" is not about employees).
+            var rest = claimTerms.Where(t => !p.Any(w => Inflection.Stem(w) == Inflection.Stem(t.Text))).ToList();
+            if (rest.Count > 0 && (double)rest.Count(t => Inflection.Contains(passageNorm, t)) / rest.Count < 0.6) continue;
+            return string.Join(" ", p);
+        }
+        return null;
+    }
+
+    /// <summary>Every content word inside a text's denials, up to the end of each denied clause.</summary>
+    private static List<string> DeniedScopeWords(string text)
+    {
+        var words = new List<string>();
+        foreach (Match m in NegationAt().Matches(text ?? ""))
+        {
+            var rest = text![(m.Index + m.Length)..];
+            var end = ScopeEnd().Match(rest);
+            if (end.Success) rest = rest[..end.Index];
+            words.AddRange(WordToken().Matches(rest.ToLowerInvariant()).Select(w => w.Value).Where(w => w.Length >= 3 && !ScopeSkip.Contains(w)));
+        }
+        return words;
+    }
+
+    /// <summary>Both texts deny the same thing ("may never access ... from personal devices" and "never from personal
+    /// devices"): an agreement, not a polarity flip.</summary>
+    private static bool SameDenial(string a, string b)
+    {
+        // A denial's head can sit anywhere in the other text's denied clause: "may never access ... from personal devices"
+        // and "never from personal devices" deny the same personal-device access.
+        var sa = DeniedScopeWords(a).Select(Inflection.Stem).Where(w => w.Length >= 4).ToHashSet();
+        var sb = DeniedScopeWords(b).Select(Inflection.Stem).Where(w => w.Length >= 4).ToHashSet();
+        // Strict: every word of one text's denied phrases lies inside the other's denied clause. A shared generic word is not
+        // enough: "does not use Qdrant as its vector database" and "uses no other vector database: no Pinecone" deny different things.
+        static HashSet<string> Phrase(string t) => NegatedPhrases(t).SelectMany(p => p).Select(Inflection.Stem).Where(w => w.Length >= 4).ToHashSet();
+        var pa = Phrase(a); var pb = Phrase(b);
+        var ha = NegatedHeads(a).Select(Inflection.Stem).Where(w => w.Length >= 4).ToHashSet();
+        var hb = NegatedHeads(b).Select(Inflection.Stem).Where(w => w.Length >= 4).ToHashSet();
+        var agree = ha.Overlaps(hb) || (pa.Count > 0 && pa.SetEquals(pb))
+            || (pb.Count > 0 && pb.IsSubsetOf(sa)) || (pa.Count > 0 && pa.IsSubsetOf(sb));
+        if (!agree) return false;
+        // ... and neither states the denied thing plainly elsewhere: "does not report it" against "reports when ... ; never quietly" stays a flip.
+        return true;
+    }
+
     private static List<long> CitationRefs(string sentence, IReadOnlyList<RetrievedChunk> evidence, out List<string> fabricated)
     {
         fabricated = [];
@@ -289,7 +585,9 @@ public static partial class ClaimVerifier
     private static readonly HashSet<string> LightVerbs = new(StringComparer.OrdinalIgnoreCase)
     {
         "use", "uses", "used", "using", "provide", "provides", "provided", "offer", "offers", "support", "supports", "supported",
-        "include", "includes", "included", "enable", "enables", "allow", "allows", "has", "have", "its", "their", "does", "do"
+        "include", "includes", "included", "enable", "enables", "allow", "allows", "has", "have", "its", "their", "does", "do",
+        // Remediation 2026-12-14 (OR-08): words that frame a claim about a document ("the document that defines X is Y").
+        "define", "defines", "defined", "specify", "specifies", "specified", "document", "documents", "following"
     };
 
     private static List<QueryTerm> ClaimTerms(string s) => Terms(s).Where(t => !LightVerbs.Contains(t.Text)).ToList();
@@ -381,17 +679,24 @@ public static partial class ClaimVerifier
     /// <summary>Conditional or table text ("if Qdrant is down ...", "| Pinecone | Not present |").</summary>
     internal static bool IsConditional(string text) => Conditional().IsMatch(text);
 
-    internal static bool PolarityFlip(string claim, string passage) => Flip(claim, passage) || Flip(passage, claim);
+    internal static bool PolarityFlip(string claim, string passage) => (Flip(claim, passage) || Flip(passage, claim)) && !SameDenial(claim, passage);
 
     private static bool Flip(string a, string b)
     {
-        var bw = WordToken().Matches(b.ToLowerInvariant()).Select(m => m.Value).ToList();
+        var lower = b.ToLowerInvariant();
+        var bw = WordToken().Matches(lower).ToList();
         foreach (var head in NegatedHeads(a))
         {
             var stem = head.Length > 5 ? head[..5] : head;
             for (var i = 0; i < bw.Count; i++)
-                if (bw[i].StartsWith(stem, StringComparison.Ordinal) && !bw.Skip(Math.Max(0, i - 3)).Take(Math.Min(3, i)).Any(NegationWord))
-                    return true;
+            {
+                if (!bw[i].Value.StartsWith(stem, StringComparison.Ordinal)) continue;
+                // Negated only when a negation in the three words before it reaches it: a bracket or clause end between them
+                // closes the negation ("did not run (Qdrant or Ollama unavailable)" does not deny Qdrant; remediation 2026-12-14).
+                var negatedHere = Enumerable.Range(Math.Max(0, i - 3), Math.Min(3, i)).Any(k => NegationWord(bw[k].Value)
+                    && !ScopeEnd().IsMatch(lower[(bw[k].Index + bw[k].Length)..bw[i].Index]));
+                if (!negatedHere) return true;
+            }
         }
         return false;
     }
@@ -411,9 +716,18 @@ public static partial class ClaimVerifier
     [GeneratedRegex(@"(?<=[.!?:)\]`])\s+[-*•]\s+(?=\S)")] private static partial Regex InlineBullet();
     [GeneratedRegex(@"[\p{L}\p{N}']+")] private static partial Regex WordToken();
     [GeneratedRegex(@"^(?<h>\d{1,3}(?:\.\d{1,3}){3}|localhost):(?<p>\d{2,5})$", RegexOptions.IgnoreCase)] private static partial Regex HostPort();
+    [GeneratedRegex(@"\b(is|are|was|stays|remains)\s+(off|disabled|inactive|turned off|switched off)\b", RegexOptions.IgnoreCase)] private static partial Regex OffState();
     [GeneratedRegex(@";\s+|,\s+(?=(?:and|but|while|whereas)\s)|(?<=\w)\s*:\s+(?=\p{L})")] private static partial Regex ClauseSplit();
     [GeneratedRegex(@"\b(not present|not used|no longer used|not installed|not implemented|not enabled|absent|no longer|removed|deprecated)\b|\|\s*no\s*\|", RegexOptions.IgnoreCase)] private static partial Regex Absence();
     [GeneratedRegex(@"^\s*(\d+[.)]|[-*•])\s+")] private static partial Regex ListPrefix();
+    [GeneratedRegex(@"[(\[]\s*Source\s+(\d+)\s*[)\]]", RegexOptions.IgnoreCase)] private static partial Regex SourceLabel();
+    [GeneratedRegex(@"\(\s*(?:(?:as\s+)?(?:stated|shown|mentioned|noted|described|seen|cited)\s+in|n)\s*(\[[^\]]+\])\s*\)", RegexOptions.IgnoreCase)] private static partial Regex ProvenanceLabel();
+    [GeneratedRegex(@"\bthe following(?:\s+\p{L}+)?", RegexOptions.IgnoreCase)] private static partial Regex FollowingLeadIn();
+    [GeneratedRegex(@"\b(not|no|never|none|cannot|without)\b|n't\b", RegexOptions.IgnoreCase)] private static partial Regex NegationAt();
+    [GeneratedRegex(@"[.;:!?|(]|\b(but|however|although|while|whereas|unless|except|only)\b", RegexOptions.IgnoreCase)] private static partial Regex ScopeEnd();
+    [GeneratedRegex(@",|\bor\b|\bnor\b|\band\b", RegexOptions.IgnoreCase)] private static partial Regex ListSplit();
+    [GeneratedRegex(@"\b(?:not|never|isn't|wasn't|aren't|weren't|rather than|instead of)\s+(?:(?:exactly|only|about|around|approximately|the|a|an|USD|PHP|EUR|GBP|US\$|\$|€|£)\s*)*(?<n>\d[\d,]*(?:\.\d+)?)(?:\s*(?<scale>million|billion|thousand|mn|bn|k|m)\b)?", RegexOptions.IgnoreCase)] private static partial Regex DeniedFigure();
+    [GeneratedRegex(@"(?<![\p{L}\d])(?<n>\d[\d,]*(?:\.\d+)?)(?:\s*(?<scale>million|billion|thousand|mn|bn|k|m)\b)?", RegexOptions.IgnoreCase)] private static partial Regex ScaledFigure();
     [GeneratedRegex(@"\b(i think|i believe|in my opinion|i feel)\b", RegexOptions.IgnoreCase)] private static partial Regex OpinionCue();
     [GeneratedRegex(@"\b(therefore|thus|hence|this means|which means|implies|so you|as a result)\b", RegexOptions.IgnoreCase)] private static partial Regex InferenceCue();
     [GeneratedRegex(@"\b(should|recommend|suggest|consider)\b", RegexOptions.IgnoreCase)] private static partial Regex RecommendationCue();

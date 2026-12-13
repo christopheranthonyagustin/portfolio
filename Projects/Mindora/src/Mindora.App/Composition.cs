@@ -101,7 +101,9 @@ public static class Composition
             var chat = string.IsNullOrWhiteSpace(o.Ollama.ChatModel) ? null : sp.GetRequiredService<IChatModel>();
             var hybrid = sp.GetRequiredService<HybridRetriever>();
             var links = sp.GetRequiredService<NoteLinks>();
-            return new QueryEngine(sp.GetRequiredService<IRetriever>(), chat, o.Retrieval, o.Agentic, store.TitleOrAliasMentioned, hybrid.ParentOf, links.For);
+            // Live operational questions read the health check directly (remediation 2026-12-14, P7B).
+            return new QueryEngine(sp.GetRequiredService<IRetriever>(), chat, o.Retrieval, o.Agentic, store.TitleOrAliasMentioned, hybrid.ParentOf, links.For)
+            { LiveStatus = ct => sp.GetRequiredService<HealthService>().LiveEvidenceAsync(ct) };
         });
         services.AddSingleton(sp => new PublishingPolicy(sp.GetRequiredService<MindoraOptions>().Publishing));
         services.AddSingleton<VaultWriter>();

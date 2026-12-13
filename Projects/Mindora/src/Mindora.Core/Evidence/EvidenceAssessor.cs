@@ -40,7 +40,10 @@ public sealed record EvidenceReport(EvidenceSufficiency Sufficiency, double Cove
 public static partial class EvidenceAssessor
 {
     private static readonly HashSet<string> Generic = new(StringComparer.OrdinalIgnoreCase)
-    { "tell", "show", "give", "list", "find", "explain", "describe", "know", "mindora", "please", "information", "details", "about" };
+    { "tell", "show", "give", "list", "find", "explain", "describe", "know", "mindora", "please", "information", "details", "about",
+      // Words that frame a question rather than name its subject (remediation 2026-12-14, P2: "what happens", "how does it handle").
+      "happen", "happens", "happened", "become", "becomes", "became", "different", "difference", "differences", "handle", "handles", "handled",
+      "still", "way", "ways", "work", "works", "able", "possible", "currently", "right", "true" };
 
     public static EvidenceReport Assess(string query, IReadOnlyList<RetrievedChunk> evidence, IReadOnlyDictionary<long, SourceInfo>? sources = null, DateTimeOffset? now = null, TermRarity? rarity = null)
     {
@@ -50,8 +53,9 @@ public static partial class EvidenceAssessor
         var covered = new HashSet<string>();
         foreach (var c in evidence)
         {
-            var text = Fingerprints.Normalize(c.Text + " " + c.Title + " " + c.Section);
-            var hit = terms.Where(t => QueryNormalizer.Contains(text, t)).Select(t => t.Text).ToList();
+            // The source path names the project ("projects/orion/...") and equivalent terms count ("down" = "unavailable"), remediation 2026-12-14 (P2).
+            var text = Equivalents.Expand(Fingerprints.Normalize(c.Text + " " + c.Title + " " + c.Section + " " + System.Text.RegularExpressions.Regex.Replace(c.SourceUri, @"^[a-z]+:|[/_\-.]", " ")));
+            var hit = terms.Where(t => Inflection.Contains(text, t)).Select(t => t.Text).ToList();
             foreach (var h in hit) covered.Add(h);
             var relevance = terms.Count == 0 ? 0 : (double)hit.Count / terms.Count;
             SourceInfo? info = sources is not null && sources.TryGetValue(c.SourceId, out var si) ? si : null;

@@ -69,6 +69,9 @@ public sealed class HybridRetriever(Store store, IEmbeddingProvider embedder, IV
         var original = query;
         var personal = Core.Retrieval.PersonalVocabulary.IsPersonalField(query);
         query = Core.Retrieval.PersonalVocabulary.Expand(query);
+        // Paraphrase vocabulary (remediation 2026-12-14, P3/P7A): documentation terms for lexical search and the reranker only;
+        // the dense query stays as written.
+        var lexicalQuery = Core.Retrieval.RetrievalVocabulary.Expand(query);
         var pool = options.CandidatePool;
         var over = Math.Max(1, options.ExclusionOverfetch);
         int excludedChats = 0, excludedFilter = 0;
@@ -78,8 +81,8 @@ public sealed class HybridRetriever(Store store, IEmbeddingProvider embedder, IV
         if (mode != RetrievalMode.Dense)
         {
             if (req.ExcludeChats)
-                excludedChats += store.LexicalSearch(query, pool, columnWeights: options.LexicalColumnWeights).Count(RetrievalRequest.IsChat);
-            var raw = store.LexicalSearch(query, req.Exclude is null ? pool : pool * over, columnWeights: options.LexicalColumnWeights, excludeChats: req.ExcludeChats);
+                excludedChats += store.LexicalSearch(lexicalQuery, pool, columnWeights: options.LexicalColumnWeights).Count(RetrievalRequest.IsChat);
+            var raw = store.LexicalSearch(lexicalQuery, req.Exclude is null ? pool : pool * over, columnWeights: options.LexicalColumnWeights, excludeChats: req.ExcludeChats);
             lexical = raw.Where(c => !req.Excludes(c)).Take(pool).ToList();
             excludedFilter += raw.Take(pool).Count(req.Excludes);
             for (var i = 0; i < lexical.Count; i++) lexical[i].LexicalRank = i + 1;
@@ -116,8 +119,8 @@ public sealed class HybridRetriever(Store store, IEmbeddingProvider embedder, IV
         sw.Restart();
         var reranker = mode == RetrievalMode.HybridRerank ? options.Reranker : Fusion.NoReranker;
         TermRarity? rarity = null;
-        if (options.TermRarityWeighting) try { rarity = store.TermRarity(QueryNormalizer.Normalize(original).Terms, req.ExcludeChats); } catch (Exception) { }
-        var ranked = Fusion.Rerank(query, fused, reranker, options.RerankDepth, rarity);
+        if (options.TermRarityWeighting) try { rarity = store.TermRarity(QueryNormalizer.Normalize(Core.Retrieval.RetrievalVocabulary.Expand(original)).Terms, req.ExcludeChats); } catch (Exception) { }
+        var ranked = Fusion.Rerank(lexicalQuery, fused, reranker, options.RerankDepth, rarity);
         var reranked = ranked.Count;
         var rejected = 0;
         var topics = personal ? OwnerTopic.None : OwnerQuestions.Topics(query);
@@ -134,7 +137,7 @@ public sealed class HybridRetriever(Store store, IEmbeddingProvider embedder, IV
 
         return new RetrievalTrace
         {
-            Query = query, OriginalQuery = original, Mode = mode, FtsQuery = Store.ToFtsQuery(query), Lexical = lexical, Dense = dense, Fused = fusedSnapshot, Ranked = ranked,
+            Query = query, OriginalQuery = original, Mode = mode, FtsQuery = Store.ToFtsQuery(lexicalQuery), Lexical = lexical, Dense = dense, Fused = fusedSnapshot, Ranked = ranked,
             DenseAvailable = DenseAvailable, DenseError = denseError, FusionMethod = method, Reranker = reranker,
             LexicalMs = lexMs, EmbedMs = embedMs, VectorSearchMs = searchMs, FusionMs = fusionMs, RerankMs = rerankMs,
             ExcludedChats = excludedChats, ExcludedByFilter = excludedFilter, Reranked = reranked, RejectedLowRelevance = rejected, DuplicatesCollapsed = collapsed, Rarity = rarity
