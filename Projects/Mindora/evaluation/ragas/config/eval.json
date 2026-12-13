@@ -1,0 +1,33 @@
+{
+  "_note": "Paths for the isolated evaluation run. Nothing here points at live data: the data folder is copied to a fresh temp folder before every run, Qdrant is pointed at an unused port (keyword-only retrieval), and the receiver, sync watcher and email intake are off.",
+  "mindora_exe": "D:/dev/deploy16/stage/mindora.exe",
+  "mindora_exe_sha256": "b4d985563687cfd2d5564eba567e21d4f922b7ea2d90a66b922fb69e5445c0c5",
+  "_mindora_exe_note": "Staged release 1.6 build, the same binary as runs 20261213T162640Z onward. collect refuses to run if the file's SHA-256 differs; change both fields together to evaluate another build.",
+  "snapshot_manifest": "config/snapshot-orion-synthetic-20261214.json",
+  "source_data_dir": "snapshots/orion-synthetic-20261214/data",
+  "vault_dir": "snapshots/orion-synthetic-20261214/vault",
+  "_paths_note": "Relative paths are relative to evaluation/ragas. Until 2026-12-14 the shared folders D:/dev/halluc/syndata and D:/dev/halluc/synvault were used directly; another process could write to syndata.",
+  "work_root": "%TEMP%/mindora-ragas",
+  "query_timeout_s": 300,
+  "mindora_env": {
+    "MINDORA__Qdrant__Collection": "mindora_ragas_unused",
+    "MINDORA__Qdrant__BaseUrl": "http://127.0.0.1:9",
+    "MINDORA__Qdrant__ExecutablePath": "",
+    "MINDORA__Receiver__Port": "47857",
+    "MINDORA__Sync__WatchEnabled": "false",
+    "MINDORA__Email__Enabled": "false"
+  },
+  "evaluator": {
+    "_note": "Local only. Ollama's OpenAI-compatible endpoint. No paid API is used; there is no fallback to one.",
+    "base_url": "http://127.0.0.1:11434/v1",
+    "api_key": "ollama",
+    "llm_model": "llama3.2:3b",
+    "instructor_mode": "JSON",
+    "_instructor_mode_note": "Ragas' default for provider openai is tool calling; llama3.2:3b then often returns the JSON schema itself instead of an answer (run 20261213T162640Z). JSON uses response_format json_object: correct verdicts on the self-test, but 29 of 45 metric calls on the real run still failed to parse. JSON_SCHEMA (constrained decoding) parses but gave wrong self-test verdicts (context precision 0.0 on a relevant passage, faithfulness 0.5 on a fully supported answer). Empty string = Ragas default.",
+    "embedding_model": "bge-m3",
+    "temperature": 0.0,
+    "max_tokens": 2048,
+    "timeout_s": 600,
+    "max_workers": 1
+  }
+}

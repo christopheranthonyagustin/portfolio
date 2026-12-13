@@ -1,0 +1,8 @@
+
+dataset: orion-synthetic-v1.0.1.json
+instructor mode: JSON
+context_precision relevant: 0.9999999999 (2.8s)
+faithfulness supported: 1.0 (12.5s)
+faithfulness unsupported: 0.0 (11.9s)
+
+

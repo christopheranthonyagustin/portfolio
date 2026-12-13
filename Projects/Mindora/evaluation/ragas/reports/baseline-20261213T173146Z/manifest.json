@@ -1,0 +1,35 @@
+{
+  "run_id": "20261213T173146Z",
+  "dataset": "orion-synthetic",
+  "dataset_version": "1.0.1",
+  "dataset_file": "orion-synthetic-v1.0.1.json",
+  "dataset_sha256": "9ad4d13d6b7fddbf2b6f8595d7be595041e87563fd3fb92dc8c7aa39e374d0d3",
+  "mindora_exe": "D:\\dev\\deploy16\\stage\\mindora.exe",
+  "mindora_exe_sha256": "b4d985563687cfd2d5564eba567e21d4f922b7ea2d90a66b922fb69e5445c0c5",
+  "snapshot_manifest": "config/snapshot-orion-synthetic-20261214.json",
+  "snapshot_dir": "snapshots/orion-synthetic-20261214",
+  "snapshot_files_verified": 8,
+  "evaluator_config": {
+    "base_url": "http://127.0.0.1:11434/v1",
+    "llm_model": "llama3.2:3b",
+    "instructor_mode": "JSON",
+    "embedding_model": "bge-m3",
+    "temperature": 0.0,
+    "max_tokens": 2048,
+    "timeout_s": 600,
+    "max_workers": 1
+  },
+  "data_copy": "%USERPROFILE%\\AppData\\Local\\Temp\\mindora-ragas\\20261213T173146Z\\data",
+  "source_data_dir": "snapshots/orion-synthetic-20261214/data",
+  "vault_dir": "snapshots/orion-synthetic-20261214/vault",
+  "mindora_env": {
+    "MINDORA__Qdrant__Collection": "mindora_ragas_unused",
+    "MINDORA__Qdrant__BaseUrl": "http://127.0.0.1:9",
+    "MINDORA__Qdrant__ExecutablePath": "",
+    "MINDORA__Receiver__Port": "47857",
+    "MINDORA__Sync__WatchEnabled": "false",
+    "MINDORA__Email__Enabled": "false"
+  },
+  "started_utc": "20261213T173146Z",
+  "finished_utc": "20261213T173224Z"
+}

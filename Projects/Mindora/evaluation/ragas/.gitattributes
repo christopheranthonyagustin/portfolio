@@ -1,0 +1,2 @@
+# Dataset bytes are pinned by SHA-256 in tests: never convert line endings.
+datasets/*.json -text
