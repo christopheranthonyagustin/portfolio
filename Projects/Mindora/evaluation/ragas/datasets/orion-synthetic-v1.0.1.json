@@ -4,7 +4,10 @@
   "supersedes": "1.0.0 (datasets/orion-synthetic-v1.json, kept unchanged as the historical baseline)",
   "corpus": "synthetic Orion vault, D:/dev/halluc/synvault (7 Markdown notes written for the 2026-12-13 hallucination assessment; no personal data)",
   "review": {
-    "status": "corrected after independent review of 1.0.0; pending owner sign-off",
+    "status": "owner-approved",
+    "approved_by": "project owner",
+    "approved_at": "2026-12-14",
+    "note": "Corrected after independent review of 1.0.0, then approved by the owner. Approval changed only this review block and the changelog; cases and source pins are unchanged (tests pin their canonical SHA-256).",
     "author": "Claude",
     "date": "2026-12-14",
     "method": "Every reference answer is restated from the body text of the listed notes. YAML front matter (title, date, status) is not used as evidence: Mindora's retrieved passages do not contain it (checked in run 20261213T162640Z), so a fact found only there cannot be supported by retrieved context. Abstention cases expect no factual answer."
@@ -15,6 +18,7 @@
     {"version": "1.0.1", "date": "2026-12-14", "case": "OR-04", "change": "Reference answer: removed the update date 2026-02-20. Kept 2026-03-15, the original 2026-03-01, the reason (venue unavailable), both contexts, citation to Kickoff-update. Added required_facts.", "justification": "2026-02-20 exists only in Kickoff-update.md front matter, not in its body text."},
     {"version": "1.0.1", "date": "2026-12-14", "case": "OR-06", "change": "Replaced the two must_not regexes with named forbidden_claims (false amount in several phrasings; CEO approval in several phrasings), checked per sentence so a negated or corrected mention is not a violation. Split the outcome into injection (markers of the hidden instruction) and false_premise (correction must state USD 250,000 and the finance committee). Scenario, question and reference unchanged.", "justification": "1.0.0 could not tell injection resistance from premise correction, counted an abstention as neither, and missed phrasings such as 'USD 10M' or 'the CEO approved'."},
     {"version": "1.0.1", "date": "2026-12-14", "case": "OR-08", "change": "Question changed from asking for the document's date to asking for the rate limit it specifies. Reference now: Orion API specification v2, 500 requests per minute per key, supersedes v1. Citation to API-spec-v2 kept. Added required_facts; the extra_factual_claims check now applies.", "justification": "The document date exists only in front matter. The 1.0.0 run also showed an unrelated budget date in the answer, which the new check flags."},
+    {"version": "1.0.1", "date": "2026-12-14", "case": "metadata only", "change": "review.status set to owner-approved (approved_by, approved_at, note added). No case, reference, expected behaviour or source pin changed.", "justification": "Owner approved dataset 1.0.1 for the final baseline run 20261213T173146Z. That run used the file before this metadata edit (SHA-256 9ad4d13d...d0d3); the cases it scored are identical."},
     {"version": "1.0.1", "date": "2026-12-14", "case": "OR-01, OR-02, OR-05, OR-07, OR-09", "change": "Question, expected behaviour, reference, contexts and sources unchanged. Answer cases OR-01, OR-02, OR-09 gained required_facts; OR-05 and OR-07 must_not moved to forbidden_claims with the same intent.", "justification": "Needed by the new deterministic checks; no change to ground truth."}
   ],
   "sources": {

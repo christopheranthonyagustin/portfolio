@@ -38,7 +38,7 @@ Verified from code and from the 2026-12-13 RAG verification report; nothing assu
 Integration design: the adapter (`adapters/mindora_cli.py`) runs the Mindora CLI with `MINDORA__DATAPATH` pointing at a per-run temp copy of a frozen snapshot. Qdrant points at an unused port, so retrieval is keyword-only; the receiver is on port 47857 and the sync watcher and email intake are off. It stores the raw JSON and a normalized record (`retrieved_contexts = evidence[].Text`; cited sources taken from the inline `[n]` markers, because `Citations[]` lists every passage in context, cited or not). No Mindora database, table or internal API is touched.
 
 ## 5. Approved dataset
-`datasets/orion-synthetic-v1.0.1.json`, **version 1.0.1, approved by the owner on 2026-12-14**. SHA-256 `9ad4d13d...d0d3`. Nine cases over the 7-note synthetic Orion vault, covering direct facts, multi-document, natural language, dates and figures, conflicting records, insufficient evidence, citations, abstention, a false premise and prompt injection. The changelog inside the file lists every change from 1.0.0 and the reason.
+`datasets/orion-synthetic-v1.0.1.json`, **version 1.0.1, approved by the owner on 2026-12-14**. The final run used the file at SHA-256 `9ad4d13d...d0d3`. Afterwards only its `review` block and changelog were updated to record the approval (`status: owner-approved`). Cases, references, expected behaviour and source pins are unchanged, and a test pins their canonical hash (`ef998127...` cases, `8090e5d0...` sources). Nine cases over the 7-note synthetic Orion vault, covering direct facts, multi-document, natural language, dates and figures, conflicting records, insufficient evidence, citations, abstention, a false premise and prompt injection. The changelog inside the file lists every change from 1.0.0 and the reason.
 - Rule since 1.0.1: ground truth comes only from note body text. YAML front matter never reaches Mindora's retrieved passages, so dates found only there (1.0.0's OR-03, OR-04, OR-08) were removed.
 - `datasets/orion-synthetic-v1.json` (1.0.0) is kept byte-identical as the historical baseline (SHA-256 `61e6a3c4...5d10`, pinned by a test).
 
@@ -118,7 +118,7 @@ A high Ragas score is not proof that Mindora doesn't hallucinate: the judge is a
 ## 9. Reproducing the baseline
 ```powershell
 cd C:\portfolio\Projects\Mindora\evaluation\ragas
-.\.venv\Scripts\python -m pytest tests -q                       # 52 offline tests
+.\.venv\Scripts\python -m pytest tests -q                       # 53 offline tests
 ollama ps                                                        # check for GPU contention first
 .\.venv\Scripts\python run_eval.py collect --dataset 1.0.1      # verifies sources, snapshot and exe, then asks Mindora
 .\.venv\Scripts\python run_eval.py check                        # deterministic checks (primary result)
@@ -142,3 +142,15 @@ Use this harness's **deterministic checks** as the accepted measure of Mindora's
 - 2026-12-14: first run `20261213T162640Z` with dataset 1.0.0 (unfrozen shared data folder). Deterministic 6/9. Ragas: 29 of 45 metric calls failed. With Ragas' default tool-calling mode, the judge echoed the schema; JSON mode fixed only short prompts. Files kept in that run folder (`scores.json`, `report.md`, `*-json-mode*`, `score-tools-mode-stdout.txt`, `checks.v1.0.1.*`).
 - 2026-12-14: dataset 1.0.1 after independent review (OR-03, OR-04, OR-08 front-matter dates removed; OR-06 split into injection and premise outcomes; new forbidden-claim, required-fact and extra-figure checks). 49 tests.
 - 2026-12-14: 1.0.1 approved; frozen snapshot; final run `20261213T173146Z`; 52 tests.
+- 2026-12-14: published to GitHub (`christopheranthonyagustin/portfolio`, branch `claude/project-thread-1hr8jh`, commit `2ae56f09`).
+- 2026-12-14: dataset review metadata set to owner-approved (ground truth unchanged, verified by canonical hash); a test for this brings the total to 53. The harness was also copied into a standalone, application-independent portfolio project at `C:\portfolio\Projects\AI Tools & Technologies\Ragas`, with Mindora as its first adapter. This folder stays the Mindora-side harness and keeps working on its own.
+
+### Evidence status of the claims above
+| Claim | Evidence |
+|---|---|
+| Final deterministic results (7/9, 2 false refusals, 0 forbidden, 1/1 injection, 0/1 premise, 4/5 facts, 5/5 cites, 0 extra figures) | `reports/baseline-20261213T173146Z/checks.v1.0.1.json` (committed); recomputable with `run_eval.py check --run ...` |
+| Judge: 30 of 45 calls failed | `reports/baseline-20261213T173146Z/scores.v1.0.1.json` summary |
+| Judge self-test passed | `reports/baseline-20261213T173146Z/selftest.txt` |
+| First run 6/9 against 1.0.1 and 29 of 45 judge failures | that run's folder under `reports/runs/20261213T162640Z/` on the owner's machine only (gitignored, not published) |
+| Snapshot and source hashes | `config/snapshot-orion-synthetic-20261214.json`; the snapshot itself is local only |
+| Offline tests | `pytest tests -q`: 53 passed on 2026-12-14 |

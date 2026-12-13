@@ -324,3 +324,15 @@ def test_snapshot_vault_hashes_agree_with_dataset_pins():
 def test_snapshot_files_match_manifest():
     for rel, h in SNAP_MANIFEST["files_sha256"].items():
         assert hashlib.sha256((SNAP_DIR / rel).read_bytes()).hexdigest() == h, rel
+
+
+# ------------------------------------------------------------------ approval did not change ground truth
+def _canon(x):
+    return hashlib.sha256(json.dumps(x, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def test_v101_cases_and_pins_unchanged_since_the_final_baseline_run():
+    """Canonical hashes of cases and source pins as scored in run 20261213T173146Z."""
+    assert _canon(V101["cases"]).startswith("ef9981278f6674d3")
+    assert _canon(V101["sources"]).startswith("8090e5d06ef13b83")
+    assert V101["review"]["status"] == "owner-approved"

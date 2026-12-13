@@ -1,0 +1,21 @@
+{
+  "_note": "Mindora, the first application evaluated. Paths are relative to the project root unless absolute. The snapshot folder is gitignored; recreate it from config/snapshots/orion-synthetic-20261214.json (README, 'Snapshots'). The executable path is machine-specific: override with the MINDORA_EXE environment variable; the SHA-256 pin still applies.",
+  "adapter": "mindora_cli",
+  "dataset_dir": "datasets/mindora",
+  "corpus_dir": "snapshots/orion-synthetic-20261214/vault",
+  "data_dir": "snapshots/orion-synthetic-20261214/data",
+  "snapshot_manifest": "config/snapshots/orion-synthetic-20261214.json",
+  "mindora_exe": "D:/dev/deploy16/stage/mindora.exe",
+  "mindora_exe_sha256": "b4d985563687cfd2d5564eba567e21d4f922b7ea2d90a66b922fb69e5445c0c5",
+  "_mindora_exe_note": "Mindora staged release 1.6 build used for the baseline run 20261213T173146Z.",
+  "work_root": "%TEMP%/ragas-eval-mindora",
+  "query_timeout_s": 300,
+  "mindora_env": {
+    "MINDORA__Qdrant__Collection": "mindora_ragas_unused",
+    "MINDORA__Qdrant__BaseUrl": "http://127.0.0.1:9",
+    "MINDORA__Qdrant__ExecutablePath": "",
+    "MINDORA__Receiver__Port": "47857",
+    "MINDORA__Sync__WatchEnabled": "false",
+    "MINDORA__Email__Enabled": "false"
+  }
+}

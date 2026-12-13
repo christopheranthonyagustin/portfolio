@@ -1,0 +1,12 @@
+{
+  "_note": "Ragas judge. Local only: Ollama's OpenAI-compatible endpoint; no paid API and no fallback to one. llama3.2:3b is NOT a trustworthy judge (README, 'Lessons learned'): its scores are diagnostic only. To try another judge, change llm_model, then run selftest and validate against hand labels before trusting any score.",
+  "base_url": "http://127.0.0.1:11434/v1",
+  "api_key": "ollama",
+  "llm_model": "llama3.2:3b",
+  "embedding_model": "bge-m3",
+  "instructor_mode": "JSON",
+  "_instructor_mode_note": "Ragas' default (tool calling) makes llama3.2:3b return the JSON schema instead of an answer. JSON passes the short self-test but most real-length calls still fail to parse. JSON_SCHEMA parses but gives wrong verdicts.",
+  "temperature": 0.0,
+  "max_tokens": 2048,
+  "timeout_s": 600
+}

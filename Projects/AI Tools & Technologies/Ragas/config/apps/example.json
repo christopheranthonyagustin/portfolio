@@ -1,0 +1,8 @@
+{
+  "_note": "Generic demonstration with the replay adapter: no live application, Ollama or GPU needed. Shows the full collect -> check flow on a tiny invented corpus.",
+  "adapter": "replay",
+  "application": "example (recorded answers)",
+  "dataset_dir": "datasets/examples",
+  "corpus_dir": "datasets/examples/corpus",
+  "responses_file": "datasets/examples/recorded-answers.jsonl"
+}

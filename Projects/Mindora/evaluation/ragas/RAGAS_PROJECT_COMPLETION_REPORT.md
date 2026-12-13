@@ -10,7 +10,8 @@ Date: 2026-12-14 (local, UTC+8). Investigation: Ragas as an independent RAG eval
 - Evaluation isolation was verified.
 - Documentation and the project skill are updated.
 - The roadmap status is recorded (see below).
-- No Mindora production change was made, and all 52 offline tests pass.
+- No Mindora production change was made, and all offline tests pass (52 at closure; 53 after the approval-metadata test was added on 2026-12-14).
+- Portfolio copy: the framework is also packaged as a standalone project at `C:\portfolio\Projects\AI Tools & Technologies\Ragas` (application-independent core, Mindora as the first adapter).
 
 A trustworthy LLM judge was not a prerequisite for closing the investigation. Its absence is the main limitation below.
 
