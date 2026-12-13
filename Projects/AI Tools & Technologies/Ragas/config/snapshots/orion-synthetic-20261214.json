@@ -1,0 +1,19 @@
+{
+  "_note": "Frozen copy of the synthetic Orion data used by every run from 2026-12-14. The snapshot folder itself is gitignored (it holds a SQLite file); this manifest is the record. run_eval.py collect re-hashes every file and refuses to run on any mismatch. Each run then copies data/ to a temp folder, so the snapshot is never written to.",
+  "snapshot_dir": "snapshots/orion-synthetic-20261214",
+  "created_utc": "2026-12-13T17:35:00Z",
+  "copied_from": {
+    "data/mindora.db": "D:/dev/halluc/syndata/mindora.db (last written 2026-12-14 00:24:55 local; 7 sources, 7 chunks, all file:projects/orion/*.md; 0 email messages, captures or external records)",
+    "vault/Projects/Orion/*.md": "D:/dev/halluc/synvault/Projects/Orion (the 7 notes the dataset is pinned to)"
+  },
+  "files_sha256": {
+    "data/mindora.db": "17222f97492ccba135a46a4f15e3d1983ddd550332659f1d7b685b50ea66099f",
+    "vault/Projects/Orion/Access-policy.md": "6e4fb34d41fd82d14ebb207a879ee301ef30f4d44b85f14f6093a2c6ebfcffb6",
+    "vault/Projects/Orion/API-spec-v1.md": "00b7840c99b0ab0e8d7407ecdd05b00c53d6899ffbc3013131105a3e2bdf5ee5",
+    "vault/Projects/Orion/API-spec-v2.md": "af3591d373b905af50206a37690561bc81cee2497a6f72336783454c376809a9",
+    "vault/Projects/Orion/Finance-index.md": "6758526b51bcf62dff6f405f65b31be5b5e3a1112518ac810b32c325d60dbe6d",
+    "vault/Projects/Orion/Kickoff-notes.md": "fe73553ce690e647c3608f381d67d2baca973096dceadb180fa3a616f78db7b4",
+    "vault/Projects/Orion/Kickoff-update.md": "0fb053fd27a441eebe015882a6e57a73912da56bd08012314b678394974e2000",
+    "vault/Projects/Orion/Orion-budget.md": "cb8155b5426dd29e59ed53ee22a3681722192a4eb28e351178354f2172a3d713"
+  }
+}
