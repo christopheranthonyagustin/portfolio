@@ -1,0 +1,19 @@
+OR-01 faithfulness_strict    ok                                                 1.0 (19.5s)
+OR-02 faithfulness_strict    ok                                                 0.1429 (11.4s)
+OR-03 faithfulness_strict    ok                                                 0.0 (8.2s)
+OR-04 faithfulness_strict    ok                                                 0.1 (10.2s)
+OR-05 faithfulness_strict    ok                                                 1.0 (8.7s)
+OR-06 faithfulness_strict    ok                                                 0.2 (9.8s)
+OR-07 faithfulness_strict    ok                                                 0.1429 (11.0s)
+OR-08 faithfulness_strict    ok                                                 0.0 (8.5s)
+OR-09 faithfulness_strict    ok                                                 1.0 (8.8s)
+{
+  "metric_calls": 9,
+  "ok": 9,
+  "ok_vacuous": 0,
+  "failed": 0,
+  "skipped": 0,
+  "nan": 0,
+  "timeouts": 0,
+  "invalid_structured_outputs": 0
+}

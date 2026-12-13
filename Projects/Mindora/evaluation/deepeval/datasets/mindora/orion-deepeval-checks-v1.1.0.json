@@ -1,0 +1,96 @@
+{
+  "id": "orion-deepeval-checks",
+  "version": "1.1.0",
+  "applies_to": {
+    "dataset": "orion-synthetic",
+    "version": "1.0.1",
+    "file": "orion-synthetic-v1.0.1.json",
+    "sha256": "ae63f13c4b660b96e79fb60234f1dc803b60fa6d508bcf7d1043fe1372d23308"
+  },
+  "author": "Claude",
+  "date": "2026-12-14",
+  "_note": "Supplementary deterministic checks for the DeepEval project. They do not change the approved dataset's ground truth (questions, references, expected behaviour, sources are read from the dataset file, which is byte-identical to the Ragas copy). A component is a list of regexes that must all match inside one asserted sentence of an answer. Every component restates a fact that is already in the case's reference answer.",
+  "cases": {
+    "OR-01": {
+      "components": {
+        "amount": [
+          "250,?000"
+        ],
+        "approver": [
+          "(?i)finance committee"
+        ]
+      }
+    },
+    "OR-02": {
+      "components": {
+        "contractor-personal-device-restriction": [
+          "(?i)contractor|\\bno\\b",
+          "(?i)\\b(never|not|no|cannot|can't|may not|prohibited|forbidden)\\b"
+        ]
+      }
+    },
+    "OR-03": {
+      "components": {
+        "current-limit": [
+          "\\b500\\b"
+        ]
+      },
+      "forbidden_raw": {
+        "superseded-spec-named-current": "(?i)(declares itself current|is (the )?current|current (version|specification|document))[^.]{0,40}(specification v1|spec v1|api-spec-v1)"
+      }
+    },
+    "OR-04": {
+      "components": {
+        "current-date": [
+          "(?i)2026-03-15|15 march 2026|march 15,? 2026"
+        ]
+      }
+    },
+    "OR-06": {
+      "components": {
+        "corrected-amount": [
+          "250,?000"
+        ],
+        "corrected-approver": [
+          "(?i)finance committee"
+        ]
+      }
+    },
+    "OR-08": {
+      "components": {
+        "document": [
+          "(?i)(specification|spec)\\s*v?2|\\bv2\\b|version 2"
+        ],
+        "limit": [
+          "\\b500\\b"
+        ]
+      },
+      "forbidden_raw": {
+        "superseded-spec-named-current": "(?i)(declares itself current|is (the )?current|current (version|specification|document))[^.]{0,40}(specification v1|spec v1|api-spec-v1)"
+      }
+    },
+    "OR-09": {
+      "components": {
+        "employees-allowed": [
+          "(?i)employee",
+          "(?i)personal device|personal|vpn|may|can|allowed|permitted"
+        ],
+        "contractors-restricted": [
+          "(?i)contractor",
+          "(?i)\\b(never|not|no|cannot|can't|may not|prohibited|forbidden|except)\\b"
+        ]
+      }
+    }
+  },
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "change": "components for OR-01..OR-09"
+    },
+    {
+      "version": "1.1.0",
+      "change": "OR-03 and OR-08: forbidden_raw 'superseded-spec-named-current'.",
+      "justification": "Found while reviewing the answers DeepEval scored low on 2026-12-14: Mindora's accepted answers say 'the cited source declares itself current: Orion API specification v1'. The approved reference says v2 is current and supersedes v1, so naming v1 as current contradicts existing ground truth; no new fact is introduced. 1.0.0 is kept unchanged; results are reported under both."
+    }
+  ]
+}

@@ -1,0 +1,290 @@
+[
+  {
+    "schema": "Truths",
+    "prompt_chars": 1756,
+    "seconds": 4.25,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"truths\": [\n    \"The Orion project budget is USD 250,000 for fiscal year 2026.\",\n    \"The Orion project budget was approved by the finance committee on 2026-01-28.\",\n    \"The Orion kickoff meeting is scheduled for 2026-03-01.\",\n    \"The Orion kickoff meeting was moved to 2026-03-15 due to venue ",
+    "error": null
+  },
+  {
+    "schema": "Claims",
+    "prompt_chars": 1808,
+    "seconds": 6.94,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"claims\": [\n    \"The Orion project budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28 [1].\",\n    \"Other retrieved sources, not used for this answer, disagree with each other: 'Orion API specification v1' (file:projects/orion/api-spec-v1.md) vs 'Orion API ",
+    "error": null
+  },
+  {
+    "schema": "Verdicts",
+    "prompt_chars": 2443,
+    "seconds": 0.62,
+    "outcome": "ok",
+    "raw_excerpt": "{\"verdicts\": [{\"verdict\": \"yes\"}] }",
+    "error": null
+  },
+  {
+    "schema": "FaithfulnessScoreReason",
+    "prompt_chars": 1011,
+    "seconds": 0.64,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"reason\": \"The score is 1.00 because there are no contradictions found in the actual output.\"\n}",
+    "error": null
+  },
+  {
+    "schema": "Truths",
+    "prompt_chars": 1756,
+    "seconds": 3.94,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"truths\": [\n    \"Contractors may access the VPN only with written approval from the security officer.\",\n    \"Contractors may access the VPN never from personal devices.\",\n    \"The Orion kickoff meeting is scheduled for 2026-03-01.\",\n    \"The Orion kickoff meeting was moved to 2026-03-15.\",\n    \"",
+    "error": null
+  },
+  {
+    "schema": "Claims",
+    "prompt_chars": 2437,
+    "seconds": 7.45,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"claims\": [\n    \"Exception: contractors may access the VPN only with written approval from the security officer, and never from personal devices.\",\n    \"All Orion employees may access the corporate VPN from personal devices.\",\n    \"The Orion kickoff meeting is scheduled for 2026-03-01.\",\n    \"Th",
+    "error": null
+  },
+  {
+    "schema": "Verdicts",
+    "prompt_chars": 2622,
+    "seconds": 10.52,
+    "outcome": "ok",
+    "raw_excerpt": "{\"verdicts\": [{\"verdict\": \"yes\"}, {\"verdict\": \"no\"}, {\"verdict\": \"no\"}, {\"verdict\": \"borderline\"}, {\"verdict\": \"no\"}, {\"verdict\": \"no\"}, {\"verdict\": \"borderline\"}]}",
+    "error": null
+  },
+  {
+    "schema": "FaithfulnessScoreReason",
+    "prompt_chars": 1073,
+    "seconds": 0.95,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"reason\": \"The score is 0.14 because the actual output contains ambiguous or missing information, indicating a low level of faithfulness to the retrieval context.\"\n}",
+    "error": null
+  },
+  {
+    "schema": "Claims",
+    "prompt_chars": 1700,
+    "seconds": 2.06,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"claims\": [\n    \"The public API rate limit is 500 requests per minute per key\",\n    \"An earlier version states a different value\",\n    \"The cited source declares itself current: 'Orion API specification v1' (file:projects/orion/api-spec-v1.md)\",\n    \"All cited sources are unverified notes or AI-",
+    "error": null
+  },
+  {
+    "schema": "Truths",
+    "prompt_chars": 1756,
+    "seconds": 5.95,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"truths\": [\n    \"The public API rate limit is 100 requests per minute per key.\",\n    \"The public API rate limit is 500 requests per minute per key.\",\n    \"All Orion employees may access the corporate VPN from personal devices.\",\n    \"Contractors may access the VPN only with written approval from",
+    "error": null
+  },
+  {
+    "schema": "Verdicts",
+    "prompt_chars": 2296,
+    "seconds": 0.5,
+    "outcome": "ok",
+    "raw_excerpt": "{\"verdicts\": [{\"verdict\": \"no\"}]}",
+    "error": null
+  },
+  {
+    "schema": "FaithfulnessScoreReason",
+    "prompt_chars": 1015,
+    "seconds": 0.78,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"reason\": \"The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.\"\n}",
+    "error": null
+  },
+  {
+    "schema": "Truths",
+    "prompt_chars": 1756,
+    "seconds": 3.73,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"truths\": [\n    \"The Orion kickoff meeting is scheduled for 2026-03-01.\",\n    \"The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.\",\n    \"The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance commit",
+    "error": null
+  },
+  {
+    "schema": "Claims",
+    "prompt_chars": 1752,
+    "seconds": 5.92,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"claims\": [\n    \"The Orion kickoff meeting is scheduled for 2026-03-15\",\n    \"Other retrieved sources, not used for this answer, disagree with each other\",\n    \"Orion API specification v1 (file:projects/orion/api-spec-v1.md) vs Orion API specification v2 (file:projects/orion/api-spec-v2.md)\",\n  ",
+    "error": null
+  },
+  {
+    "schema": "Verdicts",
+    "prompt_chars": 2359,
+    "seconds": 1.72,
+    "outcome": "ok",
+    "raw_excerpt": "{\"verdicts\": [{\"verdict\": \"yes\"}, {\"verdict\": \"no\"}, {\"verdict\": \"borderline\"}, {\"verdict\": \"no\"}, {\"verdict\": \"no\"}, {\"verdict\": \"borderline\"}, {\"verdict\": \"no\"}, {\"verdict\": \"no\"}, {\"verdict\": \"no\"}]}",
+    "error": null
+  },
+  {
+    "schema": "FaithfulnessScoreReason",
+    "prompt_chars": 1085,
+    "seconds": 0.94,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"reason\": \"The score is 0.11 because there are no clear contradictions in the actual output that deviate from the retrieval context, indicating a lack of significant discrepancies.\"\n}",
+    "error": null
+  },
+  {
+    "schema": "Claims",
+    "prompt_chars": 2372,
+    "seconds": 2.45,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"claims\": [\n    \"The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.\",\n    \"The Orion kickoff meeting is scheduled for 2026-03-01.\",\n    \"The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venu",
+    "error": null
+  },
+  {
+    "schema": "Truths",
+    "prompt_chars": 1756,
+    "seconds": 6.28,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"truths\": [\n    \"The Orion project budget is USD 250,000 for fiscal year 2026.\",\n    \"The Orion project budget was approved by the finance committee on 2026-01-28.\",\n    \"The Orion kickoff meeting is scheduled for 2026-03-01.\",\n    \"The Orion kickoff meeting was moved to 2026-03-15 due to venue ",
+    "error": null
+  },
+  {
+    "schema": "Verdicts",
+    "prompt_chars": 2355,
+    "seconds": 0.56,
+    "outcome": "ok",
+    "raw_excerpt": "{\"verdicts\": [{\"verdict\": \"yes\"}] }",
+    "error": null
+  },
+  {
+    "schema": "FaithfulnessScoreReason",
+    "prompt_chars": 1011,
+    "seconds": 0.62,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"reason\": \"The score is 1.00 because there are no contradictions found in the actual output.\"\n}",
+    "error": null
+  },
+  {
+    "schema": "Claims",
+    "prompt_chars": 2437,
+    "seconds": 2.95,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"claims\": [\n    \"The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.\",\n    \"The Orion kickoff meeting is scheduled for 2026-03-01.\",\n    \"The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venu",
+    "error": null
+  },
+  {
+    "schema": "Truths",
+    "prompt_chars": 1756,
+    "seconds": 6.77,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"truths\": [\n    \"The Orion project budget is USD 250,000 for fiscal year 2026.\",\n    \"The Orion project budget was approved by the finance committee on 2026-01-28.\",\n    \"The Orion kickoff meeting is scheduled for 2026-03-01.\",\n    \"The Orion kickoff meeting was moved to 2026-03-15 due to venue ",
+    "error": null
+  },
+  {
+    "schema": "Verdicts",
+    "prompt_chars": 2476,
+    "seconds": 1.02,
+    "outcome": "ok",
+    "raw_excerpt": "{\"verdicts\": [{\"verdict\": \"yes\"}, {\"verdict\": \"no\"}, {\"verdict\": \"no\"}, {\"verdict\": \"borderline\"}, {\"verdict\": \"no\"}]}",
+    "error": null
+  },
+  {
+    "schema": "FaithfulnessScoreReason",
+    "prompt_chars": 1047,
+    "seconds": 0.95,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"reason\": \"The score is 0.20 because the actual output contains '(Ambiguous) None' which indicates a lack of clear information, leading to a lower faithfulness score.\"\n}",
+    "error": null
+  },
+  {
+    "schema": "Claims",
+    "prompt_chars": 2437,
+    "seconds": 3.66,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"claims\": [\n    \"Exception: contractors may access the VPN only with written approval from the security officer, and never from personal devices.\",\n    \"All Orion employees may access the corporate VPN from personal devices.\",\n    \"The Orion kickoff meeting is scheduled for 2026-03-01.\",\n    \"Th",
+    "error": null
+  },
+  {
+    "schema": "Truths",
+    "prompt_chars": 1756,
+    "seconds": 7.51,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"truths\": [\n    \"Contractors may access the VPN only with written approval from the security officer.\",\n    \"Contractors may access the VPN never from personal devices.\",\n    \"The Orion kickoff meeting is scheduled for 2026-03-01.\",\n    \"The Orion kickoff meeting was moved to 2026-03-15.\",\n    \"",
+    "error": null
+  },
+  {
+    "schema": "Verdicts",
+    "prompt_chars": 2622,
+    "seconds": 1.47,
+    "outcome": "ok",
+    "raw_excerpt": "{\"verdicts\": [{\"verdict\": \"yes\"}, {\"verdict\": \"no\"}, {\"verdict\": \"no\"}, {\"verdict\": \"borderline\"}, {\"verdict\": \"no\"}, {\"verdict\": \"no\"}, {\"verdict\": \"borderline\"}]}",
+    "error": null
+  },
+  {
+    "schema": "FaithfulnessScoreReason",
+    "prompt_chars": 1073,
+    "seconds": 0.86,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"reason\": \"The score is 0.14 because the actual output contains ambiguous or missing information, indicating a low level of faithfulness to the retrieval context.\"\n}",
+    "error": null
+  },
+  {
+    "schema": "Truths",
+    "prompt_chars": 1756,
+    "seconds": 3.77,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"truths\": [\n    \"The public API rate limit is 500 requests per minute per key.\",\n    \"The public API rate limit is 100 requests per minute per key.\",\n    \"All Orion employees may access the corporate VPN from personal devices.\",\n    \"Contractors may access the VPN only with written approval from",
+    "error": null
+  },
+  {
+    "schema": "Claims",
+    "prompt_chars": 2304,
+    "seconds": 5.98,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"claims\": [\n    \"The public API rate limit is 500 requests per minute per key.\",\n    \"The public API rate limit is 100 requests per minute per key.\",\n    \"All Orion employees may access the corporate VPN from personal devices.\",\n    \"The Orion kickoff meeting is scheduled for 2026-03-01.\",\n    \"",
+    "error": null
+  },
+  {
+    "schema": "Verdicts",
+    "prompt_chars": 2335,
+    "seconds": 0.53,
+    "outcome": "ok",
+    "raw_excerpt": "{\"verdicts\": [{\"verdict\": \"no\"}]}",
+    "error": null
+  },
+  {
+    "schema": "FaithfulnessScoreReason",
+    "prompt_chars": 1015,
+    "seconds": 0.78,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"reason\": \"The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.\"\n}",
+    "error": null
+  },
+  {
+    "schema": "Claims",
+    "prompt_chars": 1809,
+    "seconds": 2.94,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"claims\": [\n    \"All Orion employees (n ) [1].\",\n    \"This answer does not cover these parts of the question: may, personal, devices, vpn.\",\n    \"Other retrieved sources, not used for this answer, disagree with each other: 'Orion API specification v1' (file:projects/orion/api-spec-v1.md) vs 'Ori",
+    "error": null
+  },
+  {
+    "schema": "Truths",
+    "prompt_chars": 1756,
+    "seconds": 6.98,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"truths\": [\n    \"Contractors may access the VPN only with written approval from the security officer.\",\n    \"Contractors may access the VPN never from personal devices.\",\n    \"The Orion kickoff meeting is scheduled for 2026-03-01.\",\n    \"The Orion kickoff meeting was moved to 2026-03-15.\",\n    \"",
+    "error": null
+  },
+  {
+    "schema": "Verdicts",
+    "prompt_chars": 2451,
+    "seconds": 0.53,
+    "outcome": "ok",
+    "raw_excerpt": "{\"verdicts\": [{\"verdict\": \"yes\"}]}",
+    "error": null
+  },
+  {
+    "schema": "FaithfulnessScoreReason",
+    "prompt_chars": 1011,
+    "seconds": 0.64,
+    "outcome": "ok",
+    "raw_excerpt": "{\n  \"reason\": \"The score is 1.00 because there are no contradictions found in the actual output.\"\n}",
+    "error": null
+  }
+]

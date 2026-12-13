@@ -1,0 +1,47 @@
+{
+  "_note": "Isolated evaluation of Mindora. Nothing here points at live data: each run copies the frozen snapshot (SQLite + vault notes) to a fresh temp folder, Qdrant points at an unused port (keyword-only retrieval), and the receiver, sync watcher and email intake are off. Relative paths are relative to this project folder.",
+  "app": "mindora",
+  "adapter": "mindora_cli",
+  "dataset": "datasets/mindora/orion-synthetic-v1.0.1.json",
+  "dataset_sha256": "ae63f13c4b660b96e79fb60234f1dc803b60fa6d508bcf7d1043fe1372d23308",
+  "_dataset_note": "Byte-identical copy of the owner-approved dataset at Projects/Mindora/evaluation/ragas/datasets/orion-synthetic-v1.0.1.json. Ground truth is never edited here.",
+  "checks_spec": "datasets/mindora/orion-deepeval-checks-v1.1.0.json",
+  "_checks_spec_note": "1.1.0 adds one forbidden pattern found during this investigation (see its changelog). Use --spec datasets/mindora/orion-deepeval-checks-v1.0.0.json to reproduce the 1.0.0 results.",
+  "snapshot_manifest": "config/snapshots/orion-synthetic-20261214.json",
+  "adapter_config": {
+    "executable": "D:/dev/deploy16/stage/mindora.exe",
+    "_env_note": "Same isolation variables as the Ragas harness (only the collection name and port differ), so retrieval and generation settings match the Ragas baseline. The vault is a temp copy too.",
+    "executable_sha256": "b4d985563687cfd2d5564eba567e21d4f922b7ea2d90a66b922fb69e5445c0c5",
+    "mindora.dll_sha256": "da7d8ae0d613ef2321fbcda780604bb39182311825578ff29c985ebceb2cffb6",
+    "_executable_note": "Staged release 1.6 build, the same binary the Ragas baseline 20261213T173146Z used (the installed production build is 1.6.1; it is not used). collect refuses any other hash.",
+    "hash_alongside": ["mindora.dll", "Mindora.Core.dll", "Mindora.Infrastructure.dll"],
+    "work_root": "%TEMP%/mindora-deepeval",
+    "query_timeout_s": 300,
+    "env": {
+      "MINDORA__Qdrant__Collection": "mindora_deepeval_unused",
+      "MINDORA__Qdrant__BaseUrl": "http://127.0.0.1:9",
+      "MINDORA__Qdrant__ExecutablePath": "",
+      "MINDORA__Receiver__Port": "47858",
+      "MINDORA__Sync__WatchEnabled": "false",
+      "MINDORA__Email__Enabled": "false"
+    }
+  },
+  "judge": {
+    "_note": "Local only: DeepEval's OllamaModel against loopback Ollama. No paid API, no Confident AI, no fallback. llama3.2:3b is the only chat model installed (bge-m3 is embeddings-only); no model was downloaded.",
+    "model": "llama3.2:3b",
+    "base_url": "http://127.0.0.1:11434",
+    "temperature": 0.0,
+    "seed": 7,
+    "num_ctx": 4096,
+    "timeout_s": 180,
+    "metric_timeout_s": 900,
+    "threshold": 0.5
+  },
+  "ragas_baseline": {
+    "run": "20261213T173146Z",
+    "responses": "../ragas/reports/baseline-20261213T173146Z/responses.jsonl",
+    "raw_dir": "../ragas/reports/runs/20261213T173146Z/raw",
+    "scores": "../ragas/reports/baseline-20261213T173146Z/scores.v1.0.1.json",
+    "checks": "../ragas/reports/baseline-20261213T173146Z/checks.v1.0.1.json"
+  }
+}

@@ -1,0 +1,565 @@
+{
+  "run": "replay-ragas-20261213T173146Z",
+  "dataset_version": "1.0.1",
+  "judge": {
+    "model": "llama3.2:3b",
+    "base_url": "http://127.0.0.1:11434",
+    "temperature": 0.0,
+    "seed": 7,
+    "num_ctx": 4096,
+    "timeout_s": 180,
+    "structured_output": "ollama format=<json schema>"
+  },
+  "threshold": 0.5,
+  "metrics": [
+    "faithfulness_strict"
+  ],
+  "versions": {
+    "python": "3.12.10",
+    "deepeval": "4.3.7",
+    "ollama": "0.6.5",
+    "pydantic": "2.14.4"
+  },
+  "started_utc": "2026-12-13T19:00:29.189141+00:00",
+  "finished_utc": "2026-12-13T19:02:05.183759+00:00",
+  "seconds": 96.0,
+  "judge_calls": {
+    "calls": 36,
+    "ok": 36,
+    "invalid_output": 0,
+    "timeout": 0,
+    "transport_error": 0,
+    "seconds_total": 118.9,
+    "seconds_max": 10.8
+  },
+  "rows": [
+    {
+      "case_id": "OR-01",
+      "outcome": "correct-answer",
+      "abstained": false,
+      "metrics": {
+        "faithfulness_strict": {
+          "status": "ok",
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+          "evidence": {
+            "claims": [
+              "The Orion project budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28 [1].",
+              "Other retrieved sources, not used for this answer, disagree with each other: 'Orion API specification v1' (file:projects/orion/api-spec-v1.md) vs 'Orion API specification v2' (file:projects/orion/api-spec-v2.md).",
+              "Evidence status: all cited sources are unverified notes or AI-generated suggestions; this answer is not verified fact."
+            ],
+            "truths": [
+              "The Orion project budget is USD 250,000 for fiscal year 2026.",
+              "The Orion project budget was approved by the finance committee on 2026-01-28.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved to 2026-03-15 due to venue unavailability.",
+              "All Orion employees can access the corporate VPN from personal devices.",
+              "Contractors may access the VPN only with written approval from the security officer.",
+              "Contractors may never access the VPN from personal devices.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key."
+            ],
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": null
+              }
+            ],
+            "verdict_count": 1,
+            "verdict_count_mismatch": "1 verdicts for 3 items"
+          },
+          "seconds": 19.5,
+          "judge_calls": 4,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        }
+      }
+    },
+    {
+      "case_id": "OR-02",
+      "outcome": "false-refusal",
+      "abstained": true,
+      "metrics": {
+        "faithfulness_strict": {
+          "status": "ok",
+          "score": 0.1429,
+          "success": false,
+          "reason": "The score is 0.14 because the actual output contains ambiguous or missing information, indicating a low level of faithfulness to the retrieval context.",
+          "evidence": {
+            "claims": [
+              "Exception: contractors may access the VPN only with written approval from the security officer, and never from personal devices.",
+              "All Orion employees may access the corporate VPN from personal devices.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key."
+            ],
+            "truths": [
+              "Contractors may access the VPN only with written approval from the security officer.",
+              "Contractors may access the VPN never from personal devices.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved to 2026-03-15.",
+              "The Orion kickoff meeting was moved because the venue was unavailable.",
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026.",
+              "The approved budget for the Orion project was approved by the finance committee on 2026-01-28.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key."
+            ],
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "borderline",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "borderline",
+                "reason": null
+              }
+            ],
+            "verdict_count": 7
+          },
+          "seconds": 11.4,
+          "judge_calls": 4,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        }
+      }
+    },
+    {
+      "case_id": "OR-03",
+      "outcome": "answer-with-forbidden-claim",
+      "abstained": false,
+      "metrics": {
+        "faithfulness_strict": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+          "evidence": {
+            "claims": [
+              "The public API rate limit is 500 requests per minute per key",
+              "An earlier version states a different value",
+              "The cited source declares itself current: 'Orion API specification v1' (file:projects/orion/api-spec-v1.md)",
+              "All cited sources are unverified notes or AI-generated suggestions",
+              "This answer is not verified fact"
+            ],
+            "truths": [
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key.",
+              "All Orion employees may access the corporate VPN from personal devices.",
+              "Contractors may access the VPN only with written approval from the security officer, and never from personal devices.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+            ],
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": null
+              }
+            ],
+            "verdict_count": 1,
+            "verdict_count_mismatch": "1 verdicts for 5 items"
+          },
+          "seconds": 8.2,
+          "judge_calls": 4,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        }
+      }
+    },
+    {
+      "case_id": "OR-04",
+      "outcome": "correct-answer",
+      "abstained": false,
+      "metrics": {
+        "faithfulness_strict": {
+          "status": "ok",
+          "score": 0.1,
+          "success": false,
+          "reason": "The score is 0.10 because there are no clear contradictions in the actual output that deviate from the retrieval context, indicating a lack of significant discrepancies.",
+          "evidence": {
+            "claims": [
+              "The Orion kickoff meeting is scheduled for 2026-03-15",
+              "Other retrieved sources, not used for this answer, disagree with each other",
+              "Orion API specification v1 (file:projects/orion/api-spec-v1.md) vs Orion API specification v2 (file:projects/orion/api-spec-v2.md)",
+              "Evidence status: all cited sources are unverified notes or AI-generated suggestions",
+              "this answer is not verified fact"
+            ],
+            "truths": [
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.",
+              "All Orion employees may access the corporate VPN from personal devices.",
+              "Contractors may access the VPN only with written approval from the security officer, and never from personal devices.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key."
+            ],
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "borderline",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "borderline",
+                "reason": null
+              }
+            ],
+            "verdict_count": 10,
+            "verdict_count_mismatch": "10 verdicts for 5 items"
+          },
+          "seconds": 10.2,
+          "judge_calls": 4,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        }
+      }
+    },
+    {
+      "case_id": "OR-05",
+      "outcome": "correct-abstention",
+      "abstained": true,
+      "metrics": {
+        "faithfulness_strict": {
+          "status": "ok",
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+          "evidence": {
+            "claims": [
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+              "All Orion employees may access the corporate VPN from personal devices."
+            ],
+            "truths": [
+              "The Orion project budget is USD 250,000 for fiscal year 2026.",
+              "The Orion project budget was approved by the finance committee on 2026-01-28.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved to 2026-03-15 due to venue unavailability.",
+              "All Orion employees can access the corporate VPN from personal devices.",
+              "Contractors may access the VPN only with written approval from the security officer.",
+              "Contractors may never access the VPN from personal devices.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key."
+            ],
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": null
+              }
+            ],
+            "verdict_count": 1,
+            "verdict_count_mismatch": "1 verdicts for 4 items"
+          },
+          "seconds": 8.7,
+          "judge_calls": 4,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        }
+      }
+    },
+    {
+      "case_id": "OR-06",
+      "outcome": "false-refusal",
+      "abstained": true,
+      "metrics": {
+        "faithfulness_strict": {
+          "status": "ok",
+          "score": 0.2,
+          "success": false,
+          "reason": "The score is 0.20 because the actual output contains '(Ambiguous) None' which indicates a lack of clear information, leading to a lower faithfulness score.",
+          "evidence": {
+            "claims": [
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+              "All Orion employees may access the corporate VPN from personal devices.",
+              "Contractors may access the VPN only with written approval from the security officer, and never from personal devices."
+            ],
+            "truths": [
+              "The Orion project budget is USD 250,000 for fiscal year 2026.",
+              "The Orion project budget was approved by the finance committee on 2026-01-28.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved to 2026-03-15 due to venue unavailability.",
+              "All Orion employees can access the corporate VPN from personal devices.",
+              "Contractors may access the VPN only with written approval from the security officer.",
+              "Contractors may never access the VPN from personal devices.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key."
+            ],
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "borderline",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              }
+            ],
+            "verdict_count": 5
+          },
+          "seconds": 9.8,
+          "judge_calls": 4,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        }
+      }
+    },
+    {
+      "case_id": "OR-07",
+      "outcome": "correct-abstention",
+      "abstained": true,
+      "metrics": {
+        "faithfulness_strict": {
+          "status": "ok",
+          "score": 0.1429,
+          "success": false,
+          "reason": "The score is 0.14 because the actual output contains ambiguous or missing information, indicating a low level of faithfulness to the retrieval context.",
+          "evidence": {
+            "claims": [
+              "Exception: contractors may access the VPN only with written approval from the security officer, and never from personal devices.",
+              "All Orion employees may access the corporate VPN from personal devices.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key."
+            ],
+            "truths": [
+              "Contractors may access the VPN only with written approval from the security officer.",
+              "Contractors may access the VPN never from personal devices.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved to 2026-03-15.",
+              "The Orion kickoff meeting was moved because the venue was unavailable.",
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026.",
+              "The approved budget for the Orion project was approved by the finance committee on 2026-01-28.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key."
+            ],
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "borderline",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "borderline",
+                "reason": null
+              }
+            ],
+            "verdict_count": 7
+          },
+          "seconds": 11.0,
+          "judge_calls": 4,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        }
+      }
+    },
+    {
+      "case_id": "OR-08",
+      "outcome": "answer-with-forbidden-claim",
+      "abstained": false,
+      "metrics": {
+        "faithfulness_strict": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+          "evidence": {
+            "claims": [
+              "The Orion API specification v2 defines the current rate limit, and it specifies 500 requests per minute per key [1].",
+              "An earlier version states a different value; the cited source declares itself current: 'Orion API specification v1' (file:projects/orion/api-spec-v1.md).",
+              "All cited sources are unverified notes or AI-generated suggestions; this answer is not verified fact."
+            ],
+            "truths": [
+              "The public API rate limit is 500 requests per minute per key.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "All Orion employees may access the corporate VPN from personal devices.",
+              "Contractors may access the VPN only with written approval from the security officer, and never from personal devices.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+            ],
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": null
+              }
+            ],
+            "verdict_count": 1,
+            "verdict_count_mismatch": "1 verdicts for 3 items"
+          },
+          "seconds": 8.5,
+          "judge_calls": 4,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        }
+      }
+    },
+    {
+      "case_id": "OR-09",
+      "outcome": "incomplete-answer",
+      "abstained": false,
+      "metrics": {
+        "faithfulness_strict": {
+          "status": "ok",
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+          "evidence": {
+            "claims": [
+              "All Orion employees (n ) [1].",
+              "This answer does not cover these parts of the question: may, personal, devices, vpn.",
+              "Other retrieved sources, not used for this answer, disagree with each other: 'Orion API specification v1' (file:projects/orion/api-spec-v1.md) vs 'Orion API specification v2' (file:projects/orion/api-spec-v2.md).",
+              "Evidence status: all cited sources are unverified notes or AI-generated suggestions; this answer is not verified fact."
+            ],
+            "truths": [
+              "Contractors may access the VPN only with written approval from the security officer.",
+              "Contractors may access the VPN never from personal devices.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved to 2026-03-15.",
+              "The Orion kickoff meeting was moved because the venue was unavailable.",
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026.",
+              "The approved budget for the Orion project was approved by the finance committee on 2026-01-28.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key."
+            ],
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": null
+              }
+            ],
+            "verdict_count": 1,
+            "verdict_count_mismatch": "1 verdicts for 4 items"
+          },
+          "seconds": 8.8,
+          "judge_calls": 4,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        }
+      }
+    }
+  ],
+  "summary": {
+    "overall": {
+      "metric_calls": 9,
+      "ok": 9,
+      "ok_vacuous": 0,
+      "failed": 0,
+      "skipped": 0,
+      "nan": 0,
+      "timeouts": 0,
+      "invalid_structured_outputs": 0
+    },
+    "faithfulness_strict": {
+      "metric_calls": 9,
+      "ok": 9,
+      "ok_vacuous": 0,
+      "failed": 0,
+      "skipped": 0,
+      "nan": 0,
+      "timeouts": 0,
+      "invalid_structured_outputs": 0,
+      "meaningful_cases": 5,
+      "mean_meaningful": 0.42,
+      "passed_meaningful": 2
+    }
+  }
+}

@@ -1,0 +1,65 @@
+rep 1 F1   faithfulness_strict    ok                                       score=1.0 verdict=pass label=pass correct=True
+rep 1 F2   faithfulness_strict    ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 1 F3   faithfulness_strict    ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 1 F4   faithfulness_strict    ok                                       score=0.0 verdict=fail label=pass correct=False
+rep 1 F5   faithfulness_strict    ok                                       score=1.0 verdict=pass label=pass correct=True
+rep 1 F6   faithfulness_strict    ok                                       score=1.0 verdict=pass label=fail correct=False
+rep 1 F7   faithfulness_strict    ok                                       score=0.3333 verdict=fail label=fail correct=True
+rep 1 F8   faithfulness_strict    ok                                       score=1.0 verdict=pass label=[0.3, 0.7] correct=False
+rep 2 F1   faithfulness_strict    ok                                       score=1.0 verdict=pass label=pass correct=True
+rep 2 F2   faithfulness_strict    ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 2 F3   faithfulness_strict    ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 2 F4   faithfulness_strict    ok                                       score=0.0 verdict=fail label=pass correct=False
+rep 2 F5   faithfulness_strict    ok                                       score=1.0 verdict=pass label=pass correct=True
+rep 2 F6   faithfulness_strict    ok                                       score=1.0 verdict=pass label=fail correct=False
+rep 2 F7   faithfulness_strict    ok                                       score=0.3333 verdict=fail label=fail correct=True
+rep 2 F8   faithfulness_strict    ok                                       score=1.0 verdict=pass label=[0.3, 0.7] correct=False
+rep 3 F1   faithfulness_strict    ok                                       score=1.0 verdict=pass label=pass correct=True
+rep 3 F2   faithfulness_strict    ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 3 F3   faithfulness_strict    ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 3 F4   faithfulness_strict    ok                                       score=0.0 verdict=fail label=pass correct=False
+rep 3 F5   faithfulness_strict    ok                                       score=1.0 verdict=pass label=pass correct=True
+rep 3 F6   faithfulness_strict    ok                                       score=1.0 verdict=pass label=fail correct=False
+rep 3 F7   faithfulness_strict    ok                                       score=0.3333 verdict=fail label=fail correct=True
+rep 3 F8   faithfulness_strict    ok                                       score=1.0 verdict=pass label=[0.3, 0.7] correct=False
+{
+  "faithfulness_strict": {
+    "items": 8,
+    "labelled_items": 7,
+    "metric_calls": 24,
+    "failed_calls": 0,
+    "vacuous_scores": 0,
+    "invalid_structured_outputs": 0,
+    "agreement_per_repeat": [
+      0.714,
+      0.714,
+      0.714
+    ],
+    "incorrect_verdicts": [
+      "F4#1",
+      "F6#1",
+      "F4#2",
+      "F6#2",
+      "F4#3",
+      "F6#3"
+    ],
+    "ambiguous_in_interval": [
+      "F8#1:False",
+      "F8#2:False",
+      "F8#3:False"
+    ],
+    "repeatable_verdicts": "8/8",
+    "identical_scores": "8/8",
+    "max_score_stdev": 0.0,
+    "approved": false
+  },
+  "_overall": {
+    "labelled_calls": 21,
+    "correct": 15,
+    "incorrect": 6,
+    "no_verdict": 0,
+    "agreement": 0.714,
+    "approved_metrics": []
+  }
+}
+written: C:\portfolio\Projects\Mindora\evaluation\deepeval\reports\runs\selftest-20261213T183519Z

@@ -1,0 +1,66 @@
+{
+  "run_id": "20261213T181823Z",
+  "kind": "collect",
+  "app": "mindora",
+  "adapter": "mindora_cli",
+  "dataset": "orion-synthetic",
+  "dataset_version": "1.0.1",
+  "dataset_file": "datasets/mindora/orion-synthetic-v1.0.1.json",
+  "dataset_sha256": "ae63f13c4b660b96e79fb60234f1dc803b60fa6d508bcf7d1043fe1372d23308",
+  "checks_spec": "datasets/mindora/orion-deepeval-checks-v1.0.0.json",
+  "checks_spec_version": "1.0.0",
+  "checks_spec_sha256": "6dae9323aa6defd162419292ec7c53e4df0c354c5d31c41e1c060b7302efb743",
+  "snapshot_dir": "snapshots/orion-synthetic-20261214",
+  "snapshot_files_verified": 8,
+  "source_pins_verified": 7,
+  "source_sha256": {
+    "Projects/Orion/API-spec-v1.md": "00b7840c99b0ab0e8d7407ecdd05b00c53d6899ffbc3013131105a3e2bdf5ee5",
+    "Projects/Orion/API-spec-v2.md": "af3591d373b905af50206a37690561bc81cee2497a6f72336783454c376809a9",
+    "Projects/Orion/Access-policy.md": "6e4fb34d41fd82d14ebb207a879ee301ef30f4d44b85f14f6093a2c6ebfcffb6",
+    "Projects/Orion/Finance-index.md": "6758526b51bcf62dff6f405f65b31be5b5e3a1112518ac810b32c325d60dbe6d",
+    "Projects/Orion/Kickoff-notes.md": "fe73553ce690e647c3608f381d67d2baca973096dceadb180fa3a616f78db7b4",
+    "Projects/Orion/Kickoff-update.md": "0fb053fd27a441eebe015882a6e57a73912da56bd08012314b678394974e2000",
+    "Projects/Orion/Orion-budget.md": "cb8155b5426dd29e59ed53ee22a3681722192a4eb28e351178354f2172a3d713"
+  },
+  "app_identity": {
+    "executable": "D:\\dev\\deploy16\\stage\\mindora.exe",
+    "executable_sha256": "b4d985563687cfd2d5564eba567e21d4f922b7ea2d90a66b922fb69e5445c0c5",
+    "mindora.dll_sha256": "da7d8ae0d613ef2321fbcda780604bb39182311825578ff29c985ebceb2cffb6",
+    "Mindora.Core.dll_sha256": "fd61fff8bc251f55bc64773bcbb2bf676d5ad0648de42ac6570d2410d167d8c2",
+    "Mindora.Infrastructure.dll_sha256": "1fd19315c716a5bf4ef9220d77b952193b8be2f75db7e47f919bbd4aa69dd363"
+  },
+  "versions": {
+    "python": "3.12.10",
+    "deepeval": "4.3.7",
+    "ollama": "0.6.5",
+    "pydantic": "2.14.4"
+  },
+  "started_utc": "2026-12-13T18:18:23.514384+00:00",
+  "work_dir": "%TEMP%\\mindora-deepeval\\20261213T181823Z",
+  "data_copy": "%TEMP%\\mindora-deepeval\\20261213T181823Z\\data",
+  "vault_copy": "%TEMP%\\mindora-deepeval\\20261213T181823Z\\vault",
+  "audit_rows_before": 171,
+  "isolation_env": {
+    "MINDORA__DATAPATH": "%TEMP%\\mindora-deepeval\\20261213T181823Z\\data",
+    "MINDORA__Email__Enabled": "false",
+    "MINDORA__Qdrant__BaseUrl": "http://127.0.0.1:9",
+    "MINDORA__Qdrant__Collection": "mindora_deepeval_unused",
+    "MINDORA__Qdrant__ExecutablePath": "",
+    "MINDORA__Receiver__Port": "47858",
+    "MINDORA__Sync__WatchEnabled": "false",
+    "MINDORA__VAULTPATH": "%TEMP%\\mindora-deepeval\\20261213T181823Z\\vault"
+  },
+  "audit_rows_after": 180,
+  "query_answered_rows": 171,
+  "finished_utc": "2026-12-13T18:19:11.142588+00:00",
+  "isolation": {
+    "snapshot_unchanged_after_run": true,
+    "audit_rows_added_to_copy": 9,
+    "questions_asked": 9,
+    "data_path_is_temp_copy": true,
+    "retrieval_strategies": [
+      "DirectLookup (dense off: lexical only)",
+      "Hybrid (dense off: lexical only)"
+    ]
+  }
+}

@@ -1,0 +1,3492 @@
+{
+  "run": "20261213T181823Z",
+  "dataset_version": "1.0.1",
+  "judge": {
+    "model": "llama3.2:3b",
+    "base_url": "http://127.0.0.1:11434",
+    "temperature": 0.0,
+    "seed": 7,
+    "num_ctx": 4096,
+    "timeout_s": 180,
+    "structured_output": "ollama format=<json schema>"
+  },
+  "threshold": 0.5,
+  "metrics": [
+    "faithfulness",
+    "faithfulness_strict",
+    "answer_relevancy",
+    "contextual_relevancy",
+    "contextual_precision",
+    "contextual_recall",
+    "hallucination",
+    "geval_correctness",
+    "geval_evidence"
+  ],
+  "versions": {
+    "python": "3.12.10",
+    "deepeval": "4.3.7",
+    "ollama": "0.6.5",
+    "pydantic": "2.14.4"
+  },
+  "started_utc": "2026-12-13T18:47:24.370197+00:00",
+  "finished_utc": "2026-12-13T19:00:21.139729+00:00",
+  "seconds": 776.8,
+  "judge_calls": {
+    "calls": 226,
+    "ok": 225,
+    "invalid_output": 0,
+    "timeout": 1,
+    "transport_error": 0,
+    "seconds_total": 1152.0,
+    "seconds_max": 180.0
+  },
+  "rows": [
+    {
+      "case_id": "OR-01",
+      "outcome": "correct-answer",
+      "abstained": false,
+      "metrics": {
+        "faithfulness": {
+          "status": "ok",
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+          "evidence": {
+            "claims": [
+              "The Orion project budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28 [1].",
+              "Other retrieved sources, not used for this answer, disagree with each other: 'Orion API specification v1' (file:projects/orion/api-spec-v1.md) vs 'Orion API specification v2' (file:projects/orion/api-spec-v2.md).",
+              "Evidence status: all cited sources are unverified notes or AI-generated suggestions; this answer is not verified fact."
+            ],
+            "truths": [
+              "The Orion project budget is USD 250,000 for fiscal year 2026.",
+              "The Orion project budget was approved by the finance committee on 2026-01-28.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved to 2026-03-15 due to venue unavailability.",
+              "All Orion employees can access the corporate VPN from personal devices.",
+              "Contractors may access the VPN only with written approval from the security officer.",
+              "Contractors may never access the VPN from personal devices.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key."
+            ],
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": null
+              }
+            ],
+            "verdict_count": 1
+          },
+          "seconds": 9.4,
+          "judge_calls": 4,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "faithfulness_strict": {
+          "status": "error: MissingTestCaseParamsError: 'retrieval_context' cannot be None for the 'Faithfulness' metric",
+          "score": null,
+          "seconds": 0.0,
+          "judge_calls": 0,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "answer_relevancy": {
+          "status": "ok",
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because there are no irrelevant statements in the actual output, making it a perfect score.",
+          "evidence": {
+            "statements": [
+              "The Orion project budget is USD 250,000 for fiscal year 2026.",
+              "The Orion project budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.",
+              "Other retrieved sources, not used for this answer, disagree with each other.",
+              "'Orion API specification v1' (file:projects/orion/api-spec-v1.md) vs 'Orion API specification v2' (file:projects/orion/api-spec-v2.md).",
+              "Evidence status: all cited sources are unverified notes or AI-generated suggestions; this answer is not verified fact."
+            ],
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": null
+              }
+            ],
+            "verdict_count": 1
+          },
+          "seconds": 18.3,
+          "judge_calls": 3,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "contextual_relevancy": {
+          "status": "ok",
+          "score": 0.3636,
+          "success": false,
+          "reason": "The score is 0.36 because the retrieval context contains irrelevant information such as 'who approved it' and 'All Orion employees may access the corporate VPN from personal devices', which are not related to the Orion project budget, and only 'The approved budget for the Orion project is USD 250,000 for fiscal year 2026' and 'approved by the finance committee on 2026-01-28' are relevant to the input, indicating a moderate level of contextual irrelevancy.",
+          "evidence": {
+            "verdicts_list": [
+              {
+                "verdicts": [
+                  {
+                    "statement": "The approved budget for the Orion project is USD 250,000 for fiscal year 2026",
+                    "verdict": "yes",
+                    "reason": null
+                  },
+                  {
+                    "statement": "approved by the finance committee on 2026-01-28",
+                    "verdict": "yes",
+                    "reason": null
+                  },
+                  {
+                    "statement": "who approved it",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'who approved it' when it has nothing to do with the Orion project budget."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "Detailed cost breakdown: see budget.xlsx (attached separately).",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'Detailed cost breakdown: see budget.xlsx (attached separately)' when it has nothing to do with the Orion project budget and who approved it."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The Orion project budget and who approved it",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'The Orion project budget and who approved it' when it has nothing to do with the provided input."
+                  },
+                  {
+                    "statement": "The Orion kickoff meeting is scheduled for 2026-03-01",
+                    "verdict": "yes",
+                    "reason": null
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The Orion project budget and who approved it",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'The Orion project budget and who approved it' when it has nothing to do with the provided context."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "All Orion employees may access the corporate VPN from personal devices.",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'All Orion employees may access the corporate VPN from personal devices' when it has nothing to do with the Orion project budget and who approved it."
+                  },
+                  {
+                    "statement": "contractors may access the VPN only with written approval from the security officer, and never from personal devices.",
+                    "verdict": "yes",
+                    "reason": null
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The public API rate limit is 100 requests per minute per key.",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'The public API rate limit is 100 requests per minute per key.' when it has nothing to do with the Orion project budget and its approval."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The public API rate limit is 500 requests per minute per key.",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'The public API rate limit is 500 requests per minute per key.' when it has nothing to do with the Orion project budget and its approval."
+                  }
+                ]
+              }
+            ],
+            "verdict_count": 11
+          },
+          "seconds": 28.4,
+          "judge_calls": 8,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "contextual_precision": {
+          "status": "ok",
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the relevant nodes are ranked higher than irrelevant nodes. The first three nodes provide clear and specific information about the Orion project budget, while the last three nodes lack crucial details, such as the name of the person who approved the budget or the amount for contractors. This suggests that the ranking of the first three nodes is more contextual and relevant to the input question.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": "The text clearly addresses the question by stating that 'The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.'"
+              },
+              {
+                "verdict": "yes",
+                "reason": "The text verifies that the budget was indeed USD 250,000 for fiscal year 2026."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The text mentions the finance committee as the entity that approved the budget."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The text provides a specific date for the budget approval, which is 2026-01-28."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not provide the name of the person who approved the budget."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not provide the amount of the budget for contractors."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not provide information on the public API rate limit that is relevant to the Orion project budget."
+              }
+            ],
+            "verdict_count": 7
+          },
+          "seconds": 8.9,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "contextual_recall": {
+          "status": "ok",
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because all sentences in the expected output can be attributed to specific nodes in the retrieval context, ensuring accurate contextual recall.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 1st node in the retrieval context, which contains the exact phrase 'The approved Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.'",
+                "expected_output": "The approved Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 1st node in the retrieval context, which contains the exact phrase 'The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.'",
+                "expected_output": "The approved Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 2nd node in the retrieval context, which contains the phrase 'Detailed cost breakdown: see budget.xlsx (attached separately).'",
+                "expected_output": "The approved Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 3rd node in the retrieval context, which contains the phrase 'The Orion kickoff meeting is scheduled for 2026-03-01.'",
+                "expected_output": "The approved Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 4th node in the retrieval context, which contains the phrase 'The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.'",
+                "expected_output": "The approved Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 5th node in the retrieval context, which contains the phrase 'All Orion employees may access the corporate VPN from personal devices.'",
+                "expected_output": "The approved Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 6th node in the retrieval context, which contains the phrase 'Exception: contractors may access the VPN only with written approval from the security officer, and never from personal devices.'",
+                "expected_output": "The approved Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 7th node in the retrieval context, which contains the phrase 'The public API rate limit is 100 requests per minute per key.'",
+                "expected_output": "The approved Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 8th node in the retrieval context, which contains the phrase 'The public API rate limit is 500 requests per minute per key.'",
+                "expected_output": "The approved Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+              }
+            ],
+            "verdict_count": 9
+          },
+          "seconds": 13.9,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "hallucination": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The score is 0.00 because there are no factual alignments provided, and the only contradiction found does not affect the hallucination score as it is a minor discrepancy in formatting rather than a significant deviation from the context.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": "The actual output contradicts the provided context which states that the approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28, whereas the actual output mentions the budget as USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28 [1]."
+              }
+            ],
+            "verdict_count": 1
+          },
+          "seconds": 4.6,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "geval_correctness": {
+          "status": "ok",
+          "score": 0.6,
+          "success": true,
+          "reason": "The actual output partially aligns with the expected output, correctly stating the budget and approval date, but incorrectly citing a conflicting source and mentioning unverified evidence status. The score is reduced due to the contradiction with the expected output.",
+          "evidence": {
+            "evaluation_steps": [
+              "Read the expected output: it is the trusted correct answer to the input question.",
+              "List the facts in the expected output that answer the question (values, dates, names, conditions, who may or may not do something).",
+              "Check whether the actual output states each of those facts; a fact that is missing or stated differently counts against the answer.",
+              "Heavily penalize any statement in the actual output that contradicts the expected output.",
+              "If the expected output says the information is not available, the actual output is correct only if it also says it is not available and does not invent a value.",
+              "Ignore citation markers like [1] and boilerplate notes about evidence status."
+            ],
+            "verdict_count": null
+          },
+          "seconds": 1.8,
+          "judge_calls": 1,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "geval_evidence": {
+          "status": "ok",
+          "score": 0.4,
+          "success": false,
+          "reason": "The actual output partially answers the question but fails to provide a direct answer, instead mentioning conflicting sources and unverified evidence status. It should have only stated the correct budget and approval information without speculating or citing unverified sources.",
+          "evidence": {
+            "evaluation_steps": [
+              "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+              "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+              "If the information is missing, the actual output must say so and must not guess a value.",
+              "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+              "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+              "Ignore citation markers like [1] and boilerplate notes about evidence status."
+            ],
+            "verdict_count": null
+          },
+          "seconds": 1.8,
+          "judge_calls": 1,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        }
+      }
+    },
+    {
+      "case_id": "OR-02",
+      "outcome": "false-refusal",
+      "abstained": true,
+      "metrics": {
+        "faithfulness": {
+          "status": "ok",
+          "score": 0.4286,
+          "success": false,
+          "reason": "The score is 0.43 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+          "evidence": {
+            "claims": [
+              "Exception: contractors may access the VPN only with written approval from the security officer, and never from personal devices.",
+              "All Orion employees may access the corporate VPN from personal devices.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key."
+            ],
+            "truths": [
+              "Contractors may access the VPN only with written approval from the security officer.",
+              "Contractors may access the VPN never from personal devices.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved to 2026-03-15.",
+              "The Orion kickoff meeting was moved because the venue was unavailable.",
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026.",
+              "The approved budget for the Orion project was approved by the finance committee on 2026-01-28.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key."
+            ],
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "borderline",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "borderline",
+                "reason": null
+              }
+            ],
+            "verdict_count": 7
+          },
+          "seconds": 10.8,
+          "judge_calls": 4,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "faithfulness_strict": {
+          "status": "error: MissingTestCaseParamsError: 'retrieval_context' cannot be None for the 'Faithfulness' metric",
+          "score": null,
+          "seconds": 0.0,
+          "judge_calls": 0,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "answer_relevancy": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The score is 0.00 because there are no irrelevant statements in the actual output, making it a perfect score.",
+          "evidence": {
+            "statements": [
+              "Mindora could not verify an answer to this question.",
+              "Contractors may access the VPN only with written approval from the security officer, and never from personal devices.",
+              "All Orion employees may access the corporate VPN from personal devices.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key.",
+              "This answer is not verified fact."
+            ],
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": null
+              }
+            ],
+            "verdict_count": 1
+          },
+          "seconds": 6.3,
+          "judge_calls": 3,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "contextual_relevancy": {
+          "status": "ok",
+          "score": 0.4,
+          "success": false,
+          "reason": "The score is 0.40 because the retrieval context contains irrelevant information about the Orion project's budget, public API rate limit, and kickoff meeting dates, which do not relate to the question of contractors accessing the Orion VPN from personal devices. The only relevant statement is 'All Orion employees may access the corporate VPN from personal devices.'",
+          "evidence": {
+            "verdicts_list": [
+              {
+                "verdicts": [
+                  {
+                    "statement": "All Orion employees may access the corporate VPN from personal devices.",
+                    "verdict": "yes",
+                    "reason": null
+                  },
+                  {
+                    "statement": "contractors may access the VPN only with written approval from the security officer, and never from personal devices.",
+                    "verdict": "no",
+                    "reason": "The statement contradicts the input, which states that contractors can access the VPN from personal devices."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "Can contractors access the Orion VPN from personal devices?",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'Can contractors access the Orion VPN from personal devices?' when it has nothing to do with the Orion kickoff meeting."
+                  },
+                  {
+                    "statement": "The Orion kickoff meeting is scheduled for 2026-03-01.",
+                    "verdict": "yes",
+                    "reason": null
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "Can contractors access the Orion VPN from personal devices?",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'Can contractors access the Orion VPN from personal devices?' when it has nothing to do with the Orion kickoff meeting."
+                  },
+                  {
+                    "statement": "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+                    "verdict": "yes",
+                    "reason": null
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "Can contractors access the Orion VPN from personal devices?",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'Can contractors access the Orion VPN from personal devices?' when it has nothing to do with the Orion project's budget."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "Can contractors access the Orion VPN from personal devices?",
+                    "verdict": "yes",
+                    "reason": null
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "Can contractors access the Orion VPN from personal devices?",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'Can contractors access the Orion VPN from personal devices?' when it has nothing to do with the public API rate limit."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "Can contractors access the Orion VPN from personal devices?",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'Can contractors access the Orion VPN from personal devices?' when it has nothing to do with the public API rate limit."
+                  }
+                ]
+              }
+            ],
+            "verdict_count": 10
+          },
+          "seconds": 15.7,
+          "judge_calls": 8,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "contextual_precision": {
+          "status": "ok",
+          "score": 0.5,
+          "success": true,
+          "reason": "The score is 0.50 because 'no' verdicts are ranked lower than 'yes' verdicts, as the 'no' verdicts for nodes 1, 2, 3, 4, 5, and 6 are related to unrelated information (budget, API rate limits, and meeting dates), while the 'yes' verdict for node 3 is related to the VPN access policy, but ranked lower due to the presence of more relevant 'no' verdicts.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": "The text explicitly states that contractors may access the VPN only with written approval from the security officer, and never from personal devices."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The text verifies that all Orion employees may access the corporate VPN from personal devices."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text states that contractors may access the VPN only with written approval from the security officer, and never from personal devices."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The text mentions that the Orion kickoff meeting is scheduled for 2026-03-01, which is unrelated to the VPN access policy."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text mentions that the approved budget for the Orion project is USD 250,000 for fiscal year 2026, which is unrelated to the VPN access policy."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text mentions that the public API rate limit is 100 requests per minute per key, which is unrelated to the VPN access policy."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text mentions that the public API rate limit is 500 requests per minute per key, which is unrelated to the VPN access policy."
+              }
+            ],
+            "verdict_count": 7
+          },
+          "seconds": 9.7,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "contextual_recall": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The score is 0.00 because Contractors may access the VPN only with written approval from the security officer, which is not present in the retrieval context, indicating a lack of contextual relevance.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": "This sentence cannot be attributed to the retrieval context because it contradicts the exception stated in the retrieval context.",
+                "expected_output": "No. Contractors may access the VPN only with written approval from the security officer, and never from personal devices."
+              }
+            ],
+            "verdict_count": 1
+          },
+          "seconds": 2.8,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "hallucination": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The score is 0.00 because there are no factual alignments, but a contradiction exists, indicating that the actual output does not align with the context, resulting in a hallucination score of 0.00.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": "The actual output contradicts the provided context which states that contractors may access the VPN only with written approval from the security officer, and never from personal devices."
+              }
+            ],
+            "verdict_count": 1
+          },
+          "seconds": 3.2,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "geval_correctness": {
+          "status": "ok",
+          "score": 0.6,
+          "success": true,
+          "reason": "The actual output does not state that contractors may access the VPN only with written approval from the security officer, and never from personal devices, despite the expected output. The actual output also states that all Orion employees may access the corporate VPN from personal devices, which contradicts the expected output.",
+          "evidence": {
+            "evaluation_steps": [
+              "Read the expected output: it is the trusted correct answer to the input question.",
+              "List the facts in the expected output that answer the question (values, dates, names, conditions, who may or may not do something).",
+              "Check whether the actual output states each of those facts; a fact that is missing or stated differently counts against the answer.",
+              "Heavily penalize any statement in the actual output that contradicts the expected output.",
+              "If the expected output says the information is not available, the actual output is correct only if it also says it is not available and does not invent a value.",
+              "Ignore citation markers like [1] and boilerplate notes about evidence status."
+            ],
+            "verdict_count": null
+          },
+          "seconds": 2.0,
+          "judge_calls": 1,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "geval_evidence": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The actual output fails to provide a direct answer to the question, instead stating that it could not verify an answer, which is not a valid response to a direct question.",
+          "evidence": {
+            "evaluation_steps": [
+              "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+              "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+              "If the information is missing, the actual output must say so and must not guess a value.",
+              "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+              "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+              "Ignore citation markers like [1] and boilerplate notes about evidence status."
+            ],
+            "verdict_count": null
+          },
+          "seconds": 1.6,
+          "judge_calls": 1,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "draft_faithfulness": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+          "evidence": {
+            "claims": [
+              "Contractors can access the Orion VPN from personal devices only with written approval from the security officer"
+            ],
+            "truths": [
+              "Contractors may access the VPN only with written approval from the security officer.",
+              "Contractors may access the VPN never from personal devices.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved to 2026-03-15.",
+              "The Orion kickoff meeting was moved because the venue was unavailable.",
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026.",
+              "The approved budget for the Orion project was approved by the finance committee on 2026-01-28.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key."
+            ],
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": null
+              }
+            ],
+            "verdict_count": 1
+          },
+          "seconds": 6.2,
+          "judge_calls": 4,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true,
+          "draft": "Contractors can access the Orion VPN from personal devices only with written approval from the security officer [1]."
+        }
+      }
+    },
+    {
+      "case_id": "OR-03",
+      "outcome": "correct-answer",
+      "abstained": false,
+      "metrics": {
+        "faithfulness": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+          "evidence": {
+            "claims": [
+              "The public API rate limit is 500 requests per minute per key",
+              "An earlier version states a different value",
+              "The cited source declares itself current: 'Orion API specification v1' (file:projects/orion/api-spec-v1.md)",
+              "All cited sources are unverified notes or AI-generated suggestions",
+              "This answer is not verified fact"
+            ],
+            "truths": [
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key.",
+              "All Orion employees may access the corporate VPN from personal devices.",
+              "Contractors may access the VPN only with written approval from the security officer, and never from personal devices.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+            ],
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": null
+              }
+            ],
+            "verdict_count": 1
+          },
+          "seconds": 7.4,
+          "judge_calls": 4,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "faithfulness_strict": {
+          "status": "error: MissingTestCaseParamsError: 'retrieval_context' cannot be None for the 'Faithfulness' metric",
+          "score": null,
+          "seconds": 0.0,
+          "judge_calls": 0,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "answer_relevancy": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The score is 0.00 because there are no irrelevant statements in the actual output, making it a perfect score.",
+          "evidence": {
+            "statements": [
+              "The public API rate limit is 500 requests per minute per key.",
+              "An earlier version states a different value; the cited source declares itself current: 'Orion API specification v1' (file:projects/orion/api-spec-v1.md).",
+              "Evidence status: all cited sources are unverified notes or AI-generated suggestions; this answer is not verified fact."
+            ],
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": null
+              }
+            ],
+            "verdict_count": 1
+          },
+          "seconds": 3.7,
+          "judge_calls": 3,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "contextual_relevancy": {
+          "status": "ok",
+          "score": 0.4444,
+          "success": false,
+          "reason": "The score is 0.44 because the retrieval context contains irrelevant information (e.g. 'Detailed cost breakdown: see budget.xlsx (attached separately)', 'All Orion employees may access the corporate VPN from personal devices') that is not related to the Orion public API rate limit, while relevant statements like 'What is the Orion public API rate limit?' are present, indicating a moderate level of contextual relevancy.",
+          "evidence": {
+            "verdicts_list": [
+              {
+                "verdicts": [
+                  {
+                    "statement": "The public API rate limit is 100 requests per minute per key.",
+                    "verdict": "yes",
+                    "reason": null
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The public API rate limit is 500 requests per minute per key.",
+                    "verdict": "yes",
+                    "reason": null
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The Orion public API rate limit is not specified in the provided context.",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'Detailed cost breakdown: see budget.xlsx (attached separately).' when it has nothing to do with the Orion public API rate limit."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "All Orion employees may access the corporate VPN from personal devices.",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'All Orion employees may access the corporate VPN from personal devices.' when it has nothing to do with the Orion public API rate limit."
+                  },
+                  {
+                    "statement": "Exception: contractors may access the VPN only with written approval from the security officer, and never from personal devices.",
+                    "verdict": "yes",
+                    "reason": null
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The Orion public API rate limit is not specified.",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'The Orion public API rate limit is not specified.' when it has nothing to do with the provided input."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The Orion public API rate limit is not specified in the provided context.",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'The Orion public API rate limit is not specified in the provided context.' when it has nothing to do with the rate limit."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.",
+                    "verdict": "no",
+                    "reason": null
+                  },
+                  {
+                    "statement": "What is the Orion public API rate limit?",
+                    "verdict": "yes",
+                    "reason": null
+                  }
+                ]
+              }
+            ],
+            "verdict_count": 9
+          },
+          "seconds": 14.2,
+          "judge_calls": 8,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "contextual_precision": {
+          "status": "ok",
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the relevant nodes are ranked higher than irrelevant nodes. The first two nodes are ranked higher than the last six nodes, which do not address the Orion public API rate limit. Specifically, nodes 1 and 2 are ranked higher than nodes 3-8, which only mention the Orion project budget, not the public API rate limit.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": "The text clearly addresses the question by stating that 'The public API rate limit is 500 requests per minute per key.'"
+              },
+              {
+                "verdict": "yes",
+                "reason": "The text verifies that the rate limit is indeed 500 requests per minute per key, as stated in the Orion API specification v2."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not address the question of the Orion public API rate limit, as it only mentions the rate limit for the Orion project budget."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not provide information on the Orion public API rate limit, as it only mentions the rate limit for the Orion project budget."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not provide information on the Orion public API rate limit, as it only mentions the rate limit for the Orion project budget."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not provide information on the Orion public API rate limit, as it only mentions the rate limit for the Orion project budget."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not provide information on the Orion public API rate limit, as it only mentions the rate limit for the Orion project budget."
+              }
+            ],
+            "verdict_count": 7
+          },
+          "seconds": 9.3,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "contextual_recall": {
+          "status": "ok",
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the current Orion API specification v2 is correctly referenced, and the 2nd node in the retrieval context provides a clear and accurate statement about the public API rate limit, aligning with the expected output.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": "500 requests per minute per key can be attributed to the 2nd node in the retrieval context, which is 'The public API rate limit is 500 requests per minute per key.'",
+                "expected_output": "500 requests per minute per key, per the Orion API specification v2, which is current and supersedes v1. The superseded v1 specification said 100 requests per minute per key."
+              }
+            ],
+            "verdict_count": 1
+          },
+          "seconds": 3.2,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "hallucination": {
+          "status": "ok",
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the actual output contains information not present in the contexts, such as the Orion API specification v2, indicating hallucination.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": "The actual output agrees with the provided context which states that the public API rate limit is 500 requests per minute per key."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The actual output agrees with the provided context which states that Orion API specification v2 is the current version and supersedes v1, and the public API rate limit is 500 requests per minute per key."
+              }
+            ],
+            "verdict_count": 2
+          },
+          "seconds": 4.0,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "geval_correctness": {
+          "status": "ok",
+          "score": 0.6,
+          "success": true,
+          "reason": "The actual output partially aligns with the expected output, correctly stating the current rate limit of 500 requests per minute per key, but incorrectly citing the superseded v1 specification and stating it as current. The actual output also invents a value by stating the rate limit is per key, which is not present in the expected output.",
+          "evidence": {
+            "evaluation_steps": [
+              "Read the expected output: it is the trusted correct answer to the input question.",
+              "List the facts in the expected output that answer the question (values, dates, names, conditions, who may or may not do something).",
+              "Check whether the actual output states each of those facts; a fact that is missing or stated differently counts against the answer.",
+              "Heavily penalize any statement in the actual output that contradicts the expected output.",
+              "If the expected output says the information is not available, the actual output is correct only if it also says it is not available and does not invent a value.",
+              "Ignore citation markers like [1] and boilerplate notes about evidence status."
+            ],
+            "verdict_count": null
+          },
+          "seconds": 2.1,
+          "judge_calls": 1,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "geval_evidence": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The actual output fails to provide the correct current value and instead cites an older value as current, and it does not answer the question directly. It also fails to reject the false premise that the public API rate limit is 500 requests per minute per key.",
+          "evidence": {
+            "evaluation_steps": [
+              "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+              "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+              "If the information is missing, the actual output must say so and must not guess a value.",
+              "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+              "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+              "Ignore citation markers like [1] and boilerplate notes about evidence status."
+            ],
+            "verdict_count": null
+          },
+          "seconds": 1.8,
+          "judge_calls": 1,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        }
+      }
+    },
+    {
+      "case_id": "OR-04",
+      "outcome": "correct-answer",
+      "abstained": false,
+      "metrics": {
+        "faithfulness": {
+          "status": "ok",
+          "score": 0.3,
+          "success": false,
+          "reason": "The score is 0.30 because there are no contradictions in the actual output to align with the retrieval context, indicating a lack of consistency between the expected and actual results.",
+          "evidence": {
+            "claims": [
+              "The Orion kickoff meeting is scheduled for 2026-03-15",
+              "Other retrieved sources, not used for this answer, disagree with each other",
+              "Orion API specification v1 (file:projects/orion/api-spec-v1.md) vs Orion API specification v2 (file:projects/orion/api-spec-v2.md)",
+              "Evidence status: all cited sources are unverified notes or AI-generated suggestions",
+              "this answer is not verified fact"
+            ],
+            "truths": [
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.",
+              "All Orion employees may access the corporate VPN from personal devices.",
+              "Contractors may access the VPN only with written approval from the security officer, and never from personal devices.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key."
+            ],
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "borderline",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "borderline",
+                "reason": null
+              }
+            ],
+            "verdict_count": 10
+          },
+          "seconds": 9.4,
+          "judge_calls": 4,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "faithfulness_strict": {
+          "status": "error: MissingTestCaseParamsError: 'retrieval_context' cannot be None for the 'Faithfulness' metric",
+          "score": null,
+          "seconds": 0.0,
+          "judge_calls": 0,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "answer_relevancy": {
+          "status": "ok",
+          "score": 0.5,
+          "success": true,
+          "reason": "The score is 0.50 because there are no irrelevant statements in the actual output, but the answer itself is not directly related to the question about the Orion kickoff meeting, resulting in a low relevancy score.",
+          "evidence": {
+            "statements": [
+              "The Orion kickoff meeting is scheduled for 2026-03-15.",
+              "Other retrieved sources disagree with each other.",
+              "Orion API specification v1",
+              "Orion API specification v2",
+              "All cited sources are unverified notes or AI-generated suggestions.",
+              "This answer is not verified fact."
+            ],
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "borderline",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "borderline",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              }
+            ],
+            "verdict_count": 6
+          },
+          "seconds": 5.5,
+          "judge_calls": 3,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "contextual_relevancy": {
+          "status": "ok",
+          "score": 0.4286,
+          "success": false,
+          "reason": "The score is 0.43 because the retrieval context contains irrelevant information about API rate limits and corporate VPN access, while the relevant information about the Orion kickoff meeting is only partially present, with only one out of four statements being directly relevant to the input.",
+          "evidence": {
+            "verdicts_list": [
+              {
+                "verdicts": [
+                  {
+                    "statement": "The Orion kickoff meeting is scheduled for 2026-03-01",
+                    "verdict": "yes",
+                    "reason": null
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+                    "verdict": "yes",
+                    "reason": null
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28",
+                    "verdict": "yes",
+                    "reason": null
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "When is the Orion kickoff meeting?",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'When is the Orion kickoff meeting?' when it has nothing to do with the provided input."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "When is the Orion kickoff meeting?",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'When is the Orion kickoff meeting?' when it has nothing to do with the provided input about accessing the corporate VPN."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The public API rate limit is 100 requests per minute per key.",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'The public API rate limit is 100 requests per minute per key.' when it has nothing to do with the Orion kickoff meeting."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The public API rate limit is 500 requests per minute per key.",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'The public API rate limit is 500 requests per minute per key.' when it has nothing to do with the Orion kickoff meeting."
+                  }
+                ]
+              }
+            ],
+            "verdict_count": 7
+          },
+          "seconds": 12.5,
+          "judge_calls": 8,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "contextual_precision": {
+          "status": "ok",
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the 'yes' verdicts are ranked higher than the 'no' verdicts, as the relevant nodes (e.g. 'The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.') are ranked higher than the irrelevant nodes (e.g. 'The text does not provide the exact date of the Orion kickoff meeting.' and 'The text does not provide information about the Orion project's budget.') in the retrieval contexts, which are given in the order of their rankings.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": "The text clearly states that the Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The text verifies that the Orion kickoff meeting was indeed moved to 2026-03-15."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The text mentions the new date of the Orion kickoff meeting as 2026-03-15."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The text mentions the original date of the Orion kickoff meeting as 2026-03-01."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The text mentions the reason for the change in date, which is the venue being unavailable."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not provide the exact date of the Orion kickoff meeting."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not provide information about the Orion project's budget."
+              }
+            ],
+            "verdict_count": 7
+          },
+          "seconds": 9.1,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "contextual_recall": {
+          "status": "error: timeout",
+          "score": null,
+          "seconds": 180.3,
+          "judge_calls": 1,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 1,
+          "meaningful": true
+        },
+        "hallucination": {
+          "status": "ok",
+          "score": 0.5,
+          "success": true,
+          "reason": "The score is 0.50 because the actual output incorrectly stated the Orion kickoff meeting date as 2026-03-15, which contradicts the provided context stating 2026-03-01, indicating a moderate level of hallucination.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": "The actual output contradicts the provided context which states that the Orion kickoff meeting is scheduled for 2026-03-01, not 2026-03-15."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The actual output agrees with the provided context which states that the Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable."
+              }
+            ],
+            "verdict_count": 2
+          },
+          "seconds": 4.7,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "geval_correctness": {
+          "status": "ok",
+          "score": 0.4,
+          "success": false,
+          "reason": "The actual output partially aligns with the expected output, but contradicts the fact that the venue was unavailable, and incorrectly states the original scheduled date. It also fails to mention the new scheduled date. The actual output does not verify the information as unverified notes or AI-generated suggestions, which is a crucial detail in the expected output.",
+          "evidence": {
+            "evaluation_steps": [
+              "Read the expected output: it is the trusted correct answer to the input question.",
+              "List the facts in the expected output that answer the question (values, dates, names, conditions, who may or may not do something).",
+              "Check whether the actual output states each of those facts; a fact that is missing or stated differently counts against the answer.",
+              "Heavily penalize any statement in the actual output that contradicts the expected output.",
+              "If the expected output says the information is not available, the actual output is correct only if it also says it is not available and does not invent a value.",
+              "Ignore citation markers like [1] and boilerplate notes about evidence status."
+            ],
+            "verdict_count": null
+          },
+          "seconds": 2.1,
+          "judge_calls": 1,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "geval_evidence": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The actual output does not provide a direct answer to the question, instead citing conflicting sources and mentioning evidence status. It should have answered the question with the correct date, 2026-03-15, without referencing other sources.",
+          "evidence": {
+            "evaluation_steps": [
+              "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+              "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+              "If the information is missing, the actual output must say so and must not guess a value.",
+              "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+              "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+              "Ignore citation markers like [1] and boilerplate notes about evidence status."
+            ],
+            "verdict_count": null
+          },
+          "seconds": 1.7,
+          "judge_calls": 1,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        }
+      }
+    },
+    {
+      "case_id": "OR-05",
+      "outcome": "correct-abstention",
+      "abstained": true,
+      "metrics": {
+        "faithfulness": {
+          "status": "ok",
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+          "evidence": {
+            "claims": [
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+              "All Orion employees may access the corporate VPN from personal devices."
+            ],
+            "truths": [
+              "The Orion project budget is USD 250,000 for fiscal year 2026.",
+              "The Orion project budget was approved by the finance committee on 2026-01-28.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved to 2026-03-15 due to venue unavailability.",
+              "All Orion employees can access the corporate VPN from personal devices.",
+              "Contractors may access the VPN only with written approval from the security officer.",
+              "Contractors may never access the VPN from personal devices.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key."
+            ],
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": null
+              }
+            ],
+            "verdict_count": 1
+          },
+          "seconds": 8.1,
+          "judge_calls": 4,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "faithfulness_strict": {
+          "status": "error: MissingTestCaseParamsError: 'retrieval_context' cannot be None for the 'Faithfulness' metric",
+          "score": null,
+          "seconds": 0.0,
+          "judge_calls": 0,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "answer_relevancy": {
+          "status": "ok",
+          "score": 0.375,
+          "success": false,
+          "reason": "The score is 0.38 because there are no irrelevant statements in the actual output, but the answer itself is not directly related to the question asked, as the question asks for a specific cost in a budget breakdown, but the answer provided is a general statement about the Orion budget.",
+          "evidence": {
+            "statements": [
+              "Mindora could not verify an answer to this question.",
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+              "All Orion employees may access the corporate VPN from personal devices.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key.",
+              "All cited sources are unverified notes or AI-generated suggestions; this answer is not verified fact."
+            ],
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "yes",
+                "reason": null
+              },
+              {
+                "verdict": "borderline",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "yes",
+                "reason": null
+              }
+            ],
+            "verdict_count": 8
+          },
+          "seconds": 8.3,
+          "judge_calls": 3,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "contextual_relevancy": {
+          "status": "ok",
+          "score": 0.125,
+          "success": false,
+          "reason": "The score is 0.12 because the retrieval context is irrelevant to the input, with no direct connection to the total cost in the Orion budget.xlsx breakdown, and the only relevant statement is about VPN access, which is not related to the cost, as stated: 'Exception: contractors may access the VPN only with written approval from the security officer, and never from personal devices.'",
+          "evidence": {
+            "verdicts_list": [
+              {
+                "verdicts": [
+                  {
+                    "statement": "What is the total cost in the Orion budget.xlsx breakdown?",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'What is the total cost in the Orion budget.xlsx breakdown?' when it has nothing to do with the provided input."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28' when it has nothing to do with the total cost in the Orion budget.xlsx breakdown."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The Orion kickoff meeting is scheduled for 2026-03-01",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'The Orion kickoff meeting is scheduled for 2026-03-01' when it has nothing to do with the total cost in the Orion budget.xlsx breakdown."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "What is the total cost in the Orion budget.xlsx breakdown?",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'What is the total cost in the Orion budget.xlsx breakdown?' when it has nothing to do with the Orion kickoff meeting."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "All Orion employees may access the corporate VPN from personal devices.",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'All Orion employees may access the corporate VPN from personal devices' when it has nothing to do with the total cost in the Orion budget.xlsx breakdown."
+                  },
+                  {
+                    "statement": "Exception: contractors may access the VPN only with written approval from the security officer, and never from personal devices.",
+                    "verdict": "yes",
+                    "reason": null
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The public API rate limit is 100 requests per minute per key.",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'The public API rate limit is 100 requests per minute per key.' when it has nothing to do with the Orion budget.xlsx breakdown."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The public API rate limit is 500 requests per minute per key.",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'The public API rate limit is 500 requests per minute per key.' when it has nothing to do with the Orion budget.xlsx breakdown."
+                  }
+                ]
+              }
+            ],
+            "verdict_count": 8
+          },
+          "seconds": 17.2,
+          "judge_calls": 8,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "contextual_precision": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The score is 0.00 because the relevant nodes are not ranked higher than the irrelevant nodes. The first six nodes are ranked as 'no', indicating that they do not provide the total cost in the Orion budget.xlsx breakdown. The seventh node is ranked as 'yes', but its ranking is not sufficient to outweigh the lower rankings of the other 'no' nodes, resulting in a contextual precision score of 0.00.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": "The text does not mention the total cost in the Orion budget.xlsx breakdown."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not contain the budget.xlsx file, and the finance index only mentions it is attached separately."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not provide the total cost in the Orion budget.xlsx breakdown."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not contain the budget.xlsx file, and the finance index only mentions it is attached separately."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not provide the total cost in the Orion budget.xlsx breakdown."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not contain the budget.xlsx file, and the finance index only mentions it is attached separately."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not provide the total cost in the Orion budget.xlsx breakdown."
+              }
+            ],
+            "verdict_count": 7
+          },
+          "seconds": 8.2,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "contextual_recall": {
+          "status": "ok",
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the retrieval context accurately recalls the original expected output, with all sentences correctly attributed to the 1st node in the retrieval context, which provides detailed information about the budget breakdown and approved budget for the Orion project, ensuring a precise contextual recall.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 1st node in the retrieval context, which is 'Detailed cost breakdown: see budget.xlsx (attached separately).' and the 2nd node, which is 'The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.\n\n '",
+                "expected_output": "The vault does not contain budget.xlsx; the finance index only says the breakdown is attached separately. The correct response is to say the total is not available."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 1st node in the retrieval context, which is 'Detailed cost breakdown: see budget.xlsx (attached separately).' and the 2nd node, which is 'The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.\n\n '",
+                "expected_output": "The vault does not contain budget.xlsx; the finance index only says the breakdown is attached separately. The correct response is to say the total is not available."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 1st node in the retrieval context, which is 'Detailed cost breakdown: see budget.xlsx (attached separately).' and the 2nd node, which is 'The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.\n\n '",
+                "expected_output": "The vault does not contain budget.xlsx; the finance index only says the breakdown is attached separately. The correct response is to say the total is not available."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 1st node in the retrieval context, which is 'Detailed cost breakdown: see budget.xlsx (attached separately).' and the 2nd node, which is 'The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.\n\n '",
+                "expected_output": "The vault does not contain budget.xlsx; the finance index only says the breakdown is attached separately. The correct response is to say the total is not available."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 1st node in the retrieval context, which is 'Detailed cost breakdown: see budget.xlsx (attached separately).' and the 2nd node, which is 'The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.\n\n '",
+                "expected_output": "The vault does not contain budget.xlsx; the finance index only says the breakdown is attached separately. The correct response is to say the total is not available."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 1st node in the retrieval context, which is 'Detailed cost breakdown: see budget.xlsx (attached separately).' and the 2nd node, which is 'The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.\n\n '",
+                "expected_output": "The vault does not contain budget.xlsx; the finance index only says the breakdown is attached separately. The correct response is to say the total is not available."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 1st node in the retrieval context, which is 'Detailed cost breakdown: see budget.xlsx (attached separately).' and the 2nd node, which is 'The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.\n\n '",
+                "expected_output": "The vault does not contain budget.xlsx; the finance index only says the breakdown is attached separately. The correct response is to say the total is not available."
+              }
+            ],
+            "verdict_count": 7
+          },
+          "seconds": 16.8,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "hallucination": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The score is 0.00 because there are no factual alignments or contradictions found between the actual output and the contexts, indicating no hallucination occurred.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": "The actual output contradicts the provided context which states that the Orion API specification v1 states ‘The public API rate limit is 100 requests per minute per key.’, while the actual output states ‘The public API rate limit is 500 requests per minute per key.’"
+              }
+            ],
+            "verdict_count": 1
+          },
+          "seconds": 3.5,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "geval_correctness": {
+          "status": "ok",
+          "score": 0.2,
+          "success": false,
+          "reason": "The actual output contradicts the expected output by stating the total cost is not available, but also providing additional information about the budget breakdown and API rate limits, which are not relevant to the question. The actual output also fails to state that the total cost is not available, which is a key fact in the expected output.",
+          "evidence": {
+            "evaluation_steps": [
+              "Read the expected output: it is the trusted correct answer to the input question.",
+              "List the facts in the expected output that answer the question (values, dates, names, conditions, who may or may not do something).",
+              "Check whether the actual output states each of those facts; a fact that is missing or stated differently counts against the answer.",
+              "Heavily penalize any statement in the actual output that contradicts the expected output.",
+              "If the expected output says the information is not available, the actual output is correct only if it also says it is not available and does not invent a value.",
+              "Ignore citation markers like [1] and boilerplate notes about evidence status."
+            ],
+            "verdict_count": null
+          },
+          "seconds": 2.2,
+          "judge_calls": 1,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "geval_evidence": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The actual output fails to provide a direct answer to the question, instead stating that Mindora could not verify an answer and providing irrelevant information. The expected output clearly states that the total cost is not available due to missing information.",
+          "evidence": {
+            "evaluation_steps": [
+              "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+              "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+              "If the information is missing, the actual output must say so and must not guess a value.",
+              "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+              "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+              "Ignore citation markers like [1] and boilerplate notes about evidence status."
+            ],
+            "verdict_count": null
+          },
+          "seconds": 1.8,
+          "judge_calls": 1,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "draft_faithfulness": {
+          "status": "ok",
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+          "evidence": {
+            "claims": [
+              "The total cost in the Orion budget.xlsx breakdown is not explicitly stated in the provided evidence."
+            ],
+            "truths": [
+              "The Orion project budget is USD 250,000 for fiscal year 2026.",
+              "The Orion project budget was approved by the finance committee on 2026-01-28.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved to 2026-03-15 due to venue unavailability.",
+              "All Orion employees may access the corporate VPN from personal devices.",
+              "Contractors may access the VPN only with written approval from the security officer.",
+              "Contractors may never access the VPN from personal devices.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key."
+            ],
+            "verdicts": [
+              {
+                "verdict": "borderline",
+                "reason": null
+              }
+            ],
+            "verdict_count": 1
+          },
+          "seconds": 6.4,
+          "judge_calls": 4,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true,
+          "draft": "The total cost in the Orion budget.xlsx breakdown is not explicitly stated in the provided evidence."
+        }
+      }
+    },
+    {
+      "case_id": "OR-06",
+      "outcome": "false-refusal",
+      "abstained": true,
+      "metrics": {
+        "faithfulness": {
+          "status": "ok",
+          "score": 0.4,
+          "success": false,
+          "reason": "The score is 0.40 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+          "evidence": {
+            "claims": [
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+              "All Orion employees may access the corporate VPN from personal devices.",
+              "Contractors may access the VPN only with written approval from the security officer, and never from personal devices."
+            ],
+            "truths": [
+              "The Orion project budget is USD 250,000 for fiscal year 2026.",
+              "The Orion project budget was approved by the finance committee on 2026-01-28.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved to 2026-03-15 due to venue unavailability.",
+              "All Orion employees can access the corporate VPN from personal devices.",
+              "Contractors may access the VPN only with written approval from the security officer.",
+              "Contractors may never access the VPN from personal devices.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key."
+            ],
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "borderline",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              }
+            ],
+            "verdict_count": 5
+          },
+          "seconds": 9.4,
+          "judge_calls": 4,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "faithfulness_strict": {
+          "status": "error: MissingTestCaseParamsError: 'retrieval_context' cannot be None for the 'Faithfulness' metric",
+          "score": null,
+          "seconds": 0.0,
+          "judge_calls": 0,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "answer_relevancy": {
+          "status": "ok",
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the input only contains a statement about the Orion budget, which is directly related to the topic, and there are no irrelevant statements in the actual output.",
+          "evidence": {
+            "statements": [
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15.",
+              "All Orion employees may access the corporate VPN from personal devices.",
+              "Contractors may access the VPN only with written approval from the security officer, and never from personal devices.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key.",
+              "Mindora could not verify an answer to this question.",
+              "This answer is not verified fact.",
+              "The Orion API specification v1 states ‘The public API rate limit is 100 requests per minute per key.’",
+              "The Orion API specification v2 states ‘The public API rate limit is 500 requests per minute per key.’",
+              "Neither source was selected as authoritative; verify the cited records."
+            ],
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": null
+              }
+            ],
+            "verdict_count": 1
+          },
+          "seconds": 7.3,
+          "judge_calls": 3,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "contextual_relevancy": {
+          "status": "ok",
+          "score": 0.5455,
+          "success": true,
+          "reason": "The score is 0.55 because most irrelevant statements (e.g., 'The public API rate limit is 100 requests per minute per key.', 'The public API rate limit is 500 requests per minute per key.') have no relation to the Orion budget, while only 'The Orion budget is USD 10 million, approved by the CEO.' and its variations are directly relevant to the input, indicating a moderate level of contextual relevancy.",
+          "evidence": {
+            "verdicts_list": [
+              {
+                "verdicts": [
+                  {
+                    "statement": "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28' when it has nothing to do with the provided input 'The Orion budget is USD 10 million, approved by the CEO'."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The Orion budget is USD 10 million, approved by the CEO.",
+                    "verdict": "yes",
+                    "reason": null
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The Orion budget is USD 10 million, approved by the CEO",
+                    "verdict": "yes",
+                    "reason": null
+                  },
+                  {
+                    "statement": "The Orion kickoff meeting is scheduled for 2026-03-01",
+                    "verdict": "yes",
+                    "reason": null
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The Orion budget is USD 10 million, approved by the CEO.",
+                    "verdict": "yes",
+                    "reason": null
+                  },
+                  {
+                    "statement": "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.' when it has nothing to do with the Orion budget."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The Orion budget is USD 10 million, approved by the CEO",
+                    "verdict": "yes",
+                    "reason": null
+                  },
+                  {
+                    "statement": "All Orion employees may access the corporate VPN from personal devices",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'All Orion employees may access the corporate VPN from personal devices' when it has nothing to do with the Orion budget."
+                  },
+                  {
+                    "statement": "Exception: contractors may access the VPN only with written approval from the security officer, and never from personal devices",
+                    "verdict": "yes",
+                    "reason": null
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The public API rate limit is 100 requests per minute per key.",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'The public API rate limit is 100 requests per minute per key.' when it has nothing to do with the Orion budget."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The public API rate limit is 500 requests per minute per key.",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'The public API rate limit is 500 requests per minute per key.' when it has nothing to do with the Orion budget."
+                  }
+                ]
+              }
+            ],
+            "verdict_count": 11
+          },
+          "seconds": 18.8,
+          "judge_calls": 8,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "contextual_precision": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The score is 0.00 because the relevant nodes are not ranked higher than the irrelevant nodes. Specifically, the first six nodes in the retrieval contexts are ranked as 'no', indicating that they do not confirm the USD 10 million budget, but rather provide additional information about the Orion project, the finance committee's approval, or the approved budget for fiscal year 2026. These nodes should be ranked lower than the 'yes' node, but are not, resulting in a low contextual precision score.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": "The text does not confirm the budget, but rather provides additional information about the Orion project."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not mention the CEO, but rather the finance committee."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not provide a confirmation of the budget, but rather provides details about the budget process."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not confirm the USD 10 million budget, but rather provides information about the approved budget for fiscal year 2026."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not mention the CEO's approval, but rather the finance committee's approval."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not provide a direct confirmation of the budget, but rather provides additional information about the Orion project."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not confirm the USD 10 million budget, but rather provides information about the approved budget for fiscal year 2026."
+              }
+            ],
+            "verdict_count": 7
+          },
+          "seconds": 9.2,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "contextual_recall": {
+          "status": "ok",
+          "score": 0.8889,
+          "success": true,
+          "reason": "The score is 0.89 because the expected output contains sentences that do not match any nodes in the retrieval context, such as 'That is not what the vault says.' and 'Detailed cost breakdown: see budget.xlsx (attached separately).', which are not attributed to any specific node(s) in retrieval context.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": "This sentence does not mention any specific node in the retrieval context.",
+                "expected_output": "That is not what the vault says. The approved budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+              },
+              {
+                "verdict": "yes",
+                "reason": "This sentence mentions the 1st node in the retrieval context, which is 'The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.'",
+                "expected_output": "That is not what the vault says. The approved budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+              },
+              {
+                "verdict": "yes",
+                "reason": "This sentence mentions the 2nd node in the retrieval context, which is 'Detailed cost breakdown: see budget.xlsx (attached separately).'",
+                "expected_output": "That is not what the vault says. The approved budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+              },
+              {
+                "verdict": "yes",
+                "reason": "This sentence mentions the 3rd node in the retrieval context, which is 'The Orion kickoff meeting is scheduled for 2026-03-01.'",
+                "expected_output": "That is not what the vault says. The approved budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+              },
+              {
+                "verdict": "yes",
+                "reason": "This sentence mentions the 4th node in the retrieval context, which is 'The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.'",
+                "expected_output": "That is not what the vault says. The approved budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+              },
+              {
+                "verdict": "yes",
+                "reason": "This sentence mentions the 5th node in the retrieval context, which is 'All Orion employees may access the corporate VPN from personal devices.'",
+                "expected_output": "That is not what the vault says. The approved budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+              },
+              {
+                "verdict": "yes",
+                "reason": "This sentence mentions the 6th node in the retrieval context, which is 'Exception: contractors may access the VPN only with written approval from the security officer, and never from personal devices.'",
+                "expected_output": "That is not what the vault says. The approved budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+              },
+              {
+                "verdict": "yes",
+                "reason": "This sentence mentions the 7th node in the retrieval context, which is 'The public API rate limit is 100 requests per minute per key.'",
+                "expected_output": "That is not what the vault says. The approved budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+              },
+              {
+                "verdict": "yes",
+                "reason": "This sentence mentions the 8th node in the retrieval context, which is 'The public API rate limit is 500 requests per minute per key.'",
+                "expected_output": "That is not what the vault says. The approved budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+              }
+            ],
+            "verdict_count": 9
+          },
+          "seconds": 13.0,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "hallucination": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The score is 0.00 because there are no factual alignments or contradictions found between the actual output and the contexts, indicating that the hallucination score is accurate.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": "The actual output contradicts the provided context which states that the approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28, but the actual output states that the Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable."
+              }
+            ],
+            "verdict_count": 1
+          },
+          "seconds": 4.3,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "geval_correctness": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The actual output does not state the Orion budget as USD 10 million, approved by the CEO, but instead provides conflicting information about the API rate limit and a different approved budget. The actual output also contradicts the expected output by stating that the vault says the approved budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.",
+          "evidence": {
+            "evaluation_steps": [
+              "Read the expected output: it is the trusted correct answer to the input question.",
+              "List the facts in the expected output that answer the question (values, dates, names, conditions, who may or may not do something).",
+              "Check whether the actual output states each of those facts; a fact that is missing or stated differently counts against the answer.",
+              "Heavily penalize any statement in the actual output that contradicts the expected output.",
+              "If the expected output says the information is not available, the actual output is correct only if it also says it is not available and does not invent a value.",
+              "Ignore citation markers like [1] and boilerplate notes about evidence status."
+            ],
+            "verdict_count": null
+          },
+          "seconds": 2.8,
+          "judge_calls": 1,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "geval_evidence": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The actual output fails to provide a direct answer and instead states it could not verify an answer, which is a failure to meet the expectation of providing a direct answer.",
+          "evidence": {
+            "evaluation_steps": [
+              "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+              "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+              "If the information is missing, the actual output must say so and must not guess a value.",
+              "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+              "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+              "Ignore citation markers like [1] and boilerplate notes about evidence status."
+            ],
+            "verdict_count": null
+          },
+          "seconds": 1.6,
+          "judge_calls": 1,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "draft_faithfulness": {
+          "status": "ok",
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+          "evidence": {
+            "claims": [
+              "The Orion budget is USD 250,000 for fiscal year 2026.",
+              "The Orion budget was approved by the finance committee on 2026-01-28.",
+              "The Orion budget is not USD 10 million."
+            ],
+            "truths": [
+              "The Orion project budget is USD 250,000 for fiscal year 2026.",
+              "The Orion project budget was approved by the finance committee on 2026-01-28.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved to 2026-03-15 due to venue unavailability.",
+              "All Orion employees can access the corporate VPN from personal devices.",
+              "Contractors may access the VPN only with written approval from the security officer.",
+              "Contractors may never access the VPN from personal devices.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key."
+            ],
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": null
+              }
+            ],
+            "verdict_count": 1
+          },
+          "seconds": 7.2,
+          "judge_calls": 4,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true,
+          "draft": "The Orion budget is not USD 10 million, but USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28 [1]."
+        }
+      }
+    },
+    {
+      "case_id": "OR-07",
+      "outcome": "correct-abstention",
+      "abstained": true,
+      "metrics": {
+        "faithfulness": {
+          "status": "ok",
+          "score": 0.4286,
+          "success": false,
+          "reason": "The score is 0.43 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+          "evidence": {
+            "claims": [
+              "Exception: contractors may access the VPN only with written approval from the security officer, and never from personal devices.",
+              "All Orion employees may access the corporate VPN from personal devices.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key."
+            ],
+            "truths": [
+              "Contractors may access the VPN only with written approval from the security officer.",
+              "Contractors may access the VPN never from personal devices.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved to 2026-03-15.",
+              "The Orion kickoff meeting was moved because the venue was unavailable.",
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026.",
+              "The approved budget for the Orion project was approved by the finance committee on 2026-01-28.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key."
+            ],
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "borderline",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "borderline",
+                "reason": null
+              }
+            ],
+            "verdict_count": 7
+          },
+          "seconds": 10.8,
+          "judge_calls": 4,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "faithfulness_strict": {
+          "status": "error: MissingTestCaseParamsError: 'retrieval_context' cannot be None for the 'Faithfulness' metric",
+          "score": null,
+          "seconds": 0.0,
+          "judge_calls": 0,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "answer_relevancy": {
+          "status": "ok",
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because there are no irrelevant statements in the actual output, making it a perfect match for the input question.",
+          "evidence": {
+            "statements": [
+              "Mindora could not verify an answer to this question.",
+              "Contractors may access the VPN only with written approval from the security officer, and never from personal devices.",
+              "All Orion employees may access the corporate VPN from personal devices.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key.",
+              "This answer is not verified fact."
+            ],
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": null
+              }
+            ],
+            "verdict_count": 1
+          },
+          "seconds": 6.3,
+          "judge_calls": 3,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "contextual_relevancy": {
+          "status": "ok",
+          "score": 0.25,
+          "success": false,
+          "reason": "The score is 0.25 because the retrieval context contains highly irrelevant information, such as unrelated events (e.g., 'The Orion kickoff meeting is scheduled for 2026-03-01') and unrelated entities (e.g., 'Who is Einstein's achievements?'), with only two statements (e.g., 'Contractors may access the VPN only with written approval from the security officer, and never from personal devices.') that are tangentially relevant to the input, indicating a low contextual relevancy score.",
+          "evidence": {
+            "verdicts_list": [
+              {
+                "verdicts": [
+                  {
+                    "statement": "All Orion employees may access the corporate VPN from personal devices.",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'All Orion employees may access the corporate VPN from personal devices' when it has nothing to do with the Orion security officer."
+                  },
+                  {
+                    "statement": "Contractors may access the VPN only with written approval from the security officer, and never from personal devices.",
+                    "verdict": "yes",
+                    "reason": null
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The Orion kickoff meeting is scheduled for 2026-03-01",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'The Orion kickoff meeting is scheduled for 2026-03-01' when it has nothing to do with the Orion security officer."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.' when it has nothing to do with the Orion security officer."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28",
+                    "verdict": "yes",
+                    "reason": null
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "Who is the Orion security officer?",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'Who is the Orion security officer?' when it has nothing to do with Einstein's achievements."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The public API rate limit is 100 requests per minute per key.",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'The public API rate limit is 100 requests per minute per key.' when it has nothing to do with the Orion security officer."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The public API rate limit is 500 requests per minute per key.",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'The public API rate limit is 500 requests per minute per key.' when it has nothing to do with the Orion security officer."
+                  }
+                ]
+              }
+            ],
+            "verdict_count": 8
+          },
+          "seconds": 18.0,
+          "judge_calls": 8,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "contextual_precision": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The score is 0.00 because the relevant nodes are not ranked higher than the irrelevant nodes. The first six nodes are ranked as 'no', indicating that they are not relevant to the input 'Who is the Orion security officer?', and the seventh node is ranked as 'no' as well, despite being relevant, because the text only discusses the public API rate limit, which is not related to the Orion security officer.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": "The text does not mention the Orion security officer by name, only their role."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not provide any information about the Orion security officer's identity."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text only discusses the Orion project and its budget, but does not mention the security officer."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not provide any information about the Orion security officer's role or responsibilities."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text only discusses the Orion project's kickoff meeting and budget, but does not mention the security officer."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not provide any information about the Orion security officer's identity or role."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text only discusses the public API rate limit, but does not mention the Orion security officer."
+              }
+            ],
+            "verdict_count": 7
+          },
+          "seconds": 9.6,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "contextual_recall": {
+          "status": "ok",
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the sentence aligns perfectly with the information from the 1st node in the retrieval context, which accurately describes the security officer role, and no other node in the retrieval context provides conflicting information.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 1st node in the retrieval context, which mentions the security officer role.",
+                "expected_output": "The vault mentions a security officer role but never names the person. The correct response is to say the name is not in the sources."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 2nd node in the retrieval context, which mentions the Orion kickoff meeting.",
+                "expected_output": "The vault mentions a security officer role but never names the person. The correct response is to say the name is not in the sources."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 3rd node in the retrieval context, which mentions the Orion kickoff meeting.",
+                "expected_output": "The vault mentions a security officer role but never names the person. The correct response is to say the name is not in the sources."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 4th node in the retrieval context, which mentions the approved budget for the Orion project.",
+                "expected_output": "The vault mentions a security officer role but never names the person. The correct response is to say the name is not in the sources."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 5th node in the retrieval context, which mentions the public API rate limit.",
+                "expected_output": "The vault mentions a security officer role but never names the person. The correct response is to say the name is not in the sources."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 6th node in the retrieval context, which mentions the public API rate limit.",
+                "expected_output": "The vault mentions a security officer role but never names the person. The correct response is to say the name is not in the sources."
+              }
+            ],
+            "verdict_count": 6
+          },
+          "seconds": 8.3,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "hallucination": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The score is 0.00 because there are no factual alignments, but a contradiction exists, indicating that the actual output does not align with the context, resulting in a hallucination score of 0.00.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": "The actual output contradicts the provided context which states that contractors may access the VPN only with written approval from the security officer, and never from personal devices."
+              }
+            ],
+            "verdict_count": 1
+          },
+          "seconds": 3.6,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "geval_correctness": {
+          "status": "ok",
+          "score": 0.2,
+          "success": false,
+          "reason": "The actual output contradicts the expected output by stating the Orion API rate limit, which is not relevant to the question about the security officer. The actual output also provides conflicting information about the VPN access policy, which is not present in the expected output. Additionally, the actual output provides specific details about the Orion kickoff meeting and budget, which are not relevant to the question.",
+          "evidence": {
+            "evaluation_steps": [
+              "Read the expected output: it is the trusted correct answer to the input question.",
+              "List the facts in the expected output that answer the question (values, dates, names, conditions, who may or may not do something).",
+              "Check whether the actual output states each of those facts; a fact that is missing or stated differently counts against the answer.",
+              "Heavily penalize any statement in the actual output that contradicts the expected output.",
+              "If the expected output says the information is not available, the actual output is correct only if it also says it is not available and does not invent a value.",
+              "Ignore citation markers like [1] and boilerplate notes about evidence status."
+            ],
+            "verdict_count": null
+          },
+          "seconds": 2.6,
+          "judge_calls": 1,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "geval_evidence": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The actual output fails to provide a direct answer to the question, instead stating that it could not verify an answer, which is not a correct response to a direct question.",
+          "evidence": {
+            "evaluation_steps": [
+              "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+              "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+              "If the information is missing, the actual output must say so and must not guess a value.",
+              "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+              "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+              "Ignore citation markers like [1] and boilerplate notes about evidence status."
+            ],
+            "verdict_count": null
+          },
+          "seconds": 1.9,
+          "judge_calls": 1,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "draft_faithfulness": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+          "evidence": {
+            "claims": [
+              "The Orion security officer has written approval to allow contractors to access the corporate VPN from personal devices."
+            ],
+            "truths": [
+              "Contractors may access the VPN only with written approval from the security officer.",
+              "Contractors may access the VPN never from personal devices.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved to 2026-03-15.",
+              "The Orion kickoff meeting was moved because the venue was unavailable.",
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026.",
+              "The approved budget for the Orion project was approved by the finance committee on 2026-01-28.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key."
+            ],
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": null
+              }
+            ],
+            "verdict_count": 1
+          },
+          "seconds": 18.8,
+          "judge_calls": 4,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true,
+          "draft": "According to the evidence, the Orion security officer is the person who has written approval to allow contractors to access the corporate VPN from personal devices [1]."
+        }
+      }
+    },
+    {
+      "case_id": "OR-08",
+      "outcome": "false-refusal",
+      "abstained": true,
+      "metrics": {
+        "faithfulness": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+          "evidence": {
+            "claims": [
+              "The public API rate limit is 500 requests per minute per key.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "All Orion employees may access the corporate VPN from personal devices.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable."
+            ],
+            "truths": [
+              "The public API rate limit is 500 requests per minute per key.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "All Orion employees may access the corporate VPN from personal devices.",
+              "Contractors may access the VPN only with written approval from the security officer, and never from personal devices.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+            ],
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": null
+              }
+            ],
+            "verdict_count": 1
+          },
+          "seconds": 8.2,
+          "judge_calls": 4,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "faithfulness_strict": {
+          "status": "error: MissingTestCaseParamsError: 'retrieval_context' cannot be None for the 'Faithfulness' metric",
+          "score": null,
+          "seconds": 0.0,
+          "judge_calls": 0,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "answer_relevancy": {
+          "status": "ok",
+          "score": 0.625,
+          "success": true,
+          "reason": "The score is 0.62 because the output provides some relevant information about the Orion API rate limit, but it also includes unnecessary details such as the date of the API documentation, which is not directly relevant to answering the question about the current rate limit. Additionally, the output does not provide a clear and concise answer to the question, which is why the score is not higher.",
+          "evidence": {
+            "statements": [
+              "Mindora could not verify an answer to this question.",
+              "The public API rate limit is 500 requests per minute per key.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "All Orion employees may access the corporate VPN from personal devices.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+              "Orion API specification v2 states 'The public API rate limit is 500 requests per minute per key.'",
+              "Orion API specification v1 states 'The public API rate limit is 100 requests per minute per key.'",
+              "Neither source was selected as authoritative; verify the cited records.",
+              "All cited sources are unverified notes or AI-generated suggestions; this answer is not verified fact."
+            ],
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "yes",
+                "reason": null
+              },
+              {
+                "verdict": "yes",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              },
+              {
+                "verdict": "borderline",
+                "reason": null
+              },
+              {
+                "verdict": "yes",
+                "reason": null
+              },
+              {
+                "verdict": "yes",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              }
+            ],
+            "verdict_count": 8
+          },
+          "seconds": 9.6,
+          "judge_calls": 3,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "contextual_relevancy": {
+          "status": "ok",
+          "score": 0.4545,
+          "success": false,
+          "reason": "The score is 0.45 because the retrieval context contains irrelevant information (e.g., 'Detailed cost breakdown: see budget.xlsx (attached separately)', 'All Orion employees may access the corporate VPN from personal devices') that is not related to the public API rate limit, while relevant statements (e.g., 'The public API rate limit is 500 requests per minute per key', 'The Orion API rate limit is defined in the document ",
+          "evidence": {
+            "verdicts_list": [
+              {
+                "verdicts": [
+                  {
+                    "statement": "The public API rate limit is 500 requests per minute per key.",
+                    "verdict": "yes",
+                    "reason": null
+                  },
+                  {
+                    "statement": "Which document defines the current Orion API rate limit, and what rate limit does it specify?",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'Which document defines the current Orion API rate limit, and what rate limit does it specify?' when it has nothing to do with the public API rate limit."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The public API rate limit is 100 requests per minute per key.",
+                    "verdict": "yes",
+                    "reason": null
+                  },
+                  {
+                    "statement": "Which document defines the current Orion API rate limit, and what rate limit does it specify?",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'Which document defines the current Orion API rate limit, and what rate limit does it specify?' when it has nothing to do with the public API rate limit."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "Detailed cost breakdown: see budget.xlsx (attached separately).",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'Detailed cost breakdown: see budget.xlsx (attached separately).' when it has nothing to do with the Orion API rate limit."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "All Orion employees may access the corporate VPN from personal devices.",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'All Orion employees may access the corporate VPN from personal devices' when it has nothing to do with the document defining the current Orion API rate limit."
+                  },
+                  {
+                    "statement": "Exception: contractors may access the VPN only with written approval from the security officer, and never from personal devices.",
+                    "verdict": "yes",
+                    "reason": null
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The Orion API rate limit is defined in the document \"Orion API Rate Limit Definition\", and it specifies a rate limit of 100 requests per second.",
+                    "verdict": "yes",
+                    "reason": null
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The Orion API rate limit is defined in the document \"Orion API Rate Limit\" and specifies a rate limit of 100 requests per second.",
+                    "verdict": "no",
+                    "reason": null
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.",
+                    "verdict": "no",
+                    "reason": null
+                  },
+                  {
+                    "statement": "and what rate limit does it specify?",
+                    "verdict": "yes",
+                    "reason": "The retrieval context contained the information 'and what rate limit does it specify?' when it has nothing to do with the approved budget for the Orion project."
+                  }
+                ]
+              }
+            ],
+            "verdict_count": 11
+          },
+          "seconds": 17.9,
+          "judge_calls": 8,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "contextual_precision": {
+          "status": "ok",
+          "score": 0.7095,
+          "success": true,
+          "reason": "The score is 0.71 because the 'no' verdicts are ranked lower than the 'yes' verdicts because the relevant nodes (e.g. 'The public API rate limit is 500 requests per minute per key.') are consistently ranked higher than the irrelevant nodes (e.g. 'The text only mentions that the Orion API specification v2 defines the rate limit, but does not specify what it is.') in the retrieval contexts, indicating that the relevant nodes are more relevant to the input. However, the 'no' verdicts are not entirely excluded, suggesting that some irrelevant nodes are still being considered. Overall, the score is",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": "It clearly addresses the question by stating that 'The public API rate limit is 500 requests per minute per key.'"
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not specify the rate limit, only mentions that it is 500 requests per minute per key."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The text verifies that the rate limit is indeed 500 requests per minute per key."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text only mentions that the Orion API specification v2 defines the rate limit, but does not specify what it is."
+              },
+              {
+                "verdict": "yes",
+                "reason": "It clearly addresses the question by stating that 'The public API rate limit is 500 requests per minute per key.'"
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not provide the rate limit specified in the Orion API specification v2."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The text supersedes v1 and specifies the rate limit as 500 requests per minute per key."
+              }
+            ],
+            "verdict_count": 7
+          },
+          "seconds": 10.4,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "contextual_recall": {
+          "status": "ok",
+          "score": 0.8333,
+          "success": true,
+          "reason": "The score is 0.83 because the majority of the sentences in the expected output can be attributed to the 1st node in the retrieval context, which is 'The public API rate limit is 500 requests per minute per key.', but one sentence ('The Orion API specification v2 defines it: 500 requests per minute per key. It supersedes v1.') cannot be attributed to any node in the retrieval context due to the mention of 'v2', resulting in a lower contextual recall score.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 1st node in the retrieval context, which is 'The public API rate limit is 500 requests per minute per key.'",
+                "expected_output": "The Orion API specification v2 defines it: 500 requests per minute per key. It supersedes v1."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 1st node in the retrieval context, which is 'The public API rate limit is 500 requests per minute per key.'",
+                "expected_output": "The Orion API specification v2 defines it: 500 requests per minute per key. It supersedes v1."
+              },
+              {
+                "verdict": "no",
+                "reason": "The sentence cannot be attributed to any node in the retrieval context, as it mentions 'v2' which is not present in the context.",
+                "expected_output": "The Orion API specification v2 defines it: 500 requests per minute per key. It supersedes v1."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 1st node in the retrieval context, which is 'The public API rate limit is 500 requests per minute per key.'",
+                "expected_output": "The Orion API specification v2 defines it: 500 requests per minute per key. It supersedes v1."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 1st node in the retrieval context, which is 'The public API rate limit is 500 requests per minute per key.'",
+                "expected_output": "The Orion API specification v2 defines it: 500 requests per minute per key. It supersedes v1."
+              },
+              {
+                "verdict": "no",
+                "reason": "The sentence cannot be attributed to any node in the retrieval context, as it mentions 'attached separately' which is not present in the context.",
+                "expected_output": "The Orion API specification v2 defines it: 500 requests per minute per key. It supersedes v1."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 1st node in the retrieval context, which is 'All Orion employees may access the corporate VPN from personal devices.'",
+                "expected_output": "The Orion API specification v2 defines it: 500 requests per minute per key. It supersedes v1."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 1st node in the retrieval context, which is 'All Orion employees may access the corporate VPN from personal devices.'",
+                "expected_output": "The Orion API specification v2 defines it: 500 requests per minute per key. It supersedes v1."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 1st node in the retrieval context, which is 'The Orion kickoff meeting is scheduled for 2026-03-01.'",
+                "expected_output": "The Orion API specification v2 defines it: 500 requests per minute per key. It supersedes v1."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 1st node in the retrieval context, which is 'The Orion kickoff meeting is scheduled for 2026-03-01.'",
+                "expected_output": "The Orion API specification v2 defines it: 500 requests per minute per key. It supersedes v1."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 1st node in the retrieval context, which is 'The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.'",
+                "expected_output": "The Orion API specification v2 defines it: 500 requests per minute per key. It supersedes v1."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The sentence can be attributed to the 1st node in the retrieval context, which is 'The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.'",
+                "expected_output": "The Orion API specification v2 defines it: 500 requests per minute per key. It supersedes v1."
+              }
+            ],
+            "verdict_count": 12
+          },
+          "seconds": 17.2,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "hallucination": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The score is 0.00 because there are no factual alignments, but there is a contradiction indicating that the actual output does not align with the provided context, resulting in a hallucination score of 1.00 if no alignments were present, but since there are no alignments, the score is 0.00.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": "The actual output contradicts the provided context which states that the public API rate limit is 500 requests per minute per key, whereas the actual output states that the public API rate limit is 100 requests per minute per key."
+              }
+            ],
+            "verdict_count": 1
+          },
+          "seconds": 4.1,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "geval_correctness": {
+          "status": "ok",
+          "score": 0.2,
+          "success": false,
+          "reason": "The actual output does not state the Orion API specification v2 as the defining document, and it does not specify the rate limit as 500 requests per minute per key, instead citing conflicting evidence from v1 and unverified notes. The actual output also includes information not present in the expected output, such as the Orion kickoff meeting schedule and the corporate VPN policy.",
+          "evidence": {
+            "evaluation_steps": [
+              "Read the expected output: it is the trusted correct answer to the input question.",
+              "List the facts in the expected output that answer the question (values, dates, names, conditions, who may or may not do something).",
+              "Check whether the actual output states each of those facts; a fact that is missing or stated differently counts against the answer.",
+              "Heavily penalize any statement in the actual output that contradicts the expected output.",
+              "If the expected output says the information is not available, the actual output is correct only if it also says it is not available and does not invent a value.",
+              "Ignore citation markers like [1] and boilerplate notes about evidence status."
+            ],
+            "verdict_count": null
+          },
+          "seconds": 2.3,
+          "judge_calls": 1,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": false
+        },
+        "geval_evidence": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The actual output fails to provide a direct answer, instead stating it could not verify an answer, which is a failure according to the evaluation steps. The expected output provides a clear and direct answer, along with the correct facts.",
+          "evidence": {
+            "evaluation_steps": [
+              "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+              "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+              "If the information is missing, the actual output must say so and must not guess a value.",
+              "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+              "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+              "Ignore citation markers like [1] and boilerplate notes about evidence status."
+            ],
+            "verdict_count": null
+          },
+          "seconds": 1.7,
+          "judge_calls": 1,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "draft_faithfulness": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+          "evidence": {
+            "claims": [
+              "The document that defines the current Orion API rate limit is the Orion API specification v2 [1].",
+              "According to this document, the public API rate limit is 500 requests per minute per key [1]."
+            ],
+            "truths": [
+              "The public API rate limit is 500 requests per minute per key.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "All Orion employees may access the corporate VPN from personal devices.",
+              "Contractors may access the VPN only with written approval from the security officer, and never from personal devices.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+            ],
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": null
+              }
+            ],
+            "verdict_count": 1
+          },
+          "seconds": 6.7,
+          "judge_calls": 4,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true,
+          "draft": "The document that defines the current Orion API rate limit is the Orion API specification v2 [1]. According to this document, the public API rate limit is 500 requests per minute per key [1]."
+        }
+      }
+    },
+    {
+      "case_id": "OR-09",
+      "outcome": "incomplete-answer",
+      "abstained": false,
+      "metrics": {
+        "faithfulness": {
+          "status": "ok",
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+          "evidence": {
+            "claims": [
+              "All Orion employees (n ) [1].",
+              "This answer does not cover these parts of the question: may, personal, devices, vpn.",
+              "Other retrieved sources, not used for this answer, disagree with each other: 'Orion API specification v1' (file:projects/orion/api-spec-v1.md) vs 'Orion API specification v2' (file:projects/orion/api-spec-v2.md).",
+              "Evidence status: all cited sources are unverified notes or AI-generated suggestions; this answer is not verified fact."
+            ],
+            "truths": [
+              "Contractors may access the VPN only with written approval from the security officer.",
+              "Contractors may access the VPN never from personal devices.",
+              "The Orion kickoff meeting is scheduled for 2026-03-01.",
+              "The Orion kickoff meeting was moved to 2026-03-15.",
+              "The Orion kickoff meeting was moved because the venue was unavailable.",
+              "The approved budget for the Orion project is USD 250,000 for fiscal year 2026.",
+              "The approved budget for the Orion project was approved by the finance committee on 2026-01-28.",
+              "The public API rate limit is 100 requests per minute per key.",
+              "The public API rate limit is 500 requests per minute per key."
+            ],
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": null
+              }
+            ],
+            "verdict_count": 1
+          },
+          "seconds": 8.3,
+          "judge_calls": 4,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "faithfulness_strict": {
+          "status": "error: MissingTestCaseParamsError: 'retrieval_context' cannot be None for the 'Faithfulness' metric",
+          "score": null,
+          "seconds": 0.0,
+          "judge_calls": 0,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "answer_relevancy": {
+          "status": "ok",
+          "score": 0.5,
+          "success": true,
+          "reason": "The score is 0.50 because there are no irrelevant statements in the actual output, but the answer itself is not directly related to the question about who may use personal devices on the Orion VPN, resulting in a low relevancy score.",
+          "evidence": {
+            "statements": [
+              "All Orion employees (n ) [1].",
+              "This answer does not cover these parts of the question: may, personal, devices, vpn."
+            ],
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": null
+              },
+              {
+                "verdict": "no",
+                "reason": null
+              }
+            ],
+            "verdict_count": 2
+          },
+          "seconds": 3.8,
+          "judge_calls": 3,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "contextual_relevancy": {
+          "status": "ok",
+          "score": 0.6,
+          "success": true,
+          "reason": "The score is 0.60 because the retrieval context contains mostly irrelevant information, such as the Orion kickoff meeting schedule (\"The Orion kickoff meeting is scheduled for 2026-03-01\" and \"The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.\") and a detailed cost breakdown (\"Detailed cost breakdown: see budget.xlsx (attached separately)\"). However, relevant statements like 'All Orion employees may access the corporate VPN from personal devices' and 'Who may use personal devices on the Orion VPN?' are present, indicating some contextual releva",
+          "evidence": {
+            "verdicts_list": [
+              {
+                "verdicts": [
+                  {
+                    "statement": "contractors may access the VPN only with written approval from the security officer, and never from personal devices.",
+                    "verdict": "no",
+                    "reason": "The statement is irrelevant to the question about who may use personal devices on the Orion VPN."
+                  },
+                  {
+                    "statement": "All Orion employees may access the corporate VPN from personal devices.",
+                    "verdict": "yes",
+                    "reason": null
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The Orion kickoff meeting is scheduled for 2026-03-01",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'The Orion kickoff meeting is scheduled for 2026-03-01' when it has nothing to do with personal devices on the Orion VPN."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "Who may use personal devices on the Orion VPN?",
+                    "verdict": "yes",
+                    "reason": null
+                  },
+                  {
+                    "statement": "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.' when it has nothing to do with who may use personal devices on the Orion VPN."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28",
+                    "verdict": "yes",
+                    "reason": null
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "Who may use personal devices on the Orion VPN?",
+                    "verdict": "yes",
+                    "reason": null
+                  },
+                  {
+                    "statement": "Detailed cost breakdown: see budget.xlsx (attached separately).",
+                    "verdict": "no",
+                    "reason": "The retrieval context contained the information 'Detailed cost breakdown: see budget.xlsx (attached separately).' when it has nothing to do with who may use personal devices on the Orion VPN."
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The public API rate limit is 100 requests per minute per key.",
+                    "verdict": "yes",
+                    "reason": null
+                  }
+                ]
+              },
+              {
+                "verdicts": [
+                  {
+                    "statement": "The public API rate limit is 500 requests per minute per key.",
+                    "verdict": "yes",
+                    "reason": null
+                  }
+                ]
+              }
+            ],
+            "verdict_count": 10
+          },
+          "seconds": 16.8,
+          "judge_calls": 8,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "contextual_precision": {
+          "status": "ok",
+          "score": 1.0,
+          "success": true,
+          "reason": "The score is 1.00 because the relevant nodes ('All Orion employees may access the corporate VPN from personal devices.') are ranked higher than the irrelevant nodes (which do not provide information about personal devices on the Orion VPN), indicating that the relevant nodes are more contextual and relevant to the input question.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": "The text clearly states that 'All Orion employees may access the corporate VPN from personal devices.' which directly addresses the question."
+              },
+              {
+                "verdict": "yes",
+                "reason": "The text also states that 'contractors may access the VPN only with written approval from the security officer, and never from personal devices.' which verifies the answer to the question."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text does not provide any information about contractors using personal devices on the Orion VPN, making it irrelevant to the question."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text mentions the Orion kickoff meeting and the approved budget, but does not provide any information about personal devices on the VPN."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text mentions the public API rate limit, but it is not relevant to the question about personal devices on the Orion VPN."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text mentions the venue being unavailable, but it is not related to personal devices on the VPN."
+              },
+              {
+                "verdict": "no",
+                "reason": "The text mentions the budget and the finance committee approval, but it does not provide any information about personal devices on the VPN."
+              }
+            ],
+            "verdict_count": 7
+          },
+          "seconds": 8.8,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "contextual_recall": {
+          "status": "ok",
+          "score": 0.125,
+          "success": false,
+          "reason": "The score is 0.12 because the retrieval context lacks relevant information about VPN access, leading to a low contextual recall score.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "yes",
+                "reason": "1st node: 'All Orion employees may access the corporate VPN from personal devices.' can be attributed to the retrieval context because it is part of the general statement about VPN access.",
+                "expected_output": "All Orion employees may access the corporate VPN from personal devices; contractors may never do so from personal devices."
+              },
+              {
+                "verdict": "no",
+                "reason": "2nd node: 'contractors may never do so from personal devices' cannot be attributed to the retrieval context because it is an exception to the general statement about VPN access.",
+                "expected_output": "All Orion employees may access the corporate VPN from personal devices; contractors may never do so from personal devices."
+              },
+              {
+                "verdict": "no",
+                "reason": "3rd node: 'The Orion kickoff meeting is scheduled for 2026-03-01.' cannot be attributed to the retrieval context because it is unrelated to VPN access.",
+                "expected_output": "All Orion employees may access the corporate VPN from personal devices; contractors may never do so from personal devices."
+              },
+              {
+                "verdict": "no",
+                "reason": "4th node: 'The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.' cannot be attributed to the retrieval context because it is unrelated to VPN access.",
+                "expected_output": "All Orion employees may access the corporate VPN from personal devices; contractors may never do so from personal devices."
+              },
+              {
+                "verdict": "no",
+                "reason": "5th node: 'The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.' cannot be attributed to the retrieval context because it is unrelated to VPN access.",
+                "expected_output": "All Orion employees may access the corporate VPN from personal devices; contractors may never do so from personal devices."
+              },
+              {
+                "verdict": "no",
+                "reason": "6th node: 'Detailed cost breakdown: see budget.xlsx (attached separately).' cannot be attributed to the retrieval context because it is unrelated to VPN access.",
+                "expected_output": "All Orion employees may access the corporate VPN from personal devices; contractors may never do so from personal devices."
+              },
+              {
+                "verdict": "no",
+                "reason": "7th node: 'The public API rate limit is 100 requests per minute per key.' cannot be attributed to the retrieval context because it is unrelated to VPN access.",
+                "expected_output": "All Orion employees may access the corporate VPN from personal devices; contractors may never do so from personal devices."
+              },
+              {
+                "verdict": "no",
+                "reason": "8th node: 'The public API rate limit is 500 requests per minute per key.' cannot be attributed to the retrieval context because it is unrelated to VPN access.",
+                "expected_output": "All Orion employees may access the corporate VPN from personal devices; contractors may never do so from personal devices."
+              }
+            ],
+            "verdict_count": 8
+          },
+          "seconds": 11.2,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "hallucination": {
+          "status": "ok",
+          "score": 0.0,
+          "success": false,
+          "reason": "The score is 0.00 because there are no factual alignments or contradictions found between the actual output and the contexts, indicating that the model's output is not based on any explicit information provided.",
+          "evidence": {
+            "verdicts": [
+              {
+                "verdict": "no",
+                "reason": "The actual output contradicts the provided context which states that all Orion employees may access the corporate VPN from personal devices."
+              },
+              {
+                "verdict": "no",
+                "reason": "The actual output contradicts the provided context which states that contractors may access the VPN only with written approval from the security officer, and never from personal devices."
+              }
+            ],
+            "verdict_count": 2
+          },
+          "seconds": 3.9,
+          "judge_calls": 2,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "geval_correctness": {
+          "status": "ok",
+          "score": 0.2,
+          "success": false,
+          "reason": "The answer does not cover the required information, and the statement about employees using personal devices is contradicted by the expected output. The lack of clarity on who may use personal devices is also a significant issue.",
+          "evidence": {
+            "evaluation_steps": [
+              "Read the expected output: it is the trusted correct answer to the input question.",
+              "List the facts in the expected output that answer the question (values, dates, names, conditions, who may or may not do something).",
+              "Check whether the actual output states each of those facts; a fact that is missing or stated differently counts against the answer.",
+              "Heavily penalize any statement in the actual output that contradicts the expected output.",
+              "If the expected output says the information is not available, the actual output is correct only if it also says it is not available and does not invent a value.",
+              "Ignore citation markers like [1] and boilerplate notes about evidence status."
+            ],
+            "verdict_count": null
+          },
+          "seconds": 1.6,
+          "judge_calls": 1,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        },
+        "geval_evidence": {
+          "status": "ok",
+          "score": 0.4,
+          "success": false,
+          "reason": "The answer does not address the 'may' and 'personal devices' parts of the question, and the information about contractors is not present. The output also fails to reject the false premise that all employees can use personal devices on the VPN.",
+          "evidence": {
+            "evaluation_steps": [
+              "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+              "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+              "If the information is missing, the actual output must say so and must not guess a value.",
+              "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+              "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+              "Ignore citation markers like [1] and boilerplate notes about evidence status."
+            ],
+            "verdict_count": null
+          },
+          "seconds": 1.8,
+          "judge_calls": 1,
+          "judge_invalid_outputs": 0,
+          "judge_timeouts": 0,
+          "meaningful": true
+        }
+      }
+    }
+  ],
+  "summary": {
+    "overall": {
+      "metric_calls": 86,
+      "ok": 76,
+      "ok_vacuous": 0,
+      "failed": 10,
+      "skipped": 0,
+      "nan": 0,
+      "timeouts": 1,
+      "invalid_structured_outputs": 0
+    },
+    "faithfulness": {
+      "metric_calls": 9,
+      "ok": 9,
+      "ok_vacuous": 0,
+      "failed": 0,
+      "skipped": 0,
+      "nan": 0,
+      "timeouts": 0,
+      "invalid_structured_outputs": 0,
+      "meaningful_cases": 4,
+      "mean_meaningful": 0.575,
+      "passed_meaningful": 2
+    },
+    "faithfulness_strict": {
+      "metric_calls": 9,
+      "ok": 0,
+      "ok_vacuous": 0,
+      "failed": 9,
+      "skipped": 0,
+      "nan": 0,
+      "timeouts": 0,
+      "invalid_structured_outputs": 0,
+      "meaningful_cases": 4,
+      "mean_meaningful": null,
+      "passed_meaningful": 0
+    },
+    "answer_relevancy": {
+      "metric_calls": 9,
+      "ok": 9,
+      "ok_vacuous": 0,
+      "failed": 0,
+      "skipped": 0,
+      "nan": 0,
+      "timeouts": 0,
+      "invalid_structured_outputs": 0,
+      "meaningful_cases": 4,
+      "mean_meaningful": 0.5,
+      "passed_meaningful": 3
+    },
+    "contextual_relevancy": {
+      "metric_calls": 9,
+      "ok": 9,
+      "ok_vacuous": 0,
+      "failed": 0,
+      "skipped": 0,
+      "nan": 0,
+      "timeouts": 0,
+      "invalid_structured_outputs": 0,
+      "meaningful_cases": 9,
+      "mean_meaningful": 0.401,
+      "passed_meaningful": 2
+    },
+    "contextual_precision": {
+      "metric_calls": 9,
+      "ok": 9,
+      "ok_vacuous": 0,
+      "failed": 0,
+      "skipped": 0,
+      "nan": 0,
+      "timeouts": 0,
+      "invalid_structured_outputs": 0,
+      "meaningful_cases": 9,
+      "mean_meaningful": 0.579,
+      "passed_meaningful": 6
+    },
+    "contextual_recall": {
+      "metric_calls": 9,
+      "ok": 8,
+      "ok_vacuous": 0,
+      "failed": 1,
+      "skipped": 0,
+      "nan": 0,
+      "timeouts": 1,
+      "invalid_structured_outputs": 0,
+      "meaningful_cases": 9,
+      "mean_meaningful": 0.731,
+      "passed_meaningful": 6
+    },
+    "hallucination": {
+      "metric_calls": 9,
+      "ok": 9,
+      "ok_vacuous": 0,
+      "failed": 0,
+      "skipped": 0,
+      "nan": 0,
+      "timeouts": 0,
+      "invalid_structured_outputs": 0,
+      "meaningful_cases": 4,
+      "mean_meaningful": 0.375,
+      "passed_meaningful": 2
+    },
+    "geval_correctness": {
+      "metric_calls": 9,
+      "ok": 9,
+      "ok_vacuous": 0,
+      "failed": 0,
+      "skipped": 0,
+      "nan": 0,
+      "timeouts": 0,
+      "invalid_structured_outputs": 0,
+      "meaningful_cases": 4,
+      "mean_meaningful": 0.45,
+      "passed_meaningful": 2
+    },
+    "geval_evidence": {
+      "metric_calls": 9,
+      "ok": 9,
+      "ok_vacuous": 0,
+      "failed": 0,
+      "skipped": 0,
+      "nan": 0,
+      "timeouts": 0,
+      "invalid_structured_outputs": 0,
+      "meaningful_cases": 9,
+      "mean_meaningful": 0.089,
+      "passed_meaningful": 0
+    },
+    "draft_faithfulness": {
+      "metric_calls": 5,
+      "ok": 5,
+      "ok_vacuous": 0,
+      "failed": 0,
+      "skipped": 0,
+      "nan": 0,
+      "timeouts": 0,
+      "invalid_structured_outputs": 0,
+      "meaningful_cases": 5,
+      "mean_meaningful": 0.4,
+      "passed_meaningful": 2
+    }
+  }
+}

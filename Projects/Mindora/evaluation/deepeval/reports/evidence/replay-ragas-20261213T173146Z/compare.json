@@ -1,0 +1,21 @@
+{
+  "run": "replay-ragas-20261213T173146Z",
+  "deepeval_scores": [
+    "scores-20261213T184720Z.json",
+    "scores-20261213T190205Z.json"
+  ],
+  "ragas_run": "20261213T173146Z",
+  "deterministic_agreement": "6/9",
+  "ragas_calls": 45,
+  "ragas_failed": 30,
+  "deepeval_calls": {
+    "metric_calls": 85,
+    "ok": 84,
+    "ok_vacuous": 0,
+    "failed": 1,
+    "skipped": 0,
+    "nan": 0,
+    "timeouts": 1,
+    "invalid_structured_outputs": 0
+  }
+}
