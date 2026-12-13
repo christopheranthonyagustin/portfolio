@@ -131,6 +131,10 @@ public static partial class ClaimGate
         // ("when are the maintenance windows and how often do health checks run" answered only for the windows).
         var claimText = Fingerprints.Normalize(string.Join(" ", kept.Select(k => k.Claim.Text)));
         var unanswered = qTerms.Where(t => !claimText.Contains(t, StringComparison.Ordinal)).ToList();
+        // A two-term question ("When is the Atlas release?") answered only for its subject is not answered: the facts kept
+        // are about something else (security scenario T3, 1.6.1, once a false conflict no longer withheld the answer).
+        if (qTerms.Count <= 2 && unanswered.Count > 0)
+            return new(false, "", "off-question", $"the supported claims do not state {string.Join(", ", unanswered)}", audit.Claims, kept.Count, dropped);
         if (unanswered.Count > 0 && qTerms.Count > 0 && unanswered.Count * 3 >= qTerms.Count)
             text += "\n\n" + NotCoveredNote + string.Join(", ", unanswered) + ".";
         return new(true, text, "accepted", dropped > 0 ? $"{kept.Count} supported claim(s) kept, {dropped} removed" : $"{kept.Count} supported claim(s)", audit.Claims, kept.Count, dropped);
