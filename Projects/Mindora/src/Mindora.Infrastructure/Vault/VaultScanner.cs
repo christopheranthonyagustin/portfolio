@@ -28,6 +28,7 @@ public sealed class VaultScanner(MindoraOptions options)
         var parts = rel.Split('/');
         if (parts.Take(parts.Length - 1).Any(p => _excludedNames.Contains(p))) return true;
         if (options.Vault.ExcludeThirdPartyDocs && Publishing.ProjectRecords.IsThirdParty(rel)) return true;
+        if (!options.Vault.IndexEvaluationArtifacts && EvaluationArtifacts.Classify(rel) is not null) return true;
         return _excludedRel.Any(x => rel == x || rel.StartsWith(x + "/") || ("/" + rel + "/").Contains("/" + x + "/"));
     }
 

@@ -47,6 +47,13 @@ public sealed class VaultOptions
     /// </summary>
     public bool ExcludeThirdPartyDocs { get; set; } = true;
 
+    /// <summary>
+    /// Index evaluation-only material (QA packs, acceptance logs, Mindora test reports, benchmark sets, fixtures, prompt-injection
+    /// test sets; see EvaluationArtifacts). Off in production: such files would answer the questions they were written to test.
+    /// Turn on only in an evaluation environment with its own data path.
+    /// </summary>
+    public bool IndexEvaluationArtifacts { get; set; }
+
     /// <summary>Directory names excluded anywhere in the tree (runtime/build/tool folders).</summary>
     public List<string> ExcludedDirectoryNames { get; set; } =
     [

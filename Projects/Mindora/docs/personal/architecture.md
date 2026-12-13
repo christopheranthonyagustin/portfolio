@@ -62,6 +62,13 @@ All network listeners are on loopback. Nothing is sent off the machine.
 - `mindora sync-report` shows what is missing, stale, duplicated, broken or out of step.
 - Plan, traceability and the 29 acceptance tests: `sync-traceability.md`.
 
+## Search: vector database, fusion, scores and diagnostics (release 1.6.1)
+
+- **Vector database.** Mindora's vector database is Qdrant, running locally on 127.0.0.1:6333 (collection `mindora_chunks_bge_m3`, bge-m3 embeddings from Ollama). Mindora uses no other vector database: no Pinecone, Chroma, Weaviate or pgvector, and no cloud service.
+- **Hybrid retrieval.** Hybrid retrieval is implemented. Lexical (keyword, BM25 over SQLite FTS5) and semantic (dense, Qdrant) results are combined using Reciprocal Rank Fusion (RRF, k=60) and then reranked. `Retrieval.FusionMethod` is `rrf` by default.
+- **Scores are not probabilities.** A search score is a relevance score used only to rank passages (an RRF or linear fusion of keyword and dense similarity). A retrieval similarity score is not a calibrated probability that a passage or an answer is true: a 95% similarity does not mean an answer is 95% likely to be true. Whether a claim is true is decided only by checking it against the cited passages (verify_answer, the claim gate).
+- **Diagnostics and the keyword-only fallback.** The MCP search response carries diagnostics. They expose the execution mode in `execution` (`hybrid`, `lexical_only`, `lexical_only_fallback`, `dense_only`, `direct_lookup` or `graph`). When dense retrieval did not run (Qdrant or Ollama unavailable), search falls back to keyword-only results and reports it: `execution` is `lexical_only_fallback`, `keyword_only_fallback` is true, `dense_error` gives the cause and `warnings` says "keyword-only results". The fallback is not silent.
+
 ## Reliability
 
 - The job queue uses leases. Jobs interrupted by a crash are recovered at start-up, and failed jobs retry up to `MaxAttempts`.

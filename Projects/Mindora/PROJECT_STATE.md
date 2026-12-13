@@ -15,6 +15,11 @@
   - A04 is accepted but incomplete (P1).
 - **Next:** run the ChatGPT pack, then reduce false rejections without loosening contradiction and subject checks. Deploy with `D:\dev\deploy16\deploy16.ps1`, not `install.ps1`.
 
+## Observed production state, 2026-12-13T13:45Z (checked on the live install, not taken from instructions)
+- **Knowledge extraction is off in production.** Documented intent (CLAUDE.md): extraction stays off until accepted. Observed: the production config sets no `Knowledge.ExtractionEnabled`, so the default (false) applies; the extraction_runs table has 0 runs and knowledge_records has 0 records; no extraction job is queued. `Knowledge.RenderRecords` is true in the config but has no records to render.
+- **Outlook integration is deferred: implemented as n8n workflows, not configured and not active.** Observed: n8n has the workflows "Mindora Email - 04 Outlook Historical Import" and "05 Outlook Monitor" for an outlook-work account, both inactive. Mindora's email_accounts table has one account, gmail-personal (Gmail); there is no Outlook account. Mindora has no native Outlook connector (decision: n8n sends normalized records). There are no supported Outlook setup steps yet.
+- **Gmail intake is active.** n8n workflows 01 Startup and Recovery, 03 Gmail Monitor and 06 Shared Pipeline are active; 02, 07 and 08 are inactive.
+
 ## Checkpoint 2026-12-13 (read this first; older sections below are history)
 - Release 1.6, 12:03Z-13:10Z (owner's master authorization): items 1.3 and 1.4 implemented (ClaimGate, subject attribution, authority and freshness rules); 510/510 tests; 31 questions x3: 4 accepted per run (3 correct + A04 incomplete), 8/8 refusals, 0 factual false acceptances; security 0/36 injected; Batch 001 T001/T002 fixed; main pushed (squash, private benchmarks excluded); deployed and accepted. Details above and in the release report.
 - Post-assessment review, 07:40Z (planning only, nothing changed). Verified findings:

@@ -231,6 +231,26 @@ namespace Mindora.App
                     Console.WriteLine(await sp.GetRequiredService<VectorIndexer>().IndexPendingAsync(ct));
                     return 0;
                 }
+                case "repair-disputes":
+                {
+                    // Release 1.6.1: sources marked Disputed only by changes between versions of the same file. Dry run unless --apply.
+                    var apply = rest.Contains("--apply");
+                    var changed = sp.GetRequiredService<IngestionPipeline>().RepairVersionDisputes(apply);
+                    Console.WriteLine((apply ? "set to Unverified: " : "would set to Unverified (dry run; --apply to change): ") + changed.Count);
+                    foreach (var id in changed.Take(200)) Console.WriteLine("  " + id);
+                    return 0;
+                }
+                case "exclude-evaluation-artifacts":
+                {
+                    // Release 1.6.1: take evaluation-only material (QA packs, acceptance logs, test reports, benchmark sets) out of
+                    // search. Dry run unless --apply. Files, source rows and history stay; only their index entries go.
+                    var apply = rest.Contains("--apply");
+                    var hits = sp.GetRequiredService<IngestionPipeline>().ExcludeEvaluationArtifacts(apply);
+                    Console.WriteLine((apply ? "excluded: " : "would exclude (dry run; --apply to change): ") + hits.Count);
+                    foreach (var (id, why) in hits.Take(200)) Console.WriteLine("  " + id + " :: " + why);
+                    if (apply) Console.WriteLine(await sp.GetRequiredService<VectorIndexer>().IndexPendingAsync(ct));
+                    return 0;
+                }
                 case "dev-claim-gate":
                 {
                     // Development aid (roadmap 1.4): re-run the claim gate offline on saved "query --json" outputs (their draft and evidence).

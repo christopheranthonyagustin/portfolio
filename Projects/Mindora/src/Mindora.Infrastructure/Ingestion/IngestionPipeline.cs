@@ -148,7 +148,8 @@ public sealed class IngestionPipeline(
                 // Still on disk but now excluded (for example third-party library docs): leave the file alone, take it out of search.
                 if (!seen.Contains(s.Identity) && File.Exists(s.Path) && vault.IsInside(s.Path!) && scanner.IsExcluded(vault.ToRelative(s.Path!)))
                 {
-                    if (ExcludeFromIndex(s)) excluded++;
+                    var ev = options.Vault.IndexEvaluationArtifacts ? null : EvaluationArtifacts.Classify(vault.ToRelative(s.Path!));
+                    if (ExcludeFromIndex(s, ev is { } e ? EvaluationArtifacts.Reason(e) : ExcludedReason)) excluded++;
                     continue;
                 }
                 if (seen.Contains(s.Identity) || File.Exists(s.Path)) continue;
@@ -258,14 +259,48 @@ public sealed class IngestionPipeline(
     /// An indexed file that now matches an exclusion rule. Its chunks leave search, its status becomes Skipped with the
     /// reason, and history stays. The file is never touched. Returns false when it was already excluded.
     /// </summary>
-    private bool ExcludeFromIndex(SourceRow s)
+    private bool ExcludeFromIndex(SourceRow s, string reason)
     {
-        if (s.Status == SourceStatus.Skipped && s.Error == ExcludedReason) return false;
+        if (s.Status == SourceStatus.Skipped && s.Error == reason) return false;
         store.DeleteChunks(s.Id);
-        store.SetSourceStatus(s.Id, SourceStatus.Skipped, ExcludedReason);
-        store.Audit("source.excluded", s.Identity, new { s.Id, path = s.Path });
+        store.SetSourceStatus(s.Id, SourceStatus.Skipped, reason);
+        store.Audit("source.excluded", s.Identity, new { s.Id, path = s.Path, reason, was = s.Status.ToString() });
         return true;
     }
+
+    /// <summary>
+    /// Release 1.6.1: apply the evaluation-artifact policy to sources already indexed (by path rule, or by the marker in the
+    /// file's first lines). Their chunks leave the lexical and vector indexes; the file, source row, versions and history
+    /// stay, with the reason on the row and in the audit log. Dry run unless apply. Nothing happens when the environment
+    /// indexes evaluation artifacts on purpose.
+    /// </summary>
+    public List<(string Identity, string Reason)> ExcludeEvaluationArtifacts(bool apply)
+    {
+        var hits = new List<(string, string)>();
+        if (options.Vault.IndexEvaluationArtifacts) return hits;
+        foreach (var s in store.ListSources().Where(s => s.Path is not null && s.Status is not (SourceStatus.Missing or SourceStatus.Deleted) && s.Kind != SourceKind.ConversationTurn))
+        {
+            if (!vault.IsInside(s.Path!)) continue;
+            string? reason = EvaluationArtifacts.Classify(vault.ToRelative(s.Path!)) is { } c ? EvaluationArtifacts.Reason(c) : null;
+            if (reason is null && Path.GetExtension(s.Path!).ToLowerInvariant() is ".md" or ".txt" && File.Exists(s.Path))
+            {
+                try
+                {
+                    using var r = new StreamReader(s.Path!);
+                    var head = new char[2000];
+                    var n = r.ReadBlock(head, 0, head.Length);
+                    if (EvaluationArtifacts.HasMarker(new string(head, 0, n))) reason = EvaluationArtifacts.Reason(MarkerRule);
+                }
+                catch (IOException) { }
+            }
+            if (reason is null || (s.Status == SourceStatus.Skipped && s.Error == reason)) continue;
+            hits.Add((s.Identity, reason));
+            if (apply) ExcludeFromIndex(s, reason);
+        }
+        return hits;
+    }
+
+    private static readonly (string, string) MarkerRule = ("marked", "the file carries the " + EvaluationArtifacts.Marker + " marker");
 
     /// <summary>
     /// A source disappeared. Its chunks leave the lexical and vector indexes (vectors via tombstones), the registry row,
@@ -428,10 +463,20 @@ public sealed class IngestionPipeline(
     /// same-subject check existed) is not disputed: back to Unverified. One recorded conflict with a source about the same
     /// subject (a real other version) keeps it Disputed.
     /// </summary>
+    /// <summary>A conflict between a file's new version and its own previous version (not with another document).</summary>
+    public static bool IsVersionConflict(string layer, long? related, long sourceId) => layer == "version-conflict" || related == sourceId;
+
     private void ClearCrossSubjectDisputes(long sourceId, string identity, string title, string text)
     {
-        var conflicts = store.DedupDecisions(sourceId, 500).Where(d => d.Action == nameof(DedupAction.Conflict)).ToList();
-        if (conflicts.Count == 0) return;
+        var all = store.DedupDecisions(sourceId, 500).Where(d => d.Action == nameof(DedupAction.Conflict)).ToList();
+        var conflicts = all.Where(d => !IsVersionConflict(d.Layer, d.Related, sourceId)).ToList();
+        if (all.Count == 0) return;
+        if (conflicts.Count == 0)
+        {
+            store.SetEvidenceStatus(sourceId, EvidenceStatus.Unverified);
+            store.Audit("dedup.conflict_cleared", identity, new { reason = "Every recorded conflict is between versions of this same file: the current version supersedes the earlier one (release 1.6.1). Both versions stay in history.", was = "Disputed" });
+            return;
+        }
         foreach (var d in conflicts)
         {
             if (d.Related is not { } rel || rel == sourceId || store.GetSource(rel) is not { } other) return;
@@ -439,6 +484,27 @@ public sealed class IngestionPipeline(
         }
         store.SetEvidenceStatus(sourceId, EvidenceStatus.Unverified);
         store.Audit("dedup.conflict_cleared", identity, new { reason = "Every recorded conflict is with a document about a different subject (for example another certificate from the same template)." });
+    }
+
+    /// <summary>
+    /// Release 1.6.1 repair: sources marked Disputed only because a new version of the same file changed its own figures.
+    /// Each is set back to Unverified (never Verified) with an audit entry naming the previous status and the reason.
+    /// A source with any conflict against another document stays Disputed. Returns the identities changed (or that
+    /// would change, when apply is false).
+    /// </summary>
+    public List<string> RepairVersionDisputes(bool apply)
+    {
+        var changed = new List<string>();
+        foreach (var s in store.ListSources().Where(s => s.EvidenceStatus == EvidenceStatus.Disputed && s.Status is not (SourceStatus.Missing or SourceStatus.Deleted)))
+        {
+            var conflicts = store.DedupDecisions(s.Id, 500).Where(d => d.Action == nameof(DedupAction.Conflict)).ToList();
+            if (conflicts.Count == 0 || !conflicts.All(d => IsVersionConflict(d.Layer, d.Related, s.Id))) continue;
+            changed.Add(s.Identity);
+            if (!apply) continue;
+            store.SetEvidenceStatus(s.Id, EvidenceStatus.Unverified);
+            store.Audit("dedup.conflict_cleared", s.Identity, new { reason = "Disputed only by changes between versions of this same file; the current version supersedes the earlier one (release 1.6.1 repair). Both versions stay in history.", was = "Disputed", version_conflicts = conflicts.Count });
+        }
+        return changed;
     }
 
     /// <summary>Ingests one file. Never modifies or deletes the file.</summary>
@@ -453,6 +519,21 @@ public sealed class IngestionPipeline(
             var modified = fi.LastWriteTimeUtc.ToString("o");
             var existing = store.GetSourceByIdentity(identity);
             string? evt = null, oldIdentity = null, oldPath = null;
+
+            // Evaluation-artifact policy (release 1.6.1): also for files ingested directly (chat attachments, n8n records,
+            // the watcher), not only through the vault scan.
+            if (!options.Vault.IndexEvaluationArtifacts && vault.IsInside(fullPath) && EvaluationArtifacts.Classify(vault.ToRelative(fullPath)) is { } evc)
+            {
+                var why = EvaluationArtifacts.Reason(evc);
+                if (existing is not null)
+                {
+                    ExcludeFromIndex(existing, why);
+                    return new(identity, DedupAction.Skip, SourceStatus.Skipped, existing.Id, why);
+                }
+                store.Audit("source.excluded", identity, new { path = fullPath, reason = why });
+                var noteExt = options.Vault.NoteExtensions.Contains(Path.GetExtension(fullPath), StringComparer.OrdinalIgnoreCase);
+                return Register(null, identity, fullPath, fi, modified, kindOverride ?? (noteExt ? SourceKind.VaultNote : SourceKind.Document), SourceStatus.Skipped, why, Fingerprints.Sha256File(fullPath));
+            }
 
             // Rename / move / restore elsewhere: same content under a new path keeps the existing source.
             if (existing is null && identityOverride is null && !force)
@@ -480,7 +561,7 @@ public sealed class IngestionPipeline(
                 store.Audit("source.restored", identity, new { existing.Id, was = existing.Status.ToString() });
             }
             // A file that was excluded (its chunks removed) and is eligible again, because the rule was switched off: reprocess it.
-            if (existing is not null && existing.Status == SourceStatus.Skipped && existing.Error == ExcludedReason) force = true;
+            if (existing is not null && existing.Status == SourceStatus.Skipped && (existing.Error == ExcludedReason || (options.Vault.IndexEvaluationArtifacts && EvaluationArtifacts.IsEvaluationReason(existing.Error)))) force = true;
 
             // Cheap change detection: same size + mtime and already processed → no hashing, no work.
             if (!force && existing is not null && existing.SizeBytes == fi.Length && existing.ModifiedAt == modified
@@ -515,6 +596,13 @@ public sealed class IngestionPipeline(
 
             // Normalize
             var rawText = kind == SourceKind.VaultNote ? await ExtractionText.ReadTextAsync(fullPath, ct) : result.FullText;
+            if (!options.Vault.IndexEvaluationArtifacts && EvaluationArtifacts.HasMarker(rawText))
+            {
+                var why = EvaluationArtifacts.Reason(MarkerRule);
+                if (existing is not null) store.DeleteChunks(existing.Id);
+                store.Audit("source.excluded", identity, new { path = fullPath, reason = why });
+                return Register(existing, identity, fullPath, fi, modified, kind, SourceStatus.Skipped, why, hash);
+            }
             ObsidianNote? note = null;
             if (kind == SourceKind.VaultNote)
             {
@@ -632,9 +720,13 @@ public sealed class IngestionPipeline(
                 store.Audit("dedup." + a.Action.ToString().ToLowerInvariant(), identity, a);
                 // A note Mindora rewrote itself (a record note after new evidence) is not a disputed source: its own
                 // reconciliation entries carry the disagreement. Anything else with changed facts is disputed.
-                if (a.Action == DedupAction.Conflict && kind != SourceKind.GeneratedNote) store.SetEvidenceStatus(sourceId, EvidenceStatus.Disputed);
+                // Release 1.6.1: a file whose new version changes its own figures (PROJECT_STATE.md, an edited architecture
+                // note) is the current version, not a disputed source. Only a conflict with another document disputes it; the
+                // version change stays recorded (dedup decision, version history).
+                if (a.Action == DedupAction.Conflict && kind != SourceKind.GeneratedNote && !IsVersionConflict(a.Layer, a.RelatedSourceId, sourceId))
+                    store.SetEvidenceStatus(sourceId, EvidenceStatus.Disputed);
             }
-            if (existing?.EvidenceStatus == EvidenceStatus.Disputed && !decision.Annotations.Any(a => a.Action == DedupAction.Conflict))
+            if (existing?.EvidenceStatus == EvidenceStatus.Disputed && !decision.Annotations.Any(a => a.Action == DedupAction.Conflict && !IsVersionConflict(a.Layer, a.RelatedSourceId, sourceId)))
                 ClearCrossSubjectDisputes(sourceId, identity, title, knowledgeText);
 
             // Structure / chunk / evaluate. Unchanged chunks keep their ids (and vectors); only changed text is re-indexed.

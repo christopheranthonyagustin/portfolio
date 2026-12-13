@@ -60,7 +60,7 @@ public static partial class ClaimGate
         // Opposite polarity the lexical check misses: the supporting passage negates or marks absent what the claim asserts
         // ("| Pinecone | vector database | Not present |" against "Mindora uses Pinecone").
         foreach (var c in material.Where(c => c.Status is ClaimStatus.Verified or ClaimStatus.Supported))
-            if (c.EvidenceQuote is { } q && Absence().IsMatch(q) && !Absence().IsMatch(c.Text))
+            if (c.EvidenceQuote is { } q && Absence().IsMatch(q) && !Absence().IsMatch(c.Text) && ClaimVerifier.Negated(c.Text) == 0)
                 return new(false, "", "claim-contradicted", $"the supporting passage negates the claim: \"{Clip(c.Text)}\" vs \"{Clip(q)}\"", audit.Claims, 0, material.Count);
 
         var kept = new List<(ClaimCheck Claim, int Number)>();
@@ -74,13 +74,20 @@ public static partial class ClaimGate
             }
             var index = IndexOf(context, id);
             var passage = context[index];
-            var missing = KeyEntities(c.Text).Where(e => !Mentions(passage, e)).ToList();
+            var other = c.SecondChunkId is { } sid && context.Any(x => x.ChunkId == sid) ? context[IndexOf(context, sid)] : null;
+            var missing = KeyEntities(c.Text).Where(e => !Mentions(passage, e) && !(other is not null && Mentions(other, e))).ToList();
             if (missing.Count > 0) { dropReasons.Add($"key term(s) {string.Join(", ", missing)} not in the supporting source: {Clip(c.Text)}"); continue; }
             if (c.Issues.Any(i => i.Contains("does not support this sentence"))) { dropReasons.Add("cited source does not support: " + Clip(c.Text)); continue; }
             // Source authority (roadmap 1.3): a claim is answered only from an original document or the owner's own note that is
             // not marked outdated, disputed, incorrect or speculative. An AI conversation, a generated note or a backup copy can
             // be cited as an excerpt but never makes a claim verified.
-            if (WeakSource(passage) is { } weak) { dropReasons.Add($"supported only by {weak}: {Clip(c.Text)}"); continue; }
+            // Release 1.6.1: a claim whose best passage is weak but which an independent original source also states is kept,
+            // cited to that original source.
+            if (WeakSource(passage) is { } weak)
+            {
+                if (c.Corroborated && other is not null && WeakSource(other) is null) { kept.Add((c, IndexOf(context, other.ChunkId) + 1)); continue; }
+                dropReasons.Add($"supported only by {weak}: {Clip(c.Text)}"); continue;
+            }
             kept.Add((c, index + 1));
         }
 
@@ -155,6 +162,8 @@ public static partial class ClaimGate
     {
         var hay = c.Text + " " + c.Title + " " + c.SourceUri;
         if (hay.Contains(entity, StringComparison.OrdinalIgnoreCase)) return true;
+        // Equivalent terminology (RRF / Reciprocal Rank Fusion, MDT / Mobile Data Terminal), release 1.6.1.
+        if (Equivalents.Expand(Fingerprints.Normalize(hay)).Contains(Fingerprints.Normalize(entity), StringComparison.Ordinal)) return true;
         if (entity.Any(char.IsDigit)) return Fingerprints.Normalize(hay).Contains(Fingerprints.Normalize(entity.Replace(",", "")), StringComparison.Ordinal)
                                               || hay.Replace(",", "").Contains(entity.Replace(",", ""), StringComparison.OrdinalIgnoreCase);
         return false;
