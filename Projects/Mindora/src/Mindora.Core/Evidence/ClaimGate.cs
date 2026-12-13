@@ -45,7 +45,7 @@ public static partial class ClaimGate
         var audit = ClaimVerifier.Verify(question, draft, context);
         // Statements about the evidence itself ("the evidence does not say", "Insufficient evidence") are abstentions, not answers.
         // A list lead-in ("the system does the following:") introduces claims; it is not one.
-        var material = audit.Claims.Where(c => c.Status != ClaimStatus.NotChecked && !MetaStatement().IsMatch(c.Text) && !c.Text.TrimEnd().EndsWith(':')).ToList();
+        var material = audit.Claims.Where(c => c.Status != ClaimStatus.NotChecked && !MetaStatement().IsMatch(c.Text) && !c.Text.TrimEnd().EndsWith(':') && !DanglingLeadIn().IsMatch(c.Text)).ToList();
         if (material.Count == 0)
             return new(false, "", "draft-abstained", "the draft states no factual claim (it says the evidence does not answer)", audit.Claims, 0, 0);
         if (audit.Claims.Any(c => c.Issues.Any(i => i.Contains("not among the retrieved evidence"))))
@@ -119,6 +119,9 @@ public static partial class ClaimGate
         {
             var sentence = Regex.Replace(claim.Text, @"\s+", " ").Trim();
             sentence = Regex.Replace(sentence, @"\s+([.!?,;:])", "$1");
+            // A clause split from a compound sentence ("..., and drivers acknowledge ...") starts as a sentence of its own.
+            sentence = Regex.Replace(sentence, @"^(and|but|while|whereas)\s+", "", RegexOptions.IgnoreCase);
+            if (sentence.Length > 0 && char.IsLower(sentence[0])) sentence = char.ToUpperInvariant(sentence[0]) + sentence[1..];
             var punct = sentence.Length > 0 && ".!?".Contains(sentence[^1]) ? sentence[^1] : '.';
             sb.Append(sentence.TrimEnd('.', '!', '?').TrimEnd()).Append(" [").Append(number).Append(']').Append(punct).Append(' ');
         }
@@ -217,6 +220,8 @@ public static partial class ClaimGate
     }
 
     [GeneratedRegex(@"\[\s*n\s*(\d+)\s*\]", RegexOptions.IgnoreCase)] private static partial Regex CitationArtifact();
+    // A lead-in whose colon was lost ("the system provides [1].", "it includes the following."): no claim of its own (1.6.1, A04).
+    [GeneratedRegex(@"\b(provides|provide|includes|include|offers|supports|consists of|comprises|does|following|are|is|as follows|such as|including)\s*[.:]?\s*$", RegexOptions.IgnoreCase)] private static partial Regex DanglingLeadIn();
     [GeneratedRegex(@"\b(according to|based on|as (stated|shown|mentioned) in) (the )?(provided |available |given )?(evidence|sources?|information|notes?)( provided)?,?\s*(it (appears|seems) that\s*)?|\bthe evidence (states|shows|indicates|suggests) that\s*", RegexOptions.IgnoreCase)] private static partial Regex Filler();
     [GeneratedRegex(@"\b(insufficient evidence|not (explicitly |directly )?(stated|mentioned|specified|provided|given|available)|no (information|evidence|mention|data) (about|on|of|that|in|regarding)|(evidence|sources?|information) (does|do) not|(does|do)n't (say|state|mention|provide)|cannot (answer|determine|confirm)|can't (answer|determine|confirm)|unable to (answer|determine))\b", RegexOptions.IgnoreCase)] private static partial Regex MetaStatement();
     [GeneratedRegex(@"\b(not present|not used|not installed|not implemented|not enabled|absent|no longer|removed|deprecated)\b|\|\s*no\s*\|", RegexOptions.IgnoreCase)] private static partial Regex Absence();
