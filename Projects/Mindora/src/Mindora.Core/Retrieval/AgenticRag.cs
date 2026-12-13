@@ -445,7 +445,8 @@ public sealed partial class QueryEngine(IRetriever retriever, IChatModel? chat, 
     private static IEnumerable<string> ConflictClaims(string text) =>
         Regex.Split(text, @"\r?\n+|(?<=[.!?])\s+")
             .Select(s => Regex.Replace(s, @"^\s{0,3}(?:#{1,6}|[-*+]\s*)\s*", "").Trim())
-            .Where(s => s.Length >= 18 && Fingerprints.Tokens(s).Count >= 4);
+            // A question ("Which vector database is configured and running?") states nothing, so it cannot conflict (1.6.1, S18).
+            .Where(s => s.Length >= 18 && Fingerprints.Tokens(s).Count >= 4 && !s.TrimEnd().EndsWith('?'));
 
     private static bool ClaimsConflict(string left, string right)
     {
@@ -454,7 +455,15 @@ public sealed partial class QueryEngine(IRetriever retriever, IChatModel? chat, 
         var common = a.Intersect(b, StringComparer.OrdinalIgnoreCase).ToList();
         var overlap = (double)common.Count / Math.Max(1, Math.Min(a.Count, b.Count));
         if (common.Count < 2 || overlap < 0.4) return false;
-        return DedupEngine.LooksConflicting(left, right) || HasOppositePolarity(left, right, common);
+        // 1.6.1 (independent QA S04, S06, S18): a different count of negation words, or "not" within four words of any
+        // shared term, made unrelated sentences conflict ("falls back when dense retrieval did not run" vs "| Keyword
+        // retrieval | Yes |"). A conflict is now a replaced fact (each side has a value the other lacks) or the same word
+        // negated in one and stated plainly in the other, between two plain statements or two conditional/table texts.
+        var fa = Fingerprints.Facts(left); var fb = Fingerprints.Facts(right);
+        // A replaced value needs sentences about the same thing (overlap 0.6): two lists of different identifiers
+        // ("BM25, FTS5, k=60" vs "Ollama 0.40.22, RTX 3050") are not one value stated twice (1.6.1, S03).
+        if (overlap >= 0.6 && fa.Except(fb, StringComparer.OrdinalIgnoreCase).Any() && fb.Except(fa, StringComparer.OrdinalIgnoreCase).Any()) return true;
+        return ClaimVerifier.IsConditional(left) == ClaimVerifier.IsConditional(right) && ClaimVerifier.PolarityFlip(left, right);
     }
 
     private static bool HasOppositePolarity(string left, string right, IReadOnlyList<string> sharedTerms) =>

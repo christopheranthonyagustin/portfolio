@@ -378,7 +378,10 @@ public static partial class ClaimVerifier
     private static bool NegationWord(string w) => w is "not" or "no" or "never" or "none" or "cannot" or "without" || w.EndsWith("n't", StringComparison.Ordinal);
 
     /// <summary>A word one text negates appears in the other with no negation in the three words before it.</summary>
-    private static bool PolarityFlip(string claim, string passage) => Flip(claim, passage) || Flip(passage, claim);
+    /// <summary>Conditional or table text ("if Qdrant is down ...", "| Pinecone | Not present |").</summary>
+    internal static bool IsConditional(string text) => Conditional().IsMatch(text);
+
+    internal static bool PolarityFlip(string claim, string passage) => Flip(claim, passage) || Flip(passage, claim);
 
     private static bool Flip(string a, string b)
     {

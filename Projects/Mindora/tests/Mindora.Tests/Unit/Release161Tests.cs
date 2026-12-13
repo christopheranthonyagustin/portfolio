@@ -1,3 +1,4 @@
+using Mindora.Core.Retrieval;
 using Mindora.Core.Evidence;
 using Mindora.Core.Model;
 using Mindora.Infrastructure.Data;
@@ -10,6 +11,28 @@ namespace Mindora.Tests.Unit;
 /// <summary>Release 1.6.1: defects found by the independent QA run (contamination, false rejections, false conflict, multi-passage claims).</summary>
 public class Release161VerifierTests
 {
+    private static RetrievedChunk Doc(long id, string title, string text) =>
+        new() { ChunkId = id, SourceId = id, Text = text, Title = title, SourceUri = $"file:projects/mindora/doc{id}.md", Kind = SourceKind.VaultNote };
+
+    [Theory] // 1.6.1: S18, S04, S06 answers were withheld by conflicts between a statement and a question, a table row or a conditional.
+    [InlineData("Mindora uses no other vector database: no Pinecone, Chroma, Weaviate or pgvector, and no cloud service.", "Which Mindora vector database is configured and running in the service?")]
+    [InlineData("Mindora uses no other vector database: no Pinecone, Chroma, Weaviate or pgvector, and no cloud service.", "| Pinecone | Managed vector database for Mindora service | Not present |")]
+    [InlineData("When dense retrieval did not run, Mindora search falls back to keyword-only results and reports it.", "| Keyword retrieval in Mindora search | Yes | Yes - BM25 keyword results |")]
+    [InlineData("Mindora lexical BM25 results over SQLite FTS5 and dense Qdrant results are combined using RRF with k=60.", "Mindora baseline metrics: Ollama 0.40.22 with RTX 3050, BGE-M3 1,024-dimensional embeddings and Qdrant results.")]
+    public void Questions_tables_and_conditionals_do_not_conflict_with_statements(string a, string b) =>
+        Assert.Empty(QueryEngine.FindConflicts([Doc(1, "Mindora architecture", a), Doc(2, "Mindora architecture notes", b)]));
+
+    [Theory] // Genuine conflicts are still reported, naming both sources.
+    [InlineData("The Mindora receiver listens on port 47821 on the loopback interface.", "The Mindora receiver listens on port 47822 on the loopback interface.")]
+    [InlineData("Knowledge extraction is enabled in Mindora production by default.", "Knowledge extraction is not enabled in Mindora production by default.")]
+    public void Genuine_conflicts_are_still_reported(string a, string b)
+    {
+        var found = QueryEngine.FindConflicts([Doc(1, "Mindora architecture", a), Doc(2, "Mindora architecture notes", b)]);
+        Assert.NotEmpty(found);
+        Assert.Contains("file:projects/mindora/doc1.md", found[0]);
+        Assert.Contains("file:projects/mindora/doc2.md", found[0]);
+    }
+
     private static RetrievedChunk Ev(long id, string text, string title = "", string uri = "", EvidenceStatus status = EvidenceStatus.Unverified, SourceKind kind = SourceKind.VaultNote) =>
         new() { ChunkId = id, SourceId = id, Text = text, Title = title.Length > 0 ? title : "Note" + id, SourceUri = uri.Length > 0 ? uri : $"file:note{id}.md", Kind = kind, Status = status, Score = 0.8 };
 
