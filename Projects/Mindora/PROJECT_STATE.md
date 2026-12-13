@@ -1,5 +1,13 @@
 # Mindora Project State
 
+## Production state (2026-12-13T16:48Z): release 1.6.1 DEPLOYED
+- **Installed:** `mindora.dll` SHA-256 `4A8077552C7894675ABCA4AED8B1D34E00BB203B4D964EE46684787A62CED5BA`, built from main `c532dd52` (pushed). Previous: 1.6.1 first build `D54C9A04...` (15:02Z), 1.6 `DA7D8AE0...`.
+- **Data:** migrations 1-7 (no new migration). 7 evaluation-artifact sources excluded from the index (rows and files kept, reason on the row, audit entries); 17 version-only disputes set back to Unverified.
+- **Backups:** `D:\dev\deploy16\backup-20261214-004717\` (app, config, mindora.db, task XML) and Qdrant snapshot `mindora_chunks_bge_m3-7663113034895632-2026-12-13-16-47-28-0.snapshot`. Earlier: `backup-20261213-230221`, `backup-20261214-003221`.
+- **Deploy:** use `D:\dev\deploy16\deploy161.ps1` (waits for Qdrant after start; the 16:32Z attempt failed that race and rolled back cleanly).
+- **Acceptance:** `D:\dev\deploy16\accept161.txt` 36/36 PASS. Report: `artifacts/release-1.6.1/RELEASE-1.6.1-REPORT.md`.
+- **Open:** end-to-end false rejections 13-14/31 (generator); A04 may omit the subject name; ChatGPT has not re-run its QA on 1.6.1; delete `app\*.old-20261213-210448*` once the PowerShell MCP bridge window is closed.
+
 ## Production state (2026-12-13T13:10Z): release 1.6 DEPLOYED
 - **Installed:** `%LOCALAPPDATA%\Mindora\app`, `mindora.dll` SHA-256 `DA7D8AE0D613EF23...`.
   - It is built from main `01d2ed6a` (pushed to origin) and equals recovery branch `bf1598c0` minus the private vault benchmarks.
@@ -139,15 +147,15 @@ Remaining: no live Mindora service acceptance was performed. The WPF synthetic U
 
 Next step: run a synthetic Mindora fixture through the actual WPF query client with an isolated configuration, then separately verify live local retrieval only when the test data path and supporting services are confirmed isolated.
 
-## Handoff 2026-12-13T13:15Z
+## Handoff 2026-12-13T16:55Z
 Done:
-- Release 1.6 - DEPLOYED - artifacts/release-1.6/RELEASE-1.6-REPORT.md; production acceptance D:\dev\deploy16\accept16.txt (23/23).
-- Roadmap 1.1, 1.2, 1.3, 1.4, 1.5 - TESTED and DEPLOYED. Evaluation harness: D:\dev\eval16 (run31.js, sec.js, batch001.js, runbin) with D:\dev\eval12\classify.js and gt.json.
-- main pushed: origin/main = 01d2ed6a (release squash). The recovery branch mindora/recovery-1.1 (bf1598c0) is local only: its history holds the private vault benchmarks.
-Next: give CHATGPT-INDEPENDENT-QA-PACK.md to ChatGPT. Then work on false rejections (paraphrase support), measured with D:\dev\eval16 over 3 runs.
-Waiting for approval: nothing from this program. Earlier open items: reinstall Ollama for CUDA; labels 07 / drafts 08; Outlook deferred; delete the obsolete workflow ykB0TNJLxgFB0TlK.
+- Release 1.6.1 - DEPLOYED - artifacts/release-1.6.1/RELEASE-1.6.1-REPORT.md; production acceptance D:\dev\deploy16\accept161.txt (36/36).
+- Regression harness: D:\dev\qa161 (runall.sh: verify x3, batch001, sec x3, 31 questions x3; report161.js; cases.json). Its test data D:\dev\qa161\data; its Qdrant collection was dropped.
+- main pushed: origin/main = c532dd52. Recovery branch is local only (private benchmarks in its history); changes reach main by cherry-pick -x.
+Next: give ChatGPT the QA pack again for an independent 1.6.1 run; then reduce end-to-end false rejections (generator drafts), measured with D:\dev\qa161 over 3 runs.
+Waiting for approval: nothing from this program. Earlier open items: reinstall Ollama for CUDA; labels 07 / drafts 08; Outlook deferred; delete workflow ykB0TNJLxgFB0TlK.
 Environments: release worktree D:\dev\release-wt (main); deploy scripts D:\dev\deploy16. Do not touch: live Mindora 47821, n8n 5678/5679, tunnel 8080, Qdrant collection mindora_chunks_bge_m3, vault.
 Do not re-investigate:
-- install.ps1 is not the deploy path (use deploy16.ps1).
-- Claim acceptance is deterministic (ClaimGate); the LLM verifier is no longer in the answer path.
-- The A06 ground truth predates the CUDA regression.
+- Evaluation artifacts are excluded by EvaluationArtifacts (path rules + marker); set Vault.IndexEvaluationArtifacts only in an evaluation environment.
+- A file's own new version never makes it Disputed.
+- install.ps1 is not the deploy path. Claim acceptance is deterministic (ClaimGate).
