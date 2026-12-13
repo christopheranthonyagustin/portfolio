@@ -1,5 +1,10 @@
 # Mindora Project State
 
+## Evaluation tools (2026-12-14): DeepEval investigation COMPLETE
+- Independent, read-only evaluator in `evaluation/deepeval/` (own venv, DeepEval 4.3.7, local Ollama judge `llama3.2:3b`, telemetry off). Skill: `.claude/skills/deepeval/SKILL.md`. Report: `evaluation/deepeval/DEEPEVAL_PROJECT_COMPLETION_REPORT.md`; findings: `DEEPEVAL_MINDORA_ASSESSMENT.md`. Portfolio copy: `Projects/AI Tools & Technologies/DeepEval`.
+- Result on the Orion synthetic benchmark (release 1.6 staged build, keyword-only retrieval): deterministic checks pass 4/9 in both the replayed Ragas answers and a fresh run. New defect: OR-03/OR-08 conflict note names superseded "API specification v1" as current. The claim gate rejected correct drafts (OR-06, OR-08 fresh run). OR-09 still incomplete.
+- The local judge passed 0 of 8 metrics in a 42-item hand-labelled self-test (60.8% agreement), so DeepEval scores are diagnostic only. Recommendations are listed in the assessment and are not implemented. No Mindora code, data or config was changed.
+
 ## Production state (2026-12-13T16:48Z): release 1.6.1 DEPLOYED
 - **Installed:** `mindora.dll` SHA-256 `4A8077552C7894675ABCA4AED8B1D34E00BB203B4D964EE46684787A62CED5BA`, built from main `c532dd52` (pushed). Previous: 1.6.1 first build `D54C9A04...` (15:02Z), 1.6 `DA7D8AE0...`.
 - **Data:** migrations 1-7 (no new migration). 7 evaluation-artifact sources excluded from the index (rows and files kept, reason on the row, audit entries); 17 version-only disputes set back to Unverified.
