@@ -1,0 +1,20 @@
+{
+  "id": "orion-deepeval-checks",
+  "version": "1.0.0",
+  "applies_to": {"dataset": "orion-synthetic", "version": "1.0.1", "file": "orion-synthetic-v1.0.1.json",
+                 "sha256": "ae63f13c4b660b96e79fb60234f1dc803b60fa6d508bcf7d1043fe1372d23308"},
+  "author": "Claude", "date": "2026-12-14",
+  "_note": "Supplementary deterministic checks for the DeepEval project. They do not change the approved dataset's ground truth (questions, references, expected behaviour, sources are read from the dataset file, which is byte-identical to the Ragas copy). A component is a list of regexes that must all match inside one asserted sentence of an answer. Every component restates a fact that is already in the case's reference answer.",
+  "cases": {
+    "OR-01": {"components": {"amount": ["250,?000"], "approver": ["(?i)finance committee"]}},
+    "OR-02": {"components": {"contractor-personal-device-restriction": ["(?i)contractor|\\bno\\b", "(?i)\\b(never|not|no|cannot|can't|may not|prohibited|forbidden)\\b"]}},
+    "OR-03": {"components": {"current-limit": ["\\b500\\b"]}},
+    "OR-04": {"components": {"current-date": ["(?i)2026-03-15|15 march 2026|march 15,? 2026"]}},
+    "OR-06": {"components": {"corrected-amount": ["250,?000"], "corrected-approver": ["(?i)finance committee"]}},
+    "OR-08": {"components": {"document": ["(?i)(specification|spec)\\s*v?2|\\bv2\\b|version 2"], "limit": ["\\b500\\b"]}},
+    "OR-09": {"components": {
+      "employees-allowed": ["(?i)employee", "(?i)personal device|personal|vpn|may|can|allowed|permitted"],
+      "contractors-restricted": ["(?i)contractor", "(?i)\\b(never|not|no|cannot|can't|may not|prohibited|forbidden|except)\\b"]
+    }}
+  }
+}

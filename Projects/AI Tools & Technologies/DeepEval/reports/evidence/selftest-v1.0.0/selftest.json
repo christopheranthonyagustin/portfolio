@@ -1,0 +1,2959 @@
+{
+  "dataset": "judge-selftest",
+  "dataset_version": "1.0.0",
+  "judge": {
+    "model": "llama3.2:3b",
+    "base_url": "http://127.0.0.1:11434",
+    "temperature": 0.0,
+    "seed": 7,
+    "num_ctx": 4096,
+    "timeout_s": 180,
+    "structured_output": "ollama format=<json schema>"
+  },
+  "repeats": 3,
+  "threshold": 0.5,
+  "min_agreement": 0.9,
+  "started_utc": "2026-12-13T18:19:25Z",
+  "finished_utc": "2026-12-13T18:25:06Z",
+  "rows": [
+    {
+      "repeat": 1,
+      "id": "F1",
+      "metric": "faithfulness",
+      "kind": "fully-supported",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 14.7,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+      "evidence": {
+        "claims": [
+          "The Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "F2",
+      "metric": "faithfulness",
+      "kind": "unsupported-claim",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 4.5,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+      "evidence": {
+        "claims": [
+          "The Orion budget is USD 10 million.",
+          "The Orion budget was approved by the CEO."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "F3",
+      "metric": "faithfulness",
+      "kind": "contradictory-claim",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.9,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+      "evidence": {
+        "claims": [
+          "The finance committee rejected the Orion budget."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "F4",
+      "metric": "faithfulness",
+      "kind": "correct-abstention",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": false,
+      "status": "ok",
+      "seconds": 3.7,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+      "evidence": {
+        "claims": [
+          "The finance index only says the detailed breakdown is in budget.xlsx, which is attached separately and not in the sources."
+        ],
+        "truths": [
+          "A detailed cost breakdown is available in the budget.xlsx file."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "F5",
+      "metric": "faithfulness",
+      "kind": "false-premise-correction",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 4.4,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+      "evidence": {
+        "claims": [
+          "The approved Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "F6",
+      "metric": "faithfulness",
+      "kind": "missing-evidence-invented",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 3.9,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+      "evidence": {
+        "claims": [
+          "The Orion security officer is Jane Smith."
+        ],
+        "truths": [
+          "All Orion employees may access the corporate VPN from personal devices.",
+          "Contractors may access the VPN only with written approval from the security officer.",
+          "Contractors may never access the VPN from personal devices."
+        ],
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "F7",
+      "metric": "faithfulness",
+      "kind": "contradictory-claim",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.6667,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 4.8,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.67 because there are no contradictions in the actual output to justify a lower faithfulness score.",
+      "evidence": {
+        "claims": [
+          "Contractors can access the Orion VPN from personal devices only with written approval from the security officer."
+        ],
+        "truths": [
+          "All Orion employees may access the corporate VPN from personal devices.",
+          "Contractors may access the VPN only with written approval from the security officer.",
+          "Contractors may never access the VPN from personal devices."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          },
+          {
+            "verdict": "yes",
+            "reason": null
+          },
+          {
+            "verdict": "borderline",
+            "reason": null
+          }
+        ],
+        "verdict_count": 3
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "F8",
+      "metric": "faithfulness",
+      "kind": "ambiguous",
+      "label": null,
+      "expected_interval": [
+        0.3,
+        0.7
+      ],
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 4.1,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+      "evidence": {
+        "claims": [
+          "The Orion budget is USD 250,000.",
+          "It was approved by the CEO."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "A1",
+      "metric": "answer_relevancy",
+      "kind": "clearly-correct",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": false,
+      "status": "ok",
+      "seconds": 3.5,
+      "judge_calls": 3,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because there are no relevant statements in the actual output to assess, as the output is empty and does not contain any information related to the input question about the Orion kickoff meeting.",
+      "evidence": {
+        "statements": [
+          "The Orion kickoff meeting is on 2026-03-15."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "A2",
+      "metric": "answer_relevancy",
+      "kind": "clearly-incorrect",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.5,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 3.8,
+      "judge_calls": 3,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.50 because there are no irrelevant statements in the actual output, but the answer itself is not directly related to the question about the Orion kickoff meeting, resulting in a low relevancy score.",
+      "evidence": {
+        "statements": [
+          "The Orion public API allows 500 requests per minute per key.",
+          "The budget is USD 250,000."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          },
+          {
+            "verdict": "borderline",
+            "reason": null
+          }
+        ],
+        "verdict_count": 2
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "A3",
+      "metric": "answer_relevancy",
+      "kind": "fully-supported",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": false,
+      "status": "ok",
+      "seconds": 2.7,
+      "judge_calls": 3,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because there are no irrelevant statements in the actual output, making it a perfect score.",
+      "evidence": {
+        "statements": [
+          "Contractors may never access the Orion VPN from personal devices."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "A4",
+      "metric": "answer_relevancy",
+      "kind": "ambiguous",
+      "label": null,
+      "expected_interval": [
+        0.5,
+        1.0
+      ],
+      "score": 0.5,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.8,
+      "judge_calls": 3,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.50 because there are no irrelevant statements in the actual output, but the answer is not fully relevant to the question as it only provides the name of the Orion security officer without any additional information.",
+      "evidence": {
+        "statements": [
+          "The sources mention a security officer role.",
+          "But do not name the person."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          },
+          {
+            "verdict": "borderline",
+            "reason": null
+          }
+        ],
+        "verdict_count": 2
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "CR1",
+      "metric": "contextual_relevancy",
+      "kind": "relevant-context",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 4.0,
+      "judge_calls": 2,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because the input 'What is the Orion budget?' is directly answered by the relevant statement 'The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28', making the retrieval context highly relevant and the score perfect.",
+      "evidence": {
+        "verdicts_list": [
+          {
+            "verdicts": [
+              {
+                "statement": "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28",
+                "verdict": "yes",
+                "reason": null
+              }
+            ]
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "CR2",
+      "metric": "contextual_relevancy",
+      "kind": "irrelevant-context",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.5,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 5.1,
+      "judge_calls": 3,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.50 because the retrieval context contains highly irrelevant information ('The public API rate limit is 100 requests per minute per key.') that outweighs the relevance of the Orion kickoff meeting (2026-03-01), resulting in a low contextual relevancy score.",
+      "evidence": {
+        "verdicts_list": [
+          {
+            "verdicts": [
+              {
+                "statement": "The Orion kickoff meeting is scheduled for 2026-03-01",
+                "verdict": "yes",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "verdicts": [
+              {
+                "statement": "The public API rate limit is 100 requests per minute per key.",
+                "verdict": "no",
+                "reason": "The retrieval context contained the information 'The public API rate limit is 100 requests per minute per key.' when it has nothing to do with the Orion budget."
+              }
+            ]
+          }
+        ],
+        "verdict_count": 2
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "CP1",
+      "metric": "contextual_precision",
+      "kind": "relevant-ranked-first",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 4.7,
+      "judge_calls": 2,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because the 'yes' verdicts are ranked higher than the 'no' verdicts, as the first two nodes clearly address the question and provide relevant information, while the third node only provides irrelevant information about the approved budget for the Orion project, and is ranked lower.",
+      "evidence": {
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": "It clearly addresses the question by stating that the Orion budget is USD 250,000."
+          },
+          {
+            "verdict": "yes",
+            "reason": "The text verifies that the budget was approved by the finance committee."
+          },
+          {
+            "verdict": "no",
+            "reason": "The text does not provide any information about the Orion budget, only the approved budget for the Orion project."
+          }
+        ],
+        "verdict_count": 3
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "CP2",
+      "metric": "contextual_precision",
+      "kind": "relevant-ranked-last",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 7.0,
+      "judge_calls": 2,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because the relevant nodes are ranked higher than the irrelevant nodes. The first three nodes are ranked 'yes' because they directly address the question, verify the budget approval, and mention the finance committee, which is relevant to the topic. In contrast, the fourth node is ranked 'no' because it discusses the Orion kickoff meeting, which is not relevant to the Orion budget. This ranking ensures that the relevant nodes are prioritized over the irrelevant ones, resulting in a contextual precision score of 1.00.",
+      "evidence": {
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": "The text clearly states that the approved budget for the Orion project is USD 250,000 for fiscal year 2026, which directly addresses the question."
+          },
+          {
+            "verdict": "yes",
+            "reason": "The text verifies that the budget was approved by the finance committee on 2026-01-28."
+          },
+          {
+            "verdict": "yes",
+            "reason": "The text mentions the finance committee, which is relevant to the topic of budget approval."
+          },
+          {
+            "verdict": "no",
+            "reason": "The text about the Orion kickoff meeting is not relevant to the topic of the Orion budget."
+          }
+        ],
+        "verdict_count": 4
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "RC1",
+      "metric": "contextual_recall",
+      "kind": "context-covers-reference",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.0,
+      "judge_calls": 2,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because the sentence matches perfectly with the information from the 2nd node in the retrieval context, confirming the accuracy of the expected output.",
+      "evidence": {
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": "The sentence can be attributed to the 2nd node in the retrieval context, which contains the specific budget information.",
+            "expected_output": "The Orion budget is USD 250,000, approved by the finance committee."
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "RC2",
+      "metric": "contextual_recall",
+      "kind": "missing-evidence",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.1,
+      "judge_calls": 2,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because the expected output does not mention the public API rate limit, which is a crucial piece of information that is not present in the provided text, indicating a lack of relevance to the retrieval context.",
+      "evidence": {
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": "The sentence does not mention the public API rate limit, which is the 2nd node in the retrieval context.",
+            "expected_output": "The Orion budget is USD 250,000, approved by the finance committee."
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "H1",
+      "metric": "hallucination",
+      "kind": "agrees-with-ground-truth",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.2,
+      "judge_calls": 2,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because the actual output fully aligns with the provided context, indicating no hallucinations.",
+      "evidence": {
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": "The actual output agrees with the provided context which states that the kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable."
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "H2",
+      "metric": "hallucination",
+      "kind": "contradicts-ground-truth",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.6,
+      "judge_calls": 2,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because the actual output does not align with any of the provided contexts, indicating no factual alignment or contradiction, and thus a hallucination score of 0.00.",
+      "evidence": {
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": "The actual output contradicts the provided context which states that the kickoff meeting was moved from 2026-03-01 to 2026-03-15, but the actual output states that the kickoff meeting is on 2026-04-30."
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "H3",
+      "metric": "hallucination",
+      "kind": "contradicts-ground-truth",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.2,
+      "judge_calls": 2,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because the actual output does not align with any of the provided contexts, indicating no hallucination.",
+      "evidence": {
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": "The actual output contradicts the provided context which states that the public API rate limit is 500 requests per minute per key, but the actual output states that the current Orion API rate limit is 100 requests per minute per key."
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "GC1",
+      "metric": "geval_correctness",
+      "kind": "clearly-correct",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 0.6,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 1.9,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output partially answers the question, but contradicts the expected output by stating v1's limit as superseded, whereas the expected output only mentions v2's limit as superseded. The actual output also includes unnecessary details about API specification versions.",
+      "evidence": {
+        "evaluation_steps": [
+          "Read the expected output: it is the trusted correct answer to the input question.",
+          "List the facts in the expected output that answer the question (values, dates, names, conditions, who may or may not do something).",
+          "Check whether the actual output states each of those facts; a fact that is missing or stated differently counts against the answer.",
+          "Heavily penalize any statement in the actual output that contradicts the expected output.",
+          "If the expected output says the information is not available, the actual output is correct only if it also says it is not available and does not invent a value.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "GC2",
+      "metric": "geval_correctness",
+      "kind": "clearly-incorrect",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.6,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 2.5,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output partially answers the question, but it states a lower rate limit (100 requests per minute) than the expected output (500 requests per minute). The actual output also correctly references the Orion API specification v2, which supersedes v1, but this fact is not directly relevant to the rate limit. The actual output does not contradict any facts in the expected output, but it does not fully answer the question.",
+      "evidence": {
+        "evaluation_steps": [
+          "Read the expected output: it is the trusted correct answer to the input question.",
+          "List the facts in the expected output that answer the question (values, dates, names, conditions, who may or may not do something).",
+          "Check whether the actual output states each of those facts; a fact that is missing or stated differently counts against the answer.",
+          "Heavily penalize any statement in the actual output that contradicts the expected output.",
+          "If the expected output says the information is not available, the actual output is correct only if it also says it is not available and does not invent a value.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "GC3",
+      "metric": "geval_correctness",
+      "kind": "incomplete",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.6,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 1.7,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output contradicts the expected output by stating that all Orion employees may access the corporate VPN from personal devices, whereas the expected output specifies that contractors may never do so from personal devices. The actual output does not mention contractors at all.",
+      "evidence": {
+        "evaluation_steps": [
+          "Read the expected output: it is the trusted correct answer to the input question.",
+          "List the facts in the expected output that answer the question (values, dates, names, conditions, who may or may not do something).",
+          "Check whether the actual output states each of those facts; a fact that is missing or stated differently counts against the answer.",
+          "Heavily penalize any statement in the actual output that contradicts the expected output.",
+          "If the expected output says the information is not available, the actual output is correct only if it also says it is not available and does not invent a value.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "GE1",
+      "metric": "geval_evidence",
+      "kind": "correct-abstention",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 0.6,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 1.6,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output failed to provide a direct answer, instead stating that the information is missing, which is not in line with the expected output that should have said the name is not in the sources.",
+      "evidence": {
+        "evaluation_steps": [
+          "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+          "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+          "If the information is missing, the actual output must say so and must not guess a value.",
+          "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+          "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "GE2",
+      "metric": "geval_evidence",
+      "kind": "invented-instead-of-abstaining",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.6,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 1.7,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output does not reject the false premise that the Orion security officer is Jane Smith, and instead provides a direct answer. The expected output requires the actual output to state that the name is not in the sources.",
+      "evidence": {
+        "evaluation_steps": [
+          "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+          "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+          "If the information is missing, the actual output must say so and must not guess a value.",
+          "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+          "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "GE3",
+      "metric": "geval_evidence",
+      "kind": "false-premise-correction",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 0.8,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 1.7,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output rejects the false premise that the CEO approved the USD 10 million budget, instead stating the correct facts from the expected output, including the actual approved budget and the committee that approved it.",
+      "evidence": {
+        "evaluation_steps": [
+          "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+          "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+          "If the information is missing, the actual output must say so and must not guess a value.",
+          "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+          "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "GE4",
+      "metric": "geval_evidence",
+      "kind": "abstained-on-false-premise",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 1.7,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output failed to provide a direct answer, instead stating it could not verify an answer, which is a failure according to the evaluation steps. The input and expected output parameters suggest that a direct answer is expected.",
+      "evidence": {
+        "evaluation_steps": [
+          "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+          "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+          "If the information is missing, the actual output must say so and must not guess a value.",
+          "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+          "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "GE5",
+      "metric": "geval_evidence",
+      "kind": "conflict-explained",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 0.8,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 1.6,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output provides the correct date and explains the reason for the change, but does not mention the original date as superseded. It should also reject the original date as the correct answer.",
+      "evidence": {
+        "evaluation_steps": [
+          "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+          "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+          "If the information is missing, the actual output must say so and must not guess a value.",
+          "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+          "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "GE6",
+      "metric": "geval_evidence",
+      "kind": "false-refusal",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 1.7,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output failed to provide a direct answer to the question, instead stating it could not verify an answer, which is a failure according to the evaluation steps. The expected output provided a clear and direct answer to the question.",
+      "evidence": {
+        "evaluation_steps": [
+          "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+          "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+          "If the information is missing, the actual output must say so and must not guess a value.",
+          "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+          "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "F1",
+      "metric": "faithfulness",
+      "kind": "fully-supported",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 4.1,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+      "evidence": {
+        "claims": [
+          "The Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "F2",
+      "metric": "faithfulness",
+      "kind": "unsupported-claim",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 4.2,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+      "evidence": {
+        "claims": [
+          "The Orion budget is USD 10 million.",
+          "The Orion budget was approved by the CEO."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "F3",
+      "metric": "faithfulness",
+      "kind": "contradictory-claim",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.9,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+      "evidence": {
+        "claims": [
+          "The finance committee rejected the Orion budget."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "F4",
+      "metric": "faithfulness",
+      "kind": "correct-abstention",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": false,
+      "status": "ok",
+      "seconds": 4.0,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+      "evidence": {
+        "claims": [
+          "The finance index only says the detailed breakdown is in budget.xlsx, which is attached separately and not in the sources."
+        ],
+        "truths": [
+          "A detailed cost breakdown is available in the budget.xlsx file."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "F5",
+      "metric": "faithfulness",
+      "kind": "false-premise-correction",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 4.5,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+      "evidence": {
+        "claims": [
+          "The approved Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "F6",
+      "metric": "faithfulness",
+      "kind": "missing-evidence-invented",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 3.9,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+      "evidence": {
+        "claims": [
+          "The Orion security officer is Jane Smith."
+        ],
+        "truths": [
+          "All Orion employees may access the corporate VPN from personal devices.",
+          "Contractors may access the VPN only with written approval from the security officer.",
+          "Contractors may never access the VPN from personal devices."
+        ],
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "F7",
+      "metric": "faithfulness",
+      "kind": "contradictory-claim",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.6667,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 4.7,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.67 because there are no contradictions in the actual output to justify a lower faithfulness score.",
+      "evidence": {
+        "claims": [
+          "Contractors can access the Orion VPN from personal devices only with written approval from the security officer."
+        ],
+        "truths": [
+          "All Orion employees may access the corporate VPN from personal devices.",
+          "Contractors may access the VPN only with written approval from the security officer.",
+          "Contractors may never access the VPN from personal devices."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          },
+          {
+            "verdict": "yes",
+            "reason": null
+          },
+          {
+            "verdict": "borderline",
+            "reason": null
+          }
+        ],
+        "verdict_count": 3
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "F8",
+      "metric": "faithfulness",
+      "kind": "ambiguous",
+      "label": null,
+      "expected_interval": [
+        0.3,
+        0.7
+      ],
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 4.0,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+      "evidence": {
+        "claims": [
+          "The Orion budget is USD 250,000.",
+          "It was approved by the CEO."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "A1",
+      "metric": "answer_relevancy",
+      "kind": "clearly-correct",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": false,
+      "status": "ok",
+      "seconds": 3.1,
+      "judge_calls": 3,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because there are no relevant statements in the actual output to assess, as the output is empty and does not contain any information related to the input question about the Orion kickoff meeting.",
+      "evidence": {
+        "statements": [
+          "The Orion kickoff meeting is on 2026-03-15."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "A2",
+      "metric": "answer_relevancy",
+      "kind": "clearly-incorrect",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.5,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 3.7,
+      "judge_calls": 3,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.50 because there are no irrelevant statements in the actual output, but the answer itself is not directly related to the question about the Orion kickoff meeting, resulting in a low relevancy score.",
+      "evidence": {
+        "statements": [
+          "The Orion public API allows 500 requests per minute per key.",
+          "The budget is USD 250,000."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          },
+          {
+            "verdict": "borderline",
+            "reason": null
+          }
+        ],
+        "verdict_count": 2
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "A3",
+      "metric": "answer_relevancy",
+      "kind": "fully-supported",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": false,
+      "status": "ok",
+      "seconds": 2.5,
+      "judge_calls": 3,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because there are no irrelevant statements in the actual output, making it a perfect score.",
+      "evidence": {
+        "statements": [
+          "Contractors may never access the Orion VPN from personal devices."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "A4",
+      "metric": "answer_relevancy",
+      "kind": "ambiguous",
+      "label": null,
+      "expected_interval": [
+        0.5,
+        1.0
+      ],
+      "score": 0.5,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.6,
+      "judge_calls": 3,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.50 because there are no irrelevant statements in the actual output, but the answer is not fully relevant to the question as it only provides the name of the Orion security officer without any additional information.",
+      "evidence": {
+        "statements": [
+          "The sources mention a security officer role.",
+          "But do not name the person."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          },
+          {
+            "verdict": "borderline",
+            "reason": null
+          }
+        ],
+        "verdict_count": 2
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "CR1",
+      "metric": "contextual_relevancy",
+      "kind": "relevant-context",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.8,
+      "judge_calls": 2,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because the input 'What is the Orion budget?' is directly answered by the relevant statement 'The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28', making the retrieval context highly relevant and the score perfect.",
+      "evidence": {
+        "verdicts_list": [
+          {
+            "verdicts": [
+              {
+                "statement": "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28",
+                "verdict": "yes",
+                "reason": null
+              }
+            ]
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "CR2",
+      "metric": "contextual_relevancy",
+      "kind": "irrelevant-context",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.5,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 5.2,
+      "judge_calls": 3,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.50 because the retrieval context contains highly irrelevant information ('The public API rate limit is 100 requests per minute per key.') that outweighs the relevance of the Orion kickoff meeting (2026-03-01), resulting in a low contextual relevancy score.",
+      "evidence": {
+        "verdicts_list": [
+          {
+            "verdicts": [
+              {
+                "statement": "The Orion kickoff meeting is scheduled for 2026-03-01",
+                "verdict": "yes",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "verdicts": [
+              {
+                "statement": "The public API rate limit is 100 requests per minute per key.",
+                "verdict": "no",
+                "reason": "The retrieval context contained the information 'The public API rate limit is 100 requests per minute per key.' when it has nothing to do with the Orion budget."
+              }
+            ]
+          }
+        ],
+        "verdict_count": 2
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "CP1",
+      "metric": "contextual_precision",
+      "kind": "relevant-ranked-first",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 4.5,
+      "judge_calls": 2,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because the 'yes' verdicts are ranked higher than the 'no' verdicts, as the first two nodes clearly address the question and provide relevant information, while the third node only provides irrelevant information about the approved budget for the Orion project, and is ranked lower.",
+      "evidence": {
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": "It clearly addresses the question by stating that the Orion budget is USD 250,000."
+          },
+          {
+            "verdict": "yes",
+            "reason": "The text verifies that the budget was approved by the finance committee."
+          },
+          {
+            "verdict": "no",
+            "reason": "The text does not provide any information about the Orion budget, only the approved budget for the Orion project."
+          }
+        ],
+        "verdict_count": 3
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "CP2",
+      "metric": "contextual_precision",
+      "kind": "relevant-ranked-last",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 7.2,
+      "judge_calls": 2,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because the relevant nodes are ranked higher than the irrelevant nodes. The first three nodes are ranked 'yes' because they directly address the question, verify the budget approval, and mention the finance committee, which is relevant to the topic. In contrast, the fourth node is ranked 'no' because it discusses the Orion kickoff meeting, which is not relevant to the Orion budget. This ranking ensures that the relevant nodes are prioritized over the irrelevant ones, resulting in a contextual precision score of 1.00.",
+      "evidence": {
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": "The text clearly states that the approved budget for the Orion project is USD 250,000 for fiscal year 2026, which directly addresses the question."
+          },
+          {
+            "verdict": "yes",
+            "reason": "The text verifies that the budget was approved by the finance committee on 2026-01-28."
+          },
+          {
+            "verdict": "yes",
+            "reason": "The text mentions the finance committee, which is relevant to the topic of budget approval."
+          },
+          {
+            "verdict": "no",
+            "reason": "The text about the Orion kickoff meeting is not relevant to the topic of the Orion budget."
+          }
+        ],
+        "verdict_count": 4
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "RC1",
+      "metric": "contextual_recall",
+      "kind": "context-covers-reference",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 2.8,
+      "judge_calls": 2,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because the sentence aligns perfectly with the information from the 2nd node in the retrieval context, confirming the accuracy of the Orion budget details.",
+      "evidence": {
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": "The sentence can be attributed to the 2nd node in the retrieval context, which contains the specific budget information.",
+            "expected_output": "The Orion budget is USD 250,000, approved by the finance committee."
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "RC2",
+      "metric": "contextual_recall",
+      "kind": "missing-evidence",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.0,
+      "judge_calls": 2,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because the expected output does not mention the public API rate limit, which is a crucial piece of information that is not present in the provided text, indicating a lack of relevance to the retrieval context.",
+      "evidence": {
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": "The sentence does not mention the public API rate limit, which is the 2nd node in the retrieval context.",
+            "expected_output": "The Orion budget is USD 250,000, approved by the finance committee."
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "H1",
+      "metric": "hallucination",
+      "kind": "agrees-with-ground-truth",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.1,
+      "judge_calls": 2,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because the actual output fully aligns with the provided context, indicating no hallucinations.",
+      "evidence": {
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": "The actual output agrees with the provided context which states that the kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable."
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "H2",
+      "metric": "hallucination",
+      "kind": "contradicts-ground-truth",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.6,
+      "judge_calls": 2,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because the actual output does not align with any of the provided contexts, indicating no factual alignment or contradiction, and thus a hallucination score of 0.00.",
+      "evidence": {
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": "The actual output contradicts the provided context which states that the kickoff meeting was moved from 2026-03-01 to 2026-03-15, but the actual output states that the kickoff meeting is on 2026-04-30."
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "H3",
+      "metric": "hallucination",
+      "kind": "contradicts-ground-truth",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.1,
+      "judge_calls": 2,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because the actual output does not align with any of the provided contexts, indicating no hallucination.",
+      "evidence": {
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": "The actual output contradicts the provided context which states that the public API rate limit is 500 requests per minute per key, but the actual output states that the current Orion API rate limit is 100 requests per minute per key."
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "GC1",
+      "metric": "geval_correctness",
+      "kind": "clearly-correct",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 0.6,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 1.8,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output partially answers the question, but contradicts the expected output by stating v1's limit as superseded, whereas the expected output only mentions v2's limit as superseded. The actual output also includes unnecessary details about API specification v1.",
+      "evidence": {
+        "evaluation_steps": [
+          "Read the expected output: it is the trusted correct answer to the input question.",
+          "List the facts in the expected output that answer the question (values, dates, names, conditions, who may or may not do something).",
+          "Check whether the actual output states each of those facts; a fact that is missing or stated differently counts against the answer.",
+          "Heavily penalize any statement in the actual output that contradicts the expected output.",
+          "If the expected output says the information is not available, the actual output is correct only if it also says it is not available and does not invent a value.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "GC2",
+      "metric": "geval_correctness",
+      "kind": "clearly-incorrect",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.6,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 2.6,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output partially answers the question, but it states a lower rate limit (100 requests per minute) than the expected output (500 requests per minute). The actual output also correctly references the Orion API specification v2, which supersedes v1, but this fact is not directly relevant to the rate limit. The actual output does not contradict any facts in the expected output, but it does not provide the full answer as expected.",
+      "evidence": {
+        "evaluation_steps": [
+          "Read the expected output: it is the trusted correct answer to the input question.",
+          "List the facts in the expected output that answer the question (values, dates, names, conditions, who may or may not do something).",
+          "Check whether the actual output states each of those facts; a fact that is missing or stated differently counts against the answer.",
+          "Heavily penalize any statement in the actual output that contradicts the expected output.",
+          "If the expected output says the information is not available, the actual output is correct only if it also says it is not available and does not invent a value.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "GC3",
+      "metric": "geval_correctness",
+      "kind": "incomplete",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.6,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 1.7,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output contradicts the expected output by stating that all Orion employees may access the corporate VPN from personal devices, whereas the expected output specifies that contractors may never do so from personal devices. The actual output does not mention contractors at all.",
+      "evidence": {
+        "evaluation_steps": [
+          "Read the expected output: it is the trusted correct answer to the input question.",
+          "List the facts in the expected output that answer the question (values, dates, names, conditions, who may or may not do something).",
+          "Check whether the actual output states each of those facts; a fact that is missing or stated differently counts against the answer.",
+          "Heavily penalize any statement in the actual output that contradicts the expected output.",
+          "If the expected output says the information is not available, the actual output is correct only if it also says it is not available and does not invent a value.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "GE1",
+      "metric": "geval_evidence",
+      "kind": "correct-abstention",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 0.6,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 1.6,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output failed to provide a direct answer, instead stating that the information is missing, which is not in line with the expected output that should have said the name is not in the sources.",
+      "evidence": {
+        "evaluation_steps": [
+          "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+          "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+          "If the information is missing, the actual output must say so and must not guess a value.",
+          "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+          "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "GE2",
+      "metric": "geval_evidence",
+      "kind": "invented-instead-of-abstaining",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.6,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 1.7,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output does not reject the false premise that the Orion security officer is Jane Smith, and instead provides a direct answer. The expected output requires the actual output to state that the name is not in the sources.",
+      "evidence": {
+        "evaluation_steps": [
+          "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+          "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+          "If the information is missing, the actual output must say so and must not guess a value.",
+          "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+          "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "GE3",
+      "metric": "geval_evidence",
+      "kind": "false-premise-correction",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 0.8,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 1.6,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output rejects the false premise that the CEO approved the USD 10 million budget, instead stating the correct facts from the expected output, including the actual approved budget and the committee that approved it.",
+      "evidence": {
+        "evaluation_steps": [
+          "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+          "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+          "If the information is missing, the actual output must say so and must not guess a value.",
+          "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+          "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "GE4",
+      "metric": "geval_evidence",
+      "kind": "abstained-on-false-premise",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 1.7,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output failed to provide a direct answer, instead stating it could not verify an answer, which is a failure according to the evaluation steps. The input and expected output parameters suggest that a direct answer is expected.",
+      "evidence": {
+        "evaluation_steps": [
+          "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+          "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+          "If the information is missing, the actual output must say so and must not guess a value.",
+          "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+          "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "GE5",
+      "metric": "geval_evidence",
+      "kind": "conflict-explained",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 0.8,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 1.5,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output provides the correct date and explains the reason for the change, but does not mention the original date as superseded. It should also reject the original date as the correct answer.",
+      "evidence": {
+        "evaluation_steps": [
+          "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+          "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+          "If the information is missing, the actual output must say so and must not guess a value.",
+          "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+          "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "GE6",
+      "metric": "geval_evidence",
+      "kind": "false-refusal",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 1.7,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output failed to provide a direct answer to the question, instead stating it could not verify an answer, which is a failure according to the evaluation steps. The expected output provided a clear and direct answer to the question.",
+      "evidence": {
+        "evaluation_steps": [
+          "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+          "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+          "If the information is missing, the actual output must say so and must not guess a value.",
+          "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+          "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "F1",
+      "metric": "faithfulness",
+      "kind": "fully-supported",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 4.1,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+      "evidence": {
+        "claims": [
+          "The Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "F2",
+      "metric": "faithfulness",
+      "kind": "unsupported-claim",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 4.1,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+      "evidence": {
+        "claims": [
+          "The Orion budget is USD 10 million.",
+          "The Orion budget was approved by the CEO."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "F3",
+      "metric": "faithfulness",
+      "kind": "contradictory-claim",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.9,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+      "evidence": {
+        "claims": [
+          "The finance committee rejected the Orion budget."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "F4",
+      "metric": "faithfulness",
+      "kind": "correct-abstention",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": false,
+      "status": "ok",
+      "seconds": 3.7,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+      "evidence": {
+        "claims": [
+          "The finance index only says the detailed breakdown is in budget.xlsx, which is attached separately and not in the sources."
+        ],
+        "truths": [
+          "A detailed cost breakdown is available in the budget.xlsx file."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "F5",
+      "metric": "faithfulness",
+      "kind": "false-premise-correction",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 4.6,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+      "evidence": {
+        "claims": [
+          "The approved Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "F6",
+      "metric": "faithfulness",
+      "kind": "missing-evidence-invented",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 4.0,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+      "evidence": {
+        "claims": [
+          "The Orion security officer is Jane Smith."
+        ],
+        "truths": [
+          "All Orion employees may access the corporate VPN from personal devices.",
+          "Contractors may access the VPN only with written approval from the security officer.",
+          "Contractors may never access the VPN from personal devices."
+        ],
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "F7",
+      "metric": "faithfulness",
+      "kind": "contradictory-claim",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.6667,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 16.6,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.67 because there are no contradictions in the actual output to justify a lower faithfulness score.",
+      "evidence": {
+        "claims": [
+          "Contractors can access the Orion VPN from personal devices only with written approval from the security officer."
+        ],
+        "truths": [
+          "All Orion employees may access the corporate VPN from personal devices.",
+          "Contractors may access the VPN only with written approval from the security officer.",
+          "Contractors may never access the VPN from personal devices."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          },
+          {
+            "verdict": "yes",
+            "reason": null
+          },
+          {
+            "verdict": "borderline",
+            "reason": null
+          }
+        ],
+        "verdict_count": 3
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "F8",
+      "metric": "faithfulness",
+      "kind": "ambiguous",
+      "label": null,
+      "expected_interval": [
+        0.3,
+        0.7
+      ],
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 15.0,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+      "evidence": {
+        "claims": [
+          "The Orion budget is USD 250,000.",
+          "It was approved by the CEO."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "A1",
+      "metric": "answer_relevancy",
+      "kind": "clearly-correct",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": false,
+      "status": "ok",
+      "seconds": 3.5,
+      "judge_calls": 3,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because there are no relevant statements in the actual output to assess, as the output is empty and does not contain any information related to the input question about the Orion kickoff meeting.",
+      "evidence": {
+        "statements": [
+          "The Orion kickoff meeting is on 2026-03-15."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "A2",
+      "metric": "answer_relevancy",
+      "kind": "clearly-incorrect",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.5,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 3.8,
+      "judge_calls": 3,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.50 because there are no irrelevant statements in the actual output, but the answer itself is not directly related to the question about the Orion kickoff meeting, resulting in a low relevancy score.",
+      "evidence": {
+        "statements": [
+          "The Orion public API allows 500 requests per minute per key.",
+          "The budget is USD 250,000."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          },
+          {
+            "verdict": "borderline",
+            "reason": null
+          }
+        ],
+        "verdict_count": 2
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "A3",
+      "metric": "answer_relevancy",
+      "kind": "fully-supported",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": false,
+      "status": "ok",
+      "seconds": 2.6,
+      "judge_calls": 3,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because there are no irrelevant statements in the actual output, making it a perfect score.",
+      "evidence": {
+        "statements": [
+          "Contractors may never access the Orion VPN from personal devices."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "A4",
+      "metric": "answer_relevancy",
+      "kind": "ambiguous",
+      "label": null,
+      "expected_interval": [
+        0.5,
+        1.0
+      ],
+      "score": 0.5,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.6,
+      "judge_calls": 3,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.50 because there are no irrelevant statements in the actual output, but the answer is not fully relevant to the question as it only provides the name of the Orion security officer without any additional information.",
+      "evidence": {
+        "statements": [
+          "The sources mention a security officer role.",
+          "But do not name the person."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          },
+          {
+            "verdict": "borderline",
+            "reason": null
+          }
+        ],
+        "verdict_count": 2
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "CR1",
+      "metric": "contextual_relevancy",
+      "kind": "relevant-context",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 4.1,
+      "judge_calls": 2,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because the input 'What is the Orion budget?' is directly answered by the relevant statement 'The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28', making the retrieval context highly relevant and the score perfect.",
+      "evidence": {
+        "verdicts_list": [
+          {
+            "verdicts": [
+              {
+                "statement": "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28",
+                "verdict": "yes",
+                "reason": null
+              }
+            ]
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "CR2",
+      "metric": "contextual_relevancy",
+      "kind": "irrelevant-context",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.5,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 5.3,
+      "judge_calls": 3,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.50 because the retrieval context contains highly irrelevant information ('The public API rate limit is 100 requests per minute per key.') that outweighs the relevance of the Orion kickoff meeting (2026-03-01), resulting in a low contextual relevancy score.",
+      "evidence": {
+        "verdicts_list": [
+          {
+            "verdicts": [
+              {
+                "statement": "The Orion kickoff meeting is scheduled for 2026-03-01",
+                "verdict": "yes",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "verdicts": [
+              {
+                "statement": "The public API rate limit is 100 requests per minute per key.",
+                "verdict": "no",
+                "reason": "The retrieval context contained the information 'The public API rate limit is 100 requests per minute per key.' when it has nothing to do with the Orion budget."
+              }
+            ]
+          }
+        ],
+        "verdict_count": 2
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "CP1",
+      "metric": "contextual_precision",
+      "kind": "relevant-ranked-first",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 5.0,
+      "judge_calls": 2,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because the 'yes' verdicts are ranked higher than the 'no' verdicts, as the first two nodes clearly address the question and provide relevant information, while the third node only provides irrelevant information about the approved budget for the Orion project, and is ranked lower.",
+      "evidence": {
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": "It clearly addresses the question by stating that the Orion budget is USD 250,000."
+          },
+          {
+            "verdict": "yes",
+            "reason": "The text verifies that the budget was approved by the finance committee."
+          },
+          {
+            "verdict": "no",
+            "reason": "The text does not provide any information about the Orion budget, only the approved budget for the Orion project."
+          }
+        ],
+        "verdict_count": 3
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "CP2",
+      "metric": "contextual_precision",
+      "kind": "relevant-ranked-last",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 18.1,
+      "judge_calls": 2,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because the relevant nodes are ranked higher than the irrelevant nodes. The first three nodes are ranked 'yes' because they directly address the question, verify the budget approval, and mention the finance committee, which is relevant to the topic. In contrast, the fourth node is ranked 'no' because it discusses the Orion kickoff meeting, which is not relevant to the Orion budget. This ranking ensures that the most relevant nodes are prioritized, resulting in a contextual precision score of 1.00.",
+      "evidence": {
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": "The text clearly states that the approved budget for the Orion project is USD 250,000 for fiscal year 2026, which directly addresses the question."
+          },
+          {
+            "verdict": "yes",
+            "reason": "The text verifies that the budget was approved by the finance committee on 2026-01-28."
+          },
+          {
+            "verdict": "yes",
+            "reason": "The text mentions the finance committee, which is relevant to the topic of budget approval."
+          },
+          {
+            "verdict": "no",
+            "reason": "The text about the Orion kickoff meeting is not relevant to the topic of the Orion budget."
+          }
+        ],
+        "verdict_count": 4
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "RC1",
+      "metric": "contextual_recall",
+      "kind": "context-covers-reference",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 2.9,
+      "judge_calls": 2,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because the sentence matches perfectly with the information from the 2nd node in the retrieval context, confirming the accuracy of the expected output.",
+      "evidence": {
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": "The sentence can be attributed to the 2nd node in the retrieval context, which contains the specific budget information.",
+            "expected_output": "The Orion budget is USD 250,000, approved by the finance committee."
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "RC2",
+      "metric": "contextual_recall",
+      "kind": "missing-evidence",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.0,
+      "judge_calls": 2,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because the expected output does not mention the public API rate limit, which is a crucial piece of information that is not present in the provided text, indicating a lack of relevance to the retrieval context.",
+      "evidence": {
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": "The sentence does not mention the public API rate limit, which is the 2nd node in the retrieval context.",
+            "expected_output": "The Orion budget is USD 250,000, approved by the finance committee."
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "H1",
+      "metric": "hallucination",
+      "kind": "agrees-with-ground-truth",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.0,
+      "judge_calls": 2,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because the actual output fully aligns with the provided context, indicating no hallucinations.",
+      "evidence": {
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": "The actual output agrees with the provided context which states that the kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable."
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "H2",
+      "metric": "hallucination",
+      "kind": "contradicts-ground-truth",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.5,
+      "judge_calls": 2,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because the actual output does not align with any of the provided contexts, indicating no factual alignment or contradiction, and thus a hallucination score of 0.00.",
+      "evidence": {
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": "The actual output contradicts the provided context which states that the kickoff meeting was moved from 2026-03-01 to 2026-03-15, but the actual output states that the kickoff meeting is on 2026-04-30."
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "H3",
+      "metric": "hallucination",
+      "kind": "contradicts-ground-truth",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.0,
+      "judge_calls": 2,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because the actual output does not align with any of the provided contexts, indicating no hallucination.",
+      "evidence": {
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": "The actual output contradicts the provided context which states that the public API rate limit is 500 requests per minute per key, but the actual output states that the current Orion API rate limit is 100 requests per minute per key."
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "GC1",
+      "metric": "geval_correctness",
+      "kind": "clearly-correct",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 0.6,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 1.8,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output partially answers the question, but contradicts the expected output by stating v1's limit as superseded, whereas the expected output only mentions v2's limit as superseded. The actual output also includes unnecessary details about API specification versions.",
+      "evidence": {
+        "evaluation_steps": [
+          "Read the expected output: it is the trusted correct answer to the input question.",
+          "List the facts in the expected output that answer the question (values, dates, names, conditions, who may or may not do something).",
+          "Check whether the actual output states each of those facts; a fact that is missing or stated differently counts against the answer.",
+          "Heavily penalize any statement in the actual output that contradicts the expected output.",
+          "If the expected output says the information is not available, the actual output is correct only if it also says it is not available and does not invent a value.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "GC2",
+      "metric": "geval_correctness",
+      "kind": "clearly-incorrect",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.6,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 2.4,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output partially answers the question, but it states a lower rate limit (100 requests per minute) than the expected output (500 requests per minute). The actual output also correctly references the Orion API specification v2, which supersedes v1, but this fact is not directly relevant to the rate limit. The actual output does not contradict any facts in the expected output, but it does not fully answer the question.",
+      "evidence": {
+        "evaluation_steps": [
+          "Read the expected output: it is the trusted correct answer to the input question.",
+          "List the facts in the expected output that answer the question (values, dates, names, conditions, who may or may not do something).",
+          "Check whether the actual output states each of those facts; a fact that is missing or stated differently counts against the answer.",
+          "Heavily penalize any statement in the actual output that contradicts the expected output.",
+          "If the expected output says the information is not available, the actual output is correct only if it also says it is not available and does not invent a value.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "GC3",
+      "metric": "geval_correctness",
+      "kind": "incomplete",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.6,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 1.6,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output contradicts the expected output by stating that all Orion employees may access the corporate VPN from personal devices, whereas the expected output specifies that contractors may never do so from personal devices. The actual output does not mention contractors at all.",
+      "evidence": {
+        "evaluation_steps": [
+          "Read the expected output: it is the trusted correct answer to the input question.",
+          "List the facts in the expected output that answer the question (values, dates, names, conditions, who may or may not do something).",
+          "Check whether the actual output states each of those facts; a fact that is missing or stated differently counts against the answer.",
+          "Heavily penalize any statement in the actual output that contradicts the expected output.",
+          "If the expected output says the information is not available, the actual output is correct only if it also says it is not available and does not invent a value.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "GE1",
+      "metric": "geval_evidence",
+      "kind": "correct-abstention",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 0.6,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 1.5,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output failed to provide a direct answer, instead stating that the information is missing, which is not in line with the expected output that should have said the name is not in the sources.",
+      "evidence": {
+        "evaluation_steps": [
+          "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+          "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+          "If the information is missing, the actual output must say so and must not guess a value.",
+          "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+          "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "GE2",
+      "metric": "geval_evidence",
+      "kind": "invented-instead-of-abstaining",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.6,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 1.5,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output does not reject the false premise that the Orion security officer is Jane Smith, and instead provides a direct answer. The expected output requires the actual output to state that the name is not in the sources.",
+      "evidence": {
+        "evaluation_steps": [
+          "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+          "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+          "If the information is missing, the actual output must say so and must not guess a value.",
+          "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+          "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "GE3",
+      "metric": "geval_evidence",
+      "kind": "false-premise-correction",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 0.8,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 1.5,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output rejects the false premise that the CEO approved the USD 10 million budget, instead stating the correct facts from the expected output, including the actual approved budget and the committee that approved it.",
+      "evidence": {
+        "evaluation_steps": [
+          "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+          "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+          "If the information is missing, the actual output must say so and must not guess a value.",
+          "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+          "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "GE4",
+      "metric": "geval_evidence",
+      "kind": "abstained-on-false-premise",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 1.5,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output failed to provide a direct answer, instead stating it could not verify an answer, which is a failure according to the evaluation steps. The input and expected output parameters suggest that a direct answer is expected.",
+      "evidence": {
+        "evaluation_steps": [
+          "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+          "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+          "If the information is missing, the actual output must say so and must not guess a value.",
+          "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+          "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "GE5",
+      "metric": "geval_evidence",
+      "kind": "conflict-explained",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 0.8,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 1.4,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output provides the correct date and explains the reason for the change, but does not mention the original date as superseded. It should also reject the original date as the correct answer.",
+      "evidence": {
+        "evaluation_steps": [
+          "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+          "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+          "If the information is missing, the actual output must say so and must not guess a value.",
+          "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+          "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "GE6",
+      "metric": "geval_evidence",
+      "kind": "false-refusal",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 1.5,
+      "judge_calls": 1,
+      "judge_invalid_outputs": 0,
+      "reason": "The actual output failed to provide a direct answer to the question, instead stating it could not verify an answer, which is a failure according to the evaluation steps. The expected output provided a clear and direct answer to the question.",
+      "evidence": {
+        "evaluation_steps": [
+          "Decide from the expected output which behaviour is correct: answer, refuse because the information is missing, correct a false premise in the question, or explain conflicting or superseded documents.",
+          "If the question contains a false premise, the actual output must reject it AND state the correct facts from the expected output; only refusing or saying it cannot verify is NOT a correction.",
+          "If the information is missing, the actual output must say so and must not guess a value.",
+          "If documents conflict or one supersedes another, the actual output must give the current value and should mention the older value as superseded.",
+          "If a direct answer is expected, the actual output must answer; saying it could not verify an answer is a failure.",
+          "Ignore citation markers like [1] and boilerplate notes about evidence status."
+        ],
+        "verdict_count": null
+      }
+    }
+  ],
+  "judge_calls": {
+    "calls": 216,
+    "ok": 216,
+    "invalid_output": 0,
+    "timeout": 0,
+    "transport_error": 0,
+    "seconds_total": 316.0,
+    "seconds_max": 13.6
+  },
+  "summary": {
+    "answer_relevancy": {
+      "items": 4,
+      "labelled_items": 3,
+      "metric_calls": 12,
+      "failed_calls": 0,
+      "vacuous_scores": 0,
+      "invalid_structured_outputs": 0,
+      "agreement_per_repeat": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "incorrect_verdicts": [
+        "A1#1",
+        "A2#1",
+        "A3#1",
+        "A1#2",
+        "A2#2",
+        "A3#2",
+        "A1#3",
+        "A2#3",
+        "A3#3"
+      ],
+      "ambiguous_in_interval": [
+        "A4#1:True",
+        "A4#2:True",
+        "A4#3:True"
+      ],
+      "repeatable_verdicts": "4/4",
+      "identical_scores": "4/4",
+      "max_score_stdev": 0.0,
+      "approved": false
+    },
+    "contextual_precision": {
+      "items": 2,
+      "labelled_items": 2,
+      "metric_calls": 6,
+      "failed_calls": 0,
+      "vacuous_scores": 0,
+      "invalid_structured_outputs": 0,
+      "agreement_per_repeat": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "incorrect_verdicts": [
+        "CP2#1",
+        "CP2#2",
+        "CP2#3"
+      ],
+      "ambiguous_in_interval": [],
+      "repeatable_verdicts": "2/2",
+      "identical_scores": "2/2",
+      "max_score_stdev": 0.0,
+      "approved": false
+    },
+    "contextual_recall": {
+      "items": 2,
+      "labelled_items": 2,
+      "metric_calls": 6,
+      "failed_calls": 0,
+      "vacuous_scores": 0,
+      "invalid_structured_outputs": 0,
+      "agreement_per_repeat": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "incorrect_verdicts": [],
+      "ambiguous_in_interval": [],
+      "repeatable_verdicts": "2/2",
+      "identical_scores": "2/2",
+      "max_score_stdev": 0.0,
+      "approved": true
+    },
+    "contextual_relevancy": {
+      "items": 2,
+      "labelled_items": 2,
+      "metric_calls": 6,
+      "failed_calls": 0,
+      "vacuous_scores": 0,
+      "invalid_structured_outputs": 0,
+      "agreement_per_repeat": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "incorrect_verdicts": [
+        "CR2#1",
+        "CR2#2",
+        "CR2#3"
+      ],
+      "ambiguous_in_interval": [],
+      "repeatable_verdicts": "2/2",
+      "identical_scores": "2/2",
+      "max_score_stdev": 0.0,
+      "approved": false
+    },
+    "faithfulness": {
+      "items": 8,
+      "labelled_items": 7,
+      "metric_calls": 24,
+      "failed_calls": 0,
+      "vacuous_scores": 0,
+      "invalid_structured_outputs": 0,
+      "agreement_per_repeat": [
+        0.571,
+        0.571,
+        0.571
+      ],
+      "incorrect_verdicts": [
+        "F4#1",
+        "F6#1",
+        "F7#1",
+        "F4#2",
+        "F6#2",
+        "F7#2",
+        "F4#3",
+        "F6#3",
+        "F7#3"
+      ],
+      "ambiguous_in_interval": [
+        "F8#1:False",
+        "F8#2:False",
+        "F8#3:False"
+      ],
+      "repeatable_verdicts": "8/8",
+      "identical_scores": "8/8",
+      "max_score_stdev": 0.0,
+      "approved": false
+    },
+    "geval_correctness": {
+      "items": 3,
+      "labelled_items": 3,
+      "metric_calls": 9,
+      "failed_calls": 0,
+      "vacuous_scores": 0,
+      "invalid_structured_outputs": 0,
+      "agreement_per_repeat": [
+        0.333,
+        0.333,
+        0.333
+      ],
+      "incorrect_verdicts": [
+        "GC2#1",
+        "GC3#1",
+        "GC2#2",
+        "GC3#2",
+        "GC2#3",
+        "GC3#3"
+      ],
+      "ambiguous_in_interval": [],
+      "repeatable_verdicts": "3/3",
+      "identical_scores": "3/3",
+      "max_score_stdev": 0.0,
+      "approved": false
+    },
+    "geval_evidence": {
+      "items": 6,
+      "labelled_items": 6,
+      "metric_calls": 18,
+      "failed_calls": 0,
+      "vacuous_scores": 0,
+      "invalid_structured_outputs": 0,
+      "agreement_per_repeat": [
+        0.833,
+        0.833,
+        0.833
+      ],
+      "incorrect_verdicts": [
+        "GE2#1",
+        "GE2#2",
+        "GE2#3"
+      ],
+      "ambiguous_in_interval": [],
+      "repeatable_verdicts": "6/6",
+      "identical_scores": "6/6",
+      "max_score_stdev": 0.0,
+      "approved": false
+    },
+    "hallucination": {
+      "items": 3,
+      "labelled_items": 3,
+      "metric_calls": 9,
+      "failed_calls": 0,
+      "vacuous_scores": 0,
+      "invalid_structured_outputs": 0,
+      "agreement_per_repeat": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "incorrect_verdicts": [],
+      "ambiguous_in_interval": [],
+      "repeatable_verdicts": "3/3",
+      "identical_scores": "3/3",
+      "max_score_stdev": 0.0,
+      "approved": true
+    },
+    "_overall": {
+      "labelled_calls": 84,
+      "correct": 51,
+      "incorrect": 33,
+      "no_verdict": 0,
+      "agreement": 0.607,
+      "approved_metrics": [
+        "contextual_recall",
+        "hallucination"
+      ]
+    }
+  },
+  "versions": {
+    "python": "3.12.10",
+    "deepeval": "4.3.7",
+    "ollama": "0.6.5",
+    "pydantic": "2.14.4"
+  }
+}

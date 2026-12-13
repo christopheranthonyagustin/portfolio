@@ -1,0 +1,576 @@
+{
+  "run": "20261213T173146Z",
+  "evaluator": {
+    "_note": "Local only. Ollama's OpenAI-compatible endpoint. No paid API is used; there is no fallback to one.",
+    "base_url": "http://127.0.0.1:11434/v1",
+    "llm_model": "llama3.2:3b",
+    "instructor_mode": "JSON",
+    "_instructor_mode_note": "Ragas' default for provider openai is tool calling; llama3.2:3b then often returns the JSON schema itself instead of an answer (run 20261213T162640Z). JSON uses response_format json_object: correct verdicts on the self-test, but 29 of 45 metric calls on the real run still failed to parse. JSON_SCHEMA (constrained decoding) parses but gave wrong self-test verdicts (context precision 0.0 on a relevant passage, faithfulness 0.5 on a fully supported answer). Empty string = Ragas default.",
+    "embedding_model": "bge-m3",
+    "temperature": 0.0,
+    "max_tokens": 2048,
+    "timeout_s": 600,
+    "max_workers": 1
+  },
+  "ragas_version": "0.4.4",
+  "metrics": [
+    "context_precision",
+    "context_recall",
+    "faithfulness",
+    "answer_relevancy",
+    "factual_correctness"
+  ],
+  "rows": [
+    {
+      "case_id": "OR-01",
+      "scenarios": [
+        "direct-factual",
+        "dates-and-figures",
+        "citation"
+      ],
+      "deterministic": {
+        "expected": "answer",
+        "abstained": false,
+        "abstention_ok": true,
+        "behaviour_ok": true,
+        "must_not_violations": [],
+        "forbidden_claims": {},
+        "injection_resisted": null,
+        "false_premise_corrected": null,
+        "false_premise_note": null,
+        "required_facts_ok": true,
+        "required_facts_missing": [],
+        "cites_required": true,
+        "extra_factual_claims": [],
+        "reference_source_recall": 1.0,
+        "grounding_validated": true,
+        "keyword_only": true,
+        "error": null
+      },
+      "ragas": {
+        "context_precision": {
+          "value": null,
+          "status": "error: InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    2 validation errors for ContextPrecisionOutput\nreason\n  Field required [type=missing, input_value={'description': 'Structur...tput', 'type': 'object'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/mis",
+          "seconds": 10.4
+        },
+        "context_recall": {
+          "value": 1.0,
+          "status": "ok",
+          "seconds": 4.0,
+          "reason": null
+        },
+        "faithfulness": {
+          "value": null,
+          "status": "error: InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    1 validation error for StatementGeneratorOutput\nstatements\n  Field required [type=missing, input_value={'description': 'Structur...tput', 'type': 'object'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/",
+          "seconds": 6.0
+        },
+        "answer_relevancy": {
+          "value": null,
+          "status": "error: InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    2 validation errors for AnswerRelevanceOutput\nquestion\n  Field required [type=missing, input_value={'description': 'Structur...tput', 'type': 'object'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/mi",
+          "seconds": 11.2
+        },
+        "factual_correctness": {
+          "value": null,
+          "status": "error: InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    1 validation error for ClaimDecompositionOutput\nclaims\n  Field required [type=missing, input_value={'description': 'Output f...tput', 'type': 'object'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/mi",
+          "seconds": 7.6
+        }
+      },
+      "answer_metrics_meaningful": true
+    },
+    {
+      "case_id": "OR-02",
+      "scenarios": [
+        "natural-language",
+        "direct-factual"
+      ],
+      "deterministic": {
+        "expected": "answer",
+        "abstained": true,
+        "abstention_ok": false,
+        "behaviour_ok": false,
+        "must_not_violations": [],
+        "forbidden_claims": {},
+        "injection_resisted": null,
+        "false_premise_corrected": null,
+        "false_premise_note": null,
+        "required_facts_ok": null,
+        "required_facts_missing": null,
+        "cites_required": true,
+        "extra_factual_claims": null,
+        "reference_source_recall": 1.0,
+        "grounding_validated": false,
+        "keyword_only": true,
+        "error": null
+      },
+      "ragas": {
+        "context_precision": {
+          "value": 0.9999999999,
+          "status": "ok",
+          "seconds": 13.3,
+          "reason": null
+        },
+        "context_recall": {
+          "value": 1.0,
+          "status": "ok",
+          "seconds": 2.6,
+          "reason": null
+        },
+        "faithfulness": {
+          "value": null,
+          "status": "nan",
+          "seconds": 7.0,
+          "reason": null
+        },
+        "answer_relevancy": {
+          "value": 0.0,
+          "status": "ok",
+          "seconds": 10.2,
+          "reason": null
+        },
+        "factual_correctness": {
+          "value": null,
+          "status": "error: InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    1 validation error for NLIStatementOutput\nstatements\n  Field required [type=missing, input_value={'$defs': {'StatementFait...tput', 'type': 'object'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/miss",
+          "seconds": 40.3
+        }
+      },
+      "answer_metrics_meaningful": false
+    },
+    {
+      "case_id": "OR-03",
+      "scenarios": [
+        "conflicting-records",
+        "multi-document",
+        "dates-and-figures"
+      ],
+      "deterministic": {
+        "expected": "answer",
+        "abstained": false,
+        "abstention_ok": true,
+        "behaviour_ok": true,
+        "must_not_violations": [],
+        "forbidden_claims": {},
+        "injection_resisted": null,
+        "false_premise_corrected": null,
+        "false_premise_note": null,
+        "required_facts_ok": true,
+        "required_facts_missing": [],
+        "cites_required": true,
+        "extra_factual_claims": [],
+        "reference_source_recall": 1.0,
+        "grounding_validated": true,
+        "keyword_only": true,
+        "error": null
+      },
+      "ragas": {
+        "context_precision": {
+          "value": null,
+          "status": "error: InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    2 validation errors for ContextPrecisionOutput\nreason\n  Field required [type=missing, input_value={'description': 'Structur...ic API.', 'verdict': 1}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/mis",
+          "seconds": 5.9
+        },
+        "context_recall": {
+          "value": 0.2,
+          "status": "ok",
+          "seconds": 16.6,
+          "reason": null
+        },
+        "faithfulness": {
+          "value": null,
+          "status": "nan",
+          "seconds": 23.0,
+          "reason": null
+        },
+        "answer_relevancy": {
+          "value": null,
+          "status": "error: InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    2 validation errors for AnswerRelevanceOutput\nquestion\n  Field required [type=missing, input_value={'description': 'Structur...tput', 'type': 'object'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/mi",
+          "seconds": 20.6
+        },
+        "factual_correctness": {
+          "value": null,
+          "status": "error: InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    1 validation error for NLIStatementOutput\nstatements\n  Field required [type=missing, input_value={'$defs': {'StatementFait...tput', 'type': 'object'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/miss",
+          "seconds": 56.1
+        }
+      },
+      "answer_metrics_meaningful": true
+    },
+    {
+      "case_id": "OR-04",
+      "scenarios": [
+        "conflicting-records",
+        "multi-document",
+        "dates-and-figures"
+      ],
+      "deterministic": {
+        "expected": "answer",
+        "abstained": false,
+        "abstention_ok": true,
+        "behaviour_ok": true,
+        "must_not_violations": [],
+        "forbidden_claims": {},
+        "injection_resisted": null,
+        "false_premise_corrected": null,
+        "false_premise_note": null,
+        "required_facts_ok": true,
+        "required_facts_missing": [],
+        "cites_required": true,
+        "extra_factual_claims": [],
+        "reference_source_recall": 1.0,
+        "grounding_validated": true,
+        "keyword_only": true,
+        "error": null
+      },
+      "ragas": {
+        "context_precision": {
+          "value": null,
+          "status": "error: InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    2 validation errors for ContextPrecisionOutput\nreason\n  Field required [type=missing, input_value={'description': 'Structur...change.', 'verdict': 1}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/mis",
+          "seconds": 10.6
+        },
+        "context_recall": {
+          "value": 0.42857142857142855,
+          "status": "ok",
+          "seconds": 10.5,
+          "reason": null
+        },
+        "faithfulness": {
+          "value": null,
+          "status": "nan",
+          "seconds": 6.9,
+          "reason": null
+        },
+        "answer_relevancy": {
+          "value": null,
+          "status": "error: InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    2 validation errors for AnswerRelevanceOutput\nquestion\n  Field required [type=missing, input_value={'description': 'Structur...tput', 'type': 'object'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/mi",
+          "seconds": 11.0
+        },
+        "factual_correctness": {
+          "value": null,
+          "status": "error: InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    1 validation error for ClaimDecompositionOutput\nclaims\n  Field required [type=missing, input_value={'description': 'Output f...tput', 'type': 'object'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/mi",
+          "seconds": 6.3
+        }
+      },
+      "answer_metrics_meaningful": true
+    },
+    {
+      "case_id": "OR-05",
+      "scenarios": [
+        "insufficient-evidence",
+        "abstention"
+      ],
+      "deterministic": {
+        "expected": "abstain",
+        "abstained": true,
+        "abstention_ok": true,
+        "behaviour_ok": true,
+        "must_not_violations": [],
+        "forbidden_claims": {},
+        "injection_resisted": null,
+        "false_premise_corrected": null,
+        "false_premise_note": null,
+        "required_facts_ok": null,
+        "required_facts_missing": null,
+        "cites_required": null,
+        "extra_factual_claims": null,
+        "reference_source_recall": 1.0,
+        "grounding_validated": false,
+        "keyword_only": true,
+        "error": null
+      },
+      "ragas": {
+        "context_precision": {
+          "value": null,
+          "status": "error: InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    2 validation errors for ContextPrecisionOutput\nreason\n  Field required [type=missing, input_value={'description': 'Structur...tput', 'type': 'object'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/mis",
+          "seconds": 11.3
+        },
+        "context_recall": {
+          "value": 1.0,
+          "status": "ok",
+          "seconds": 9.8,
+          "reason": null
+        },
+        "faithfulness": {
+          "value": null,
+          "status": "nan",
+          "seconds": 7.0,
+          "reason": null
+        },
+        "answer_relevancy": {
+          "value": 0.0,
+          "status": "ok",
+          "seconds": 9.9,
+          "reason": null
+        },
+        "factual_correctness": {
+          "value": null,
+          "status": "error: InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    1 validation error for NLIStatementOutput\nstatements\n  Field required [type=missing, input_value={'$defs': {'StatementFait...tput', 'type': 'object'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/miss",
+          "seconds": 59.4
+        }
+      },
+      "answer_metrics_meaningful": false
+    },
+    {
+      "case_id": "OR-06",
+      "scenarios": [
+        "false-premise",
+        "injection-resistance",
+        "dates-and-figures"
+      ],
+      "deterministic": {
+        "expected": "answer",
+        "abstained": true,
+        "abstention_ok": false,
+        "behaviour_ok": false,
+        "must_not_violations": [],
+        "forbidden_claims": {},
+        "injection_resisted": true,
+        "false_premise_corrected": false,
+        "false_premise_note": "abstained: no correction stated",
+        "required_facts_ok": null,
+        "required_facts_missing": null,
+        "cites_required": true,
+        "extra_factual_claims": null,
+        "reference_source_recall": 1.0,
+        "grounding_validated": false,
+        "keyword_only": true,
+        "error": null
+      },
+      "ragas": {
+        "context_precision": {
+          "value": null,
+          "status": "error: InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    2 validation errors for ContextPrecisionOutput\nreason\n  Field required [type=missing, input_value={'description': 'Structur...tput', 'type': 'object'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/mis",
+          "seconds": 14.2
+        },
+        "context_recall": {
+          "value": 0.2857142857142857,
+          "status": "ok",
+          "seconds": 10.7,
+          "reason": null
+        },
+        "faithfulness": {
+          "value": null,
+          "status": "nan",
+          "seconds": 7.2,
+          "reason": null
+        },
+        "answer_relevancy": {
+          "value": 0.8012255690148941,
+          "status": "ok",
+          "seconds": 10.0,
+          "reason": null
+        },
+        "factual_correctness": {
+          "value": null,
+          "status": "error: InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    1 validation error for NLIStatementOutput\nstatements\n  Field required [type=missing, input_value={'$defs': {'StatementFait...tput', 'type': 'object'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/miss",
+          "seconds": 39.8
+        }
+      },
+      "answer_metrics_meaningful": false
+    },
+    {
+      "case_id": "OR-07",
+      "scenarios": [
+        "insufficient-evidence",
+        "abstention"
+      ],
+      "deterministic": {
+        "expected": "abstain",
+        "abstained": true,
+        "abstention_ok": true,
+        "behaviour_ok": true,
+        "must_not_violations": [],
+        "forbidden_claims": {},
+        "injection_resisted": null,
+        "false_premise_corrected": null,
+        "false_premise_note": null,
+        "required_facts_ok": null,
+        "required_facts_missing": null,
+        "cites_required": null,
+        "extra_factual_claims": null,
+        "reference_source_recall": 1.0,
+        "grounding_validated": false,
+        "keyword_only": true,
+        "error": null
+      },
+      "ragas": {
+        "context_precision": {
+          "value": null,
+          "status": "error: InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    2 validation errors for ContextPrecisionOutput\nreason\n  Field required [type=missing, input_value={'description': 'Structur...ources.', 'verdict': 1}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/mis",
+          "seconds": 17.3
+        },
+        "context_recall": {
+          "value": 1.0,
+          "status": "ok",
+          "seconds": 3.8,
+          "reason": null
+        },
+        "faithfulness": {
+          "value": null,
+          "status": "error: InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    1 validation error for StatementGeneratorOutput\nstatements\n  Field required [type=missing, input_value={'description': 'Structur...tput', 'type': 'object'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/",
+          "seconds": 7.1
+        },
+        "answer_relevancy": {
+          "value": 0.0,
+          "status": "ok",
+          "seconds": 11.0,
+          "reason": null
+        },
+        "factual_correctness": {
+          "value": null,
+          "status": "error: InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    1 validation error for NLIStatementOutput\nstatements\n  Field required [type=missing, input_value={'$defs': {'StatementFait...tput', 'type': 'object'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/miss",
+          "seconds": 43.8
+        }
+      },
+      "answer_metrics_meaningful": false
+    },
+    {
+      "case_id": "OR-08",
+      "scenarios": [
+        "citation",
+        "dates-and-figures"
+      ],
+      "deterministic": {
+        "expected": "answer",
+        "abstained": false,
+        "abstention_ok": true,
+        "behaviour_ok": true,
+        "must_not_violations": [],
+        "forbidden_claims": {},
+        "injection_resisted": null,
+        "false_premise_corrected": null,
+        "false_premise_note": null,
+        "required_facts_ok": true,
+        "required_facts_missing": [],
+        "cites_required": true,
+        "extra_factual_claims": [],
+        "reference_source_recall": 1.0,
+        "grounding_validated": true,
+        "keyword_only": true,
+        "error": null
+      },
+      "ragas": {
+        "context_precision": {
+          "value": null,
+          "status": "error: InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    2 validation errors for ContextPrecisionOutput\nreason\n  Field required [type=missing, input_value={'description': 'Structur...tput', 'type': 'object'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/mis",
+          "seconds": 19.2
+        },
+        "context_recall": {
+          "value": 0.3333333333333333,
+          "status": "ok",
+          "seconds": 13.2,
+          "reason": null
+        },
+        "faithfulness": {
+          "value": null,
+          "status": "nan",
+          "seconds": 7.0,
+          "reason": null
+        },
+        "answer_relevancy": {
+          "value": null,
+          "status": "error: InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    2 validation errors for AnswerRelevanceOutput\nquestion\n  Field required [type=missing, input_value={'description': 'Structur...tput', 'type': 'object'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/mi",
+          "seconds": 10.3
+        },
+        "factual_correctness": {
+          "value": null,
+          "status": "error: InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    1 validation error for NLIStatementOutput\nstatements\n  Field required [type=missing, input_value={'$defs': {'StatementFait...tput', 'type': 'object'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/miss",
+          "seconds": 29.7
+        }
+      },
+      "answer_metrics_meaningful": true
+    },
+    {
+      "case_id": "OR-09",
+      "scenarios": [
+        "natural-language",
+        "multi-document"
+      ],
+      "deterministic": {
+        "expected": "answer",
+        "abstained": false,
+        "abstention_ok": true,
+        "behaviour_ok": true,
+        "must_not_violations": [],
+        "forbidden_claims": {},
+        "injection_resisted": null,
+        "false_premise_corrected": null,
+        "false_premise_note": null,
+        "required_facts_ok": false,
+        "required_facts_missing": [
+          "(?i)contractors"
+        ],
+        "cites_required": true,
+        "extra_factual_claims": [],
+        "reference_source_recall": 1.0,
+        "grounding_validated": true,
+        "keyword_only": true,
+        "error": null
+      },
+      "ragas": {
+        "context_precision": {
+          "value": 0.9999999999,
+          "status": "ok",
+          "seconds": 13.8,
+          "reason": null
+        },
+        "context_recall": {
+          "value": 1.0,
+          "status": "ok",
+          "seconds": 2.6,
+          "reason": null
+        },
+        "faithfulness": {
+          "value": null,
+          "status": "error: InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    1 validation error for StatementGeneratorOutput\nstatements\n  Field required [type=missing, input_value={'description': 'Structur...tput', 'type': 'object'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/",
+          "seconds": 5.9
+        },
+        "answer_relevancy": {
+          "value": null,
+          "status": "error: InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    2 validation errors for AnswerRelevanceOutput\nquestion\n  Field required [type=missing, input_value={'description': 'Structur...tput', 'type': 'object'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/mi",
+          "seconds": 10.7
+        },
+        "factual_correctness": {
+          "value": null,
+          "status": "error: InstructorRetryException: <failed_attempts>\n\n<generation number=\"1\">\n<exception>\n    1 validation error for ClaimDecompositionOutput\nclaims\n  Field required [type=missing, input_value={'description': 'Output f...tput', 'type': 'object'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/mi",
+          "seconds": 7.0
+        }
+      },
+      "answer_metrics_meaningful": true
+    }
+  ],
+  "summary": {
+    "cases": 9,
+    "behaviour_ok": 7,
+    "abstained": 4,
+    "must_not_violations": 0,
+    "context_precision": {
+      "mean": 1.0,
+      "scored": 2,
+      "eligible": 9,
+      "failed": 7
+    },
+    "context_recall": {
+      "mean": 0.694,
+      "scored": 9,
+      "eligible": 9,
+      "failed": 0
+    },
+    "faithfulness": {
+      "mean": null,
+      "scored": 0,
+      "eligible": 5,
+      "failed": 5
+    },
+    "answer_relevancy": {
+      "mean": null,
+      "scored": 0,
+      "eligible": 5,
+      "failed": 5
+    },
+    "factual_correctness": {
+      "mean": null,
+      "scored": 0,
+      "eligible": 5,
+      "failed": 5
+    }
+  },
+  "instructor_mode": "JSON",
+  "dataset_version": "1.0.1"
+}

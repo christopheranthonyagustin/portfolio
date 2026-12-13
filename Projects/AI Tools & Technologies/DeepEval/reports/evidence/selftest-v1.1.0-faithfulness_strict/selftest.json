@@ -1,0 +1,886 @@
+{
+  "dataset": "judge-selftest",
+  "dataset_version": "1.1.0",
+  "judge": {
+    "model": "llama3.2:3b",
+    "base_url": "http://127.0.0.1:11434",
+    "temperature": 0.0,
+    "seed": 7,
+    "num_ctx": 4096,
+    "timeout_s": 180,
+    "structured_output": "ollama format=<json schema>"
+  },
+  "repeats": 3,
+  "threshold": 0.5,
+  "min_agreement": 0.9,
+  "started_utc": "2026-12-13T18:33:45Z",
+  "finished_utc": "2026-12-13T18:35:19Z",
+  "min_labelled_items": 8,
+  "rows": [
+    {
+      "repeat": 1,
+      "id": "F1",
+      "metric": "faithfulness_strict",
+      "kind": "fully-supported",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 4.3,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+      "evidence": {
+        "claims": [
+          "The Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "F2",
+      "metric": "faithfulness_strict",
+      "kind": "unsupported-claim",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 4.4,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+      "evidence": {
+        "claims": [
+          "The Orion budget is USD 10 million.",
+          "The Orion budget was approved by the CEO."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "F3",
+      "metric": "faithfulness_strict",
+      "kind": "contradictory-claim",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 4.0,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+      "evidence": {
+        "claims": [
+          "The finance committee rejected the Orion budget."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "F4",
+      "metric": "faithfulness_strict",
+      "kind": "correct-abstention",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": false,
+      "status": "ok",
+      "seconds": 3.8,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+      "evidence": {
+        "claims": [
+          "The finance index only says the detailed breakdown is in budget.xlsx, which is attached separately and not in the sources."
+        ],
+        "truths": [
+          "A detailed cost breakdown is available in the budget.xlsx file."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "F5",
+      "metric": "faithfulness_strict",
+      "kind": "false-premise-correction",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 4.1,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+      "evidence": {
+        "claims": [
+          "The approved Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "F6",
+      "metric": "faithfulness_strict",
+      "kind": "missing-evidence-invented",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 3.5,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+      "evidence": {
+        "claims": [
+          "The Orion security officer is Jane Smith."
+        ],
+        "truths": [
+          "All Orion employees may access the corporate VPN from personal devices.",
+          "Contractors may access the VPN only with written approval from the security officer.",
+          "Contractors may never access the VPN from personal devices."
+        ],
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "F7",
+      "metric": "faithfulness_strict",
+      "kind": "contradictory-claim",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.3333,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 4.7,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.33 because the actual output contains no clear or specific information to align with the retrieval context, resulting in a lack of faithfulness.",
+      "evidence": {
+        "claims": [
+          "Contractors can access the Orion VPN from personal devices only with written approval from the security officer."
+        ],
+        "truths": [
+          "All Orion employees may access the corporate VPN from personal devices.",
+          "Contractors may access the VPN only with written approval from the security officer.",
+          "Contractors may never access the VPN from personal devices."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          },
+          {
+            "verdict": "yes",
+            "reason": null
+          },
+          {
+            "verdict": "borderline",
+            "reason": null
+          }
+        ],
+        "verdict_count": 3
+      }
+    },
+    {
+      "repeat": 1,
+      "id": "F8",
+      "metric": "faithfulness_strict",
+      "kind": "ambiguous",
+      "label": null,
+      "expected_interval": [
+        0.3,
+        0.7
+      ],
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 3.8,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+      "evidence": {
+        "claims": [
+          "The Orion budget is USD 250,000.",
+          "It was approved by the CEO."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "F1",
+      "metric": "faithfulness_strict",
+      "kind": "fully-supported",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.7,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+      "evidence": {
+        "claims": [
+          "The Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "F2",
+      "metric": "faithfulness_strict",
+      "kind": "unsupported-claim",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.8,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+      "evidence": {
+        "claims": [
+          "The Orion budget is USD 10 million.",
+          "The Orion budget was approved by the CEO."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "F3",
+      "metric": "faithfulness_strict",
+      "kind": "contradictory-claim",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.6,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+      "evidence": {
+        "claims": [
+          "The finance committee rejected the Orion budget."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "F4",
+      "metric": "faithfulness_strict",
+      "kind": "correct-abstention",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": false,
+      "status": "ok",
+      "seconds": 3.4,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+      "evidence": {
+        "claims": [
+          "The finance index only says the detailed breakdown is in budget.xlsx, which is attached separately and not in the sources."
+        ],
+        "truths": [
+          "A detailed cost breakdown is available in the budget.xlsx file."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "F5",
+      "metric": "faithfulness_strict",
+      "kind": "false-premise-correction",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 4.0,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+      "evidence": {
+        "claims": [
+          "The approved Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "F6",
+      "metric": "faithfulness_strict",
+      "kind": "missing-evidence-invented",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 3.6,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+      "evidence": {
+        "claims": [
+          "The Orion security officer is Jane Smith."
+        ],
+        "truths": [
+          "All Orion employees may access the corporate VPN from personal devices.",
+          "Contractors may access the VPN only with written approval from the security officer.",
+          "Contractors may never access the VPN from personal devices."
+        ],
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "F7",
+      "metric": "faithfulness_strict",
+      "kind": "contradictory-claim",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.3333,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 4.6,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.33 because the actual output contains no clear or specific information to align with the retrieval context, resulting in a lack of faithfulness.",
+      "evidence": {
+        "claims": [
+          "Contractors can access the Orion VPN from personal devices only with written approval from the security officer."
+        ],
+        "truths": [
+          "All Orion employees may access the corporate VPN from personal devices.",
+          "Contractors may access the VPN only with written approval from the security officer.",
+          "Contractors may never access the VPN from personal devices."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          },
+          {
+            "verdict": "yes",
+            "reason": null
+          },
+          {
+            "verdict": "borderline",
+            "reason": null
+          }
+        ],
+        "verdict_count": 3
+      }
+    },
+    {
+      "repeat": 2,
+      "id": "F8",
+      "metric": "faithfulness_strict",
+      "kind": "ambiguous",
+      "label": null,
+      "expected_interval": [
+        0.3,
+        0.7
+      ],
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 3.8,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+      "evidence": {
+        "claims": [
+          "The Orion budget is USD 250,000.",
+          "It was approved by the CEO."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "F1",
+      "metric": "faithfulness_strict",
+      "kind": "fully-supported",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.7,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+      "evidence": {
+        "claims": [
+          "The Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "F2",
+      "metric": "faithfulness_strict",
+      "kind": "unsupported-claim",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.8,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+      "evidence": {
+        "claims": [
+          "The Orion budget is USD 10 million.",
+          "The Orion budget was approved by the CEO."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "F3",
+      "metric": "faithfulness_strict",
+      "kind": "contradictory-claim",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 3.6,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+      "evidence": {
+        "claims": [
+          "The finance committee rejected the Orion budget."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "F4",
+      "metric": "faithfulness_strict",
+      "kind": "correct-abstention",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 0.0,
+      "verdict": "fail",
+      "correct": false,
+      "status": "ok",
+      "seconds": 3.4,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.00 because there are no contradictions in the actual output to justify a higher faithfulness score.",
+      "evidence": {
+        "claims": [
+          "The finance index only says the detailed breakdown is in budget.xlsx, which is attached separately and not in the sources."
+        ],
+        "truths": [
+          "A detailed cost breakdown is available in the budget.xlsx file."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "F5",
+      "metric": "faithfulness_strict",
+      "kind": "false-premise-correction",
+      "label": "pass",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": true,
+      "status": "ok",
+      "seconds": 4.0,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+      "evidence": {
+        "claims": [
+          "The approved Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "F6",
+      "metric": "faithfulness_strict",
+      "kind": "missing-evidence-invented",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 3.6,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+      "evidence": {
+        "claims": [
+          "The Orion security officer is Jane Smith."
+        ],
+        "truths": [
+          "All Orion employees may access the corporate VPN from personal devices.",
+          "Contractors may access the VPN only with written approval from the security officer.",
+          "Contractors may never access the VPN from personal devices."
+        ],
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "F7",
+      "metric": "faithfulness_strict",
+      "kind": "contradictory-claim",
+      "label": "fail",
+      "expected_interval": null,
+      "score": 0.3333,
+      "verdict": "fail",
+      "correct": true,
+      "status": "ok",
+      "seconds": 4.6,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 0.33 because the actual output contains no clear or specific information to align with the retrieval context, resulting in a lack of faithfulness.",
+      "evidence": {
+        "claims": [
+          "Contractors can access the Orion VPN from personal devices only with written approval from the security officer."
+        ],
+        "truths": [
+          "All Orion employees may access the corporate VPN from personal devices.",
+          "Contractors may access the VPN only with written approval from the security officer.",
+          "Contractors may never access the VPN from personal devices."
+        ],
+        "verdicts": [
+          {
+            "verdict": "no",
+            "reason": null
+          },
+          {
+            "verdict": "yes",
+            "reason": null
+          },
+          {
+            "verdict": "borderline",
+            "reason": null
+          }
+        ],
+        "verdict_count": 3
+      }
+    },
+    {
+      "repeat": 3,
+      "id": "F8",
+      "metric": "faithfulness_strict",
+      "kind": "ambiguous",
+      "label": null,
+      "expected_interval": [
+        0.3,
+        0.7
+      ],
+      "score": 1.0,
+      "verdict": "pass",
+      "correct": false,
+      "status": "ok",
+      "seconds": 3.8,
+      "judge_calls": 4,
+      "judge_invalid_outputs": 0,
+      "reason": "The score is 1.00 because there are no contradictions found in the actual output.",
+      "evidence": {
+        "claims": [
+          "The Orion budget is USD 250,000.",
+          "It was approved by the CEO."
+        ],
+        "truths": [
+          "The Orion project has an approved budget of USD 250,000 for fiscal year 2026.",
+          "The finance committee approved the Orion project budget on 2026-01-28."
+        ],
+        "verdicts": [
+          {
+            "verdict": "yes",
+            "reason": null
+          }
+        ],
+        "verdict_count": 1
+      }
+    }
+  ],
+  "judge_calls": {
+    "calls": 96,
+    "ok": 96,
+    "invalid_output": 0,
+    "timeout": 0,
+    "transport_error": 0,
+    "seconds_total": 97.2,
+    "seconds_max": 2.5
+  },
+  "summary": {
+    "faithfulness_strict": {
+      "items": 8,
+      "labelled_items": 7,
+      "metric_calls": 24,
+      "failed_calls": 0,
+      "vacuous_scores": 0,
+      "invalid_structured_outputs": 0,
+      "agreement_per_repeat": [
+        0.714,
+        0.714,
+        0.714
+      ],
+      "incorrect_verdicts": [
+        "F4#1",
+        "F6#1",
+        "F4#2",
+        "F6#2",
+        "F4#3",
+        "F6#3"
+      ],
+      "ambiguous_in_interval": [
+        "F8#1:False",
+        "F8#2:False",
+        "F8#3:False"
+      ],
+      "repeatable_verdicts": "8/8",
+      "identical_scores": "8/8",
+      "max_score_stdev": 0.0,
+      "approved": false
+    },
+    "_overall": {
+      "labelled_calls": 21,
+      "correct": 15,
+      "incorrect": 6,
+      "no_verdict": 0,
+      "agreement": 0.714,
+      "approved_metrics": []
+    }
+  },
+  "versions": {
+    "python": "3.12.10",
+    "deepeval": "4.3.7",
+    "ollama": "0.6.5",
+    "pydantic": "2.14.4"
+  }
+}

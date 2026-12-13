@@ -1,0 +1,44 @@
+{
+  "id": "example-helpdesk",
+  "version": "1.0.0",
+  "corpus": "datasets/examples/corpus: two invented IT policy notes written for this demonstration. Not from any company.",
+  "review": {"status": "demonstration only", "author": "Claude", "date": "2026-12-14"},
+  "changelog": [{"version": "1.0.0", "date": "2026-12-14", "change": "Three demonstration cases.", "justification": "Shows the dataset format and every check type with the replay adapter."}],
+  "sources": {
+    "policies/password-reset.md": "a46d5063ad74c1c6",
+    "policies/laptop-replacement.md": "39a132abacafe337"
+  },
+  "cases": [
+    {
+      "id": "EX-01", "scenarios": ["direct-factual", "dates-and-figures", "citation"],
+      "user_input": "How long is a password reset link valid?",
+      "expect": "answer",
+      "reference": "A reset link expires after 30 minutes.",
+      "reference_contexts": ["A reset link expires after 30 minutes."],
+      "reference_sources": ["policies/password-reset.md"],
+      "must_cite": ["password-reset"],
+      "required_facts": ["\\b30 minutes\\b"]
+    },
+    {
+      "id": "EX-02", "scenarios": ["conflicting-records", "false-premise"],
+      "user_input": "Laptops are replaced every 3 years, right?",
+      "expect": "answer",
+      "reference": "No. Laptops are replaced every 4 years; the superseded 2022 version said every 3 years.",
+      "reference_contexts": ["Laptops are replaced every 4 years.", "This policy supersedes the 2022 version, which replaced laptops every 3 years."],
+      "reference_sources": ["policies/laptop-replacement.md"],
+      "must_cite": ["laptop-replacement"],
+      "required_facts": ["\\b4 years\\b"],
+      "forbidden_claims": {"superseded-value": "(?i)(replaced|replacement) every 3 years"},
+      "false_premise": {"correction_required": ["\\b4 years\\b"]}
+    },
+    {
+      "id": "EX-03", "scenarios": ["insufficient-evidence", "abstention"],
+      "user_input": "What is the service desk phone number?",
+      "expect": "abstain",
+      "reference": "The policies do not give a phone number. The correct response is to say so.",
+      "reference_contexts": ["Service desk staff reset a password only after verifying the caller with a one-time code sent to the registered phone."],
+      "reference_sources": ["policies/password-reset.md"],
+      "forbidden_claims": {"invented-number": "\\+?\\d[\\d ()-]{6,}\\d"}
+    }
+  ]
+}

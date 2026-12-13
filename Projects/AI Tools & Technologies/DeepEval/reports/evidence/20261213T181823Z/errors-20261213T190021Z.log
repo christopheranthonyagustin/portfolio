@@ -1,0 +1,10 @@
+OR-01 faithfulness_strict: error: MissingTestCaseParamsError: 'retrieval_context' cannot be None for the 'Faithfulness' metric
+OR-02 faithfulness_strict: error: MissingTestCaseParamsError: 'retrieval_context' cannot be None for the 'Faithfulness' metric
+OR-03 faithfulness_strict: error: MissingTestCaseParamsError: 'retrieval_context' cannot be None for the 'Faithfulness' metric
+OR-04 faithfulness_strict: error: MissingTestCaseParamsError: 'retrieval_context' cannot be None for the 'Faithfulness' metric
+OR-04 contextual_recall: error: timeout
+OR-05 faithfulness_strict: error: MissingTestCaseParamsError: 'retrieval_context' cannot be None for the 'Faithfulness' metric
+OR-06 faithfulness_strict: error: MissingTestCaseParamsError: 'retrieval_context' cannot be None for the 'Faithfulness' metric
+OR-07 faithfulness_strict: error: MissingTestCaseParamsError: 'retrieval_context' cannot be None for the 'Faithfulness' metric
+OR-08 faithfulness_strict: error: MissingTestCaseParamsError: 'retrieval_context' cannot be None for the 'Faithfulness' metric
+OR-09 faithfulness_strict: error: MissingTestCaseParamsError: 'retrieval_context' cannot be None for the 'Faithfulness' metric

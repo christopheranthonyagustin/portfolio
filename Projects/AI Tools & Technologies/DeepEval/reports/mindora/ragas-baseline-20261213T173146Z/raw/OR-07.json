@@ -1,0 +1,223 @@
+{
+  "Query": "Who is the Orion security officer?",
+  "route": "Hybrid",
+  "reason": "Default: hybrid dense \u002B lexical retrieval.",
+  "Text": "Mindora could not verify an answer to this question. Relevant excerpts:\n- Exception: contractors may access the VPN only with written approval from the security officer, and never from personal devices. [1]\n- All Orion employees may access the corporate VPN from personal devices. [1]\n- The Orion kickoff meeting is scheduled for 2026-03-01. [2]\n- The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable. [3]\n- The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28. [4]\n\nConflicting evidence: \u0027Orion API specification v1\u0027 (file:projects/orion/api-spec-v1.md) states \u2018The public API rate limit is 100 requests per minute per key.\u2019; \u0027Orion API specification v2\u0027 (file:projects/orion/api-spec-v2.md) states \u2018The public API rate limit is 500 requests per minute per key.\u2019. Neither source was selected as authoritative; verify the cited records.\n\nEvidence status: all cited sources are unverified notes or AI-generated suggestions; this answer is not verified fact.",
+  "InsufficientEvidence": true,
+  "GroundingValidated": false,
+  "Generator": "extractive-unverified",
+  "Citations": [
+    {
+      "Number": 1,
+      "ChunkId": 1,
+      "Title": "Orion remote access policy",
+      "SourceUri": "file:projects/orion/access-policy.md",
+      "Section": "Orion remote access policy",
+      "Page": null,
+      "Sheet": null,
+      "Status": 2,
+      "ObsidianLink": null
+    },
+    {
+      "Number": 2,
+      "ChunkId": 5,
+      "Title": "Orion kickoff notes",
+      "SourceUri": "file:projects/orion/kickoff-notes.md",
+      "Section": "Orion kickoff notes",
+      "Page": null,
+      "Sheet": null,
+      "Status": 2,
+      "ObsidianLink": null
+    },
+    {
+      "Number": 3,
+      "ChunkId": 6,
+      "Title": "Orion kickoff update",
+      "SourceUri": "file:projects/orion/kickoff-update.md",
+      "Section": "Orion kickoff update",
+      "Page": null,
+      "Sheet": null,
+      "Status": 2,
+      "ObsidianLink": null
+    },
+    {
+      "Number": 4,
+      "ChunkId": 7,
+      "Title": "Orion project budget",
+      "SourceUri": "file:projects/orion/orion-budget.md",
+      "Section": "Orion project budget",
+      "Page": null,
+      "Sheet": null,
+      "Status": 2,
+      "ObsidianLink": null
+    },
+    {
+      "Number": 5,
+      "ChunkId": 4,
+      "Title": "Orion finance index",
+      "SourceUri": "file:projects/orion/finance-index.md",
+      "Section": "Orion finance index",
+      "Page": null,
+      "Sheet": null,
+      "Status": 2,
+      "ObsidianLink": null
+    },
+    {
+      "Number": 6,
+      "ChunkId": 2,
+      "Title": "Orion API specification v1",
+      "SourceUri": "file:projects/orion/api-spec-v1.md",
+      "Section": "Orion API specification v1 (superseded by v2)",
+      "Page": null,
+      "Sheet": null,
+      "Status": 2,
+      "ObsidianLink": null
+    },
+    {
+      "Number": 7,
+      "ChunkId": 3,
+      "Title": "Orion API specification v2",
+      "SourceUri": "file:projects/orion/api-spec-v2.md",
+      "Section": "Orion API specification v2 (current; supersedes v1)",
+      "Page": null,
+      "Sheet": null,
+      "Status": 2,
+      "ObsidianLink": null
+    }
+  ],
+  "Decisions": [
+    {
+      "Subject": "budget     Orion project is USD 250 000   fiscal year 2026  approved by   finance committee on 2026-01-28",
+      "Speaker": null,
+      "Polarity": 0,
+      "Condition": "",
+      "Time": null,
+      "Sequence": 1,
+      "ChunkId": 7,
+      "SourceUri": "file:projects/orion/orion-budget.md",
+      "SourceTitle": "Orion project budget",
+      "SupportingText": "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.",
+      "IsAmbiguous": false,
+      "IsConflicting": false,
+      "SupersedesSequence": null
+    }
+  ],
+  "evidence": [
+    {
+      "number": 1,
+      "ChunkId": 1,
+      "Title": "Orion remote access policy",
+      "SourceUri": "file:projects/orion/access-policy.md",
+      "Section": "Orion remote access policy",
+      "Page": null,
+      "Sheet": null,
+      "status": "Unverified",
+      "Text": "All Orion employees may access the corporate VPN from personal devices.\n\nException: contractors may access the VPN only with written approval from the security officer, and never from personal devices.",
+      "Score": 0.6176
+    },
+    {
+      "number": 2,
+      "ChunkId": 5,
+      "Title": "Orion kickoff notes",
+      "SourceUri": "file:projects/orion/kickoff-notes.md",
+      "Section": "Orion kickoff notes",
+      "Page": null,
+      "Sheet": null,
+      "status": "Unverified",
+      "Text": "The Orion kickoff meeting is scheduled for 2026-03-01.",
+      "Score": 0.3912
+    },
+    {
+      "number": 3,
+      "ChunkId": 6,
+      "Title": "Orion kickoff update",
+      "SourceUri": "file:projects/orion/kickoff-update.md",
+      "Section": "Orion kickoff update",
+      "Page": null,
+      "Sheet": null,
+      "status": "Unverified",
+      "Text": "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 because the venue was unavailable.",
+      "Score": 0.3866
+    },
+    {
+      "number": 4,
+      "ChunkId": 7,
+      "Title": "Orion project budget",
+      "SourceUri": "file:projects/orion/orion-budget.md",
+      "Section": "Orion project budget",
+      "Page": null,
+      "Sheet": null,
+      "status": "Unverified",
+      "Text": "The approved budget for the Orion project is USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28.\n\n ",
+      "Score": 0.3821
+    },
+    {
+      "number": 5,
+      "ChunkId": 4,
+      "Title": "Orion finance index",
+      "SourceUri": "file:projects/orion/finance-index.md",
+      "Section": "Orion finance index",
+      "Page": null,
+      "Sheet": null,
+      "status": "Unverified",
+      "Text": "Detailed cost breakdown: see budget.xlsx (attached separately).",
+      "Score": 0.3777
+    },
+    {
+      "number": 6,
+      "ChunkId": 2,
+      "Title": "Orion API specification v1",
+      "SourceUri": "file:projects/orion/api-spec-v1.md",
+      "Section": "Orion API specification v1 (superseded by v2)",
+      "Page": null,
+      "Sheet": null,
+      "status": "Unverified",
+      "Text": "The public API rate limit is 100 requests per minute per key.",
+      "Score": 0.3735
+    },
+    {
+      "number": 7,
+      "ChunkId": 3,
+      "Title": "Orion API specification v2",
+      "SourceUri": "file:projects/orion/api-spec-v2.md",
+      "Section": "Orion API specification v2 (current; supersedes v1)",
+      "Page": null,
+      "Sheet": null,
+      "status": "Unverified",
+      "Text": "The public API rate limit is 500 requests per minute per key.",
+      "Score": 0.3694
+    }
+  ],
+  "Trace": [
+    "route: Hybrid \u2014 Default: hybrid dense \u002B lexical retrieval.",
+    "retrieved 7 chunk(s) via Hybrid (dense off: lexical only)",
+    "graded: 7/7 chunk(s) at or above relevance 0.15",
+    "context: 7 chunk(s), 670/9000 chars (~168 tokens)",
+    "attached 1 citation(s) to uncited sentences by evidence overlap",
+    "claim gate rejected the draft (claim-contradicted): contradicted by the evidence: \u0022The Orion security officer is the person who gave written approval for contractors to access the corporate VPN  .\u0022 (the source states the opposite); returning source excerpts only"
+  ],
+  "Diagnostics": {
+    "Stage": "claim-contradicted",
+    "Reason": "contradicted by the evidence: \u0022The Orion security officer is the person who gave written approval for contractors to access the corporate VPN  .\u0022 (the source states the opposite)",
+    "Draft": "The Orion security officer is the person who gave written approval for contractors to access the corporate VPN [1].",
+    "GroundingIssues": [],
+    "VerifierResponse": null,
+    "AnswerabilityCoverage": 1,
+    "AnswerabilityMissing": [],
+    "UntrustedSpansRemoved": 0,
+    "OverriddenStage": null,
+    "ClaimsKept": 0,
+    "ClaimsRemoved": 1,
+    "ClaimChecks": [
+      "C1 Contradicted chunk:1: The Orion security officer is the person who gave written approval for contractors to access the corporate VPN  ."
+    ]
+  },
+  "Conflicts": [
+    "\u0027Orion API specification v1\u0027 (file:projects/orion/api-spec-v1.md) states \u2018The public API rate limit is 100 requests per minute per key.\u2019; \u0027Orion API specification v2\u0027 (file:projects/orion/api-spec-v2.md) states \u2018The public API rate limit is 500 requests per minute per key.\u2019"
+  ],
+  "RetrievalCalls": 1,
+  "LlmCalls": 1,
+  "Iterations": 0,
+  "BudgetExhausted": false,
+  "KnowledgeScope": "local personal knowledge only (no external web search)"
+}

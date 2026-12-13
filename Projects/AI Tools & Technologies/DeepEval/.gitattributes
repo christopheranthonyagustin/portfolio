@@ -1,0 +1,4 @@
+# Dataset bytes are pinned by SHA-256: never convert line endings.
+datasets/**/*.json -text
+datasets/examples/corpus/** -text
+reports/mindora/** -text

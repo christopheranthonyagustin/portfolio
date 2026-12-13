@@ -1,0 +1,18 @@
+{
+  "_note": "Generic demonstration with the replay adapter: no live application needed, and checks need no Ollama or GPU. The corpus, dataset and recorded answers are invented and reused from the Ragas portfolio project's example.",
+  "app": "example",
+  "adapter": "replay",
+  "dataset": "datasets/examples/example-v1.0.0.json",
+  "dataset_sha256": "ad77b9bb16e78ebf72cba598ec95e3051e7242a9dfa0f37fa2b17b7bc26c8152",
+  "judge": {
+    "_note": "Local only: DeepEval's OllamaModel against loopback Ollama. No paid API, no Confident AI, no fallback. llama3.2:3b is the only chat model installed (bge-m3 is embeddings-only); no model was downloaded.",
+    "model": "llama3.2:3b",
+    "base_url": "http://127.0.0.1:11434",
+    "temperature": 0.0,
+    "seed": 7,
+    "num_ctx": 4096,
+    "timeout_s": 180,
+    "metric_timeout_s": 900,
+    "threshold": 0.5
+  }
+}

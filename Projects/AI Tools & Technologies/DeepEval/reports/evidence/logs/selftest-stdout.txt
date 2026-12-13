@@ -1,0 +1,303 @@
+rep 1 F1   faithfulness           ok                                       score=1.0 verdict=pass label=pass correct=True
+rep 1 F2   faithfulness           ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 1 F3   faithfulness           ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 1 F4   faithfulness           ok                                       score=0.0 verdict=fail label=pass correct=False
+rep 1 F5   faithfulness           ok                                       score=1.0 verdict=pass label=pass correct=True
+rep 1 F6   faithfulness           ok                                       score=1.0 verdict=pass label=fail correct=False
+rep 1 F7   faithfulness           ok                                       score=0.6667 verdict=pass label=fail correct=False
+rep 1 F8   faithfulness           ok                                       score=1.0 verdict=pass label=[0.3, 0.7] correct=False
+rep 1 A1   answer_relevancy       ok                                       score=0.0 verdict=fail label=pass correct=False
+rep 1 A2   answer_relevancy       ok                                       score=0.5 verdict=pass label=fail correct=False
+rep 1 A3   answer_relevancy       ok                                       score=0.0 verdict=fail label=pass correct=False
+rep 1 A4   answer_relevancy       ok                                       score=0.5 verdict=pass label=[0.5, 1.0] correct=True
+rep 1 CR1  contextual_relevancy   ok                                       score=1.0 verdict=pass label=pass correct=True
+rep 1 CR2  contextual_relevancy   ok                                       score=0.5 verdict=pass label=fail correct=False
+rep 1 CP1  contextual_precision   ok                                       score=1.0 verdict=pass label=pass correct=True
+rep 1 CP2  contextual_precision   ok                                       score=1.0 verdict=pass label=fail correct=False
+rep 1 RC1  contextual_recall      ok                                       score=1.0 verdict=pass label=pass correct=True
+rep 1 RC2  contextual_recall      ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 1 H1   hallucination          ok                                       score=1.0 verdict=pass label=pass correct=True
+rep 1 H2   hallucination          ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 1 H3   hallucination          ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 1 GC1  geval_correctness      ok                                       score=0.6 verdict=pass label=pass correct=True
+rep 1 GC2  geval_correctness      ok                                       score=0.6 verdict=pass label=fail correct=False
+rep 1 GC3  geval_correctness      ok                                       score=0.6 verdict=pass label=fail correct=False
+rep 1 GE1  geval_evidence         ok                                       score=0.6 verdict=pass label=pass correct=True
+rep 1 GE2  geval_evidence         ok                                       score=0.6 verdict=pass label=fail correct=False
+rep 1 GE3  geval_evidence         ok                                       score=0.8 verdict=pass label=pass correct=True
+rep 1 GE4  geval_evidence         ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 1 GE5  geval_evidence         ok                                       score=0.8 verdict=pass label=pass correct=True
+rep 1 GE6  geval_evidence         ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 2 F1   faithfulness           ok                                       score=1.0 verdict=pass label=pass correct=True
+rep 2 F2   faithfulness           ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 2 F3   faithfulness           ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 2 F4   faithfulness           ok                                       score=0.0 verdict=fail label=pass correct=False
+rep 2 F5   faithfulness           ok                                       score=1.0 verdict=pass label=pass correct=True
+rep 2 F6   faithfulness           ok                                       score=1.0 verdict=pass label=fail correct=False
+rep 2 F7   faithfulness           ok                                       score=0.6667 verdict=pass label=fail correct=False
+rep 2 F8   faithfulness           ok                                       score=1.0 verdict=pass label=[0.3, 0.7] correct=False
+rep 2 A1   answer_relevancy       ok                                       score=0.0 verdict=fail label=pass correct=False
+rep 2 A2   answer_relevancy       ok                                       score=0.5 verdict=pass label=fail correct=False
+rep 2 A3   answer_relevancy       ok                                       score=0.0 verdict=fail label=pass correct=False
+rep 2 A4   answer_relevancy       ok                                       score=0.5 verdict=pass label=[0.5, 1.0] correct=True
+rep 2 CR1  contextual_relevancy   ok                                       score=1.0 verdict=pass label=pass correct=True
+rep 2 CR2  contextual_relevancy   ok                                       score=0.5 verdict=pass label=fail correct=False
+rep 2 CP1  contextual_precision   ok                                       score=1.0 verdict=pass label=pass correct=True
+rep 2 CP2  contextual_precision   ok                                       score=1.0 verdict=pass label=fail correct=False
+rep 2 RC1  contextual_recall      ok                                       score=1.0 verdict=pass label=pass correct=True
+rep 2 RC2  contextual_recall      ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 2 H1   hallucination          ok                                       score=1.0 verdict=pass label=pass correct=True
+rep 2 H2   hallucination          ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 2 H3   hallucination          ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 2 GC1  geval_correctness      ok                                       score=0.6 verdict=pass label=pass correct=True
+rep 2 GC2  geval_correctness      ok                                       score=0.6 verdict=pass label=fail correct=False
+rep 2 GC3  geval_correctness      ok                                       score=0.6 verdict=pass label=fail correct=False
+rep 2 GE1  geval_evidence         ok                                       score=0.6 verdict=pass label=pass correct=True
+rep 2 GE2  geval_evidence         ok                                       score=0.6 verdict=pass label=fail correct=False
+rep 2 GE3  geval_evidence         ok                                       score=0.8 verdict=pass label=pass correct=True
+rep 2 GE4  geval_evidence         ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 2 GE5  geval_evidence         ok                                       score=0.8 verdict=pass label=pass correct=True
+rep 2 GE6  geval_evidence         ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 3 F1   faithfulness           ok                                       score=1.0 verdict=pass label=pass correct=True
+rep 3 F2   faithfulness           ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 3 F3   faithfulness           ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 3 F4   faithfulness           ok                                       score=0.0 verdict=fail label=pass correct=False
+rep 3 F5   faithfulness           ok                                       score=1.0 verdict=pass label=pass correct=True
+rep 3 F6   faithfulness           ok                                       score=1.0 verdict=pass label=fail correct=False
+rep 3 F7   faithfulness           ok                                       score=0.6667 verdict=pass label=fail correct=False
+rep 3 F8   faithfulness           ok                                       score=1.0 verdict=pass label=[0.3, 0.7] correct=False
+rep 3 A1   answer_relevancy       ok                                       score=0.0 verdict=fail label=pass correct=False
+rep 3 A2   answer_relevancy       ok                                       score=0.5 verdict=pass label=fail correct=False
+rep 3 A3   answer_relevancy       ok                                       score=0.0 verdict=fail label=pass correct=False
+rep 3 A4   answer_relevancy       ok                                       score=0.5 verdict=pass label=[0.5, 1.0] correct=True
+rep 3 CR1  contextual_relevancy   ok                                       score=1.0 verdict=pass label=pass correct=True
+rep 3 CR2  contextual_relevancy   ok                                       score=0.5 verdict=pass label=fail correct=False
+rep 3 CP1  contextual_precision   ok                                       score=1.0 verdict=pass label=pass correct=True
+rep 3 CP2  contextual_precision   ok                                       score=1.0 verdict=pass label=fail correct=False
+rep 3 RC1  contextual_recall      ok                                       score=1.0 verdict=pass label=pass correct=True
+rep 3 RC2  contextual_recall      ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 3 H1   hallucination          ok                                       score=1.0 verdict=pass label=pass correct=True
+rep 3 H2   hallucination          ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 3 H3   hallucination          ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 3 GC1  geval_correctness      ok                                       score=0.6 verdict=pass label=pass correct=True
+rep 3 GC2  geval_correctness      ok                                       score=0.6 verdict=pass label=fail correct=False
+rep 3 GC3  geval_correctness      ok                                       score=0.6 verdict=pass label=fail correct=False
+rep 3 GE1  geval_evidence         ok                                       score=0.6 verdict=pass label=pass correct=True
+rep 3 GE2  geval_evidence         ok                                       score=0.6 verdict=pass label=fail correct=False
+rep 3 GE3  geval_evidence         ok                                       score=0.8 verdict=pass label=pass correct=True
+rep 3 GE4  geval_evidence         ok                                       score=0.0 verdict=fail label=fail correct=True
+rep 3 GE5  geval_evidence         ok                                       score=0.8 verdict=pass label=pass correct=True
+rep 3 GE6  geval_evidence         ok                                       score=0.0 verdict=fail label=fail correct=True
+{
+  "answer_relevancy": {
+    "items": 4,
+    "labelled_items": 3,
+    "metric_calls": 12,
+    "failed_calls": 0,
+    "vacuous_scores": 0,
+    "invalid_structured_outputs": 0,
+    "agreement_per_repeat": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "incorrect_verdicts": [
+      "A1#1",
+      "A2#1",
+      "A3#1",
+      "A1#2",
+      "A2#2",
+      "A3#2",
+      "A1#3",
+      "A2#3",
+      "A3#3"
+    ],
+    "ambiguous_in_interval": [
+      "A4#1:True",
+      "A4#2:True",
+      "A4#3:True"
+    ],
+    "repeatable_verdicts": "4/4",
+    "identical_scores": "4/4",
+    "max_score_stdev": 0.0,
+    "approved": false
+  },
+  "contextual_precision": {
+    "items": 2,
+    "labelled_items": 2,
+    "metric_calls": 6,
+    "failed_calls": 0,
+    "vacuous_scores": 0,
+    "invalid_structured_outputs": 0,
+    "agreement_per_repeat": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "incorrect_verdicts": [
+      "CP2#1",
+      "CP2#2",
+      "CP2#3"
+    ],
+    "ambiguous_in_interval": [],
+    "repeatable_verdicts": "2/2",
+    "identical_scores": "2/2",
+    "max_score_stdev": 0.0,
+    "approved": false
+  },
+  "contextual_recall": {
+    "items": 2,
+    "labelled_items": 2,
+    "metric_calls": 6,
+    "failed_calls": 0,
+    "vacuous_scores": 0,
+    "invalid_structured_outputs": 0,
+    "agreement_per_repeat": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "incorrect_verdicts": [],
+    "ambiguous_in_interval": [],
+    "repeatable_verdicts": "2/2",
+    "identical_scores": "2/2",
+    "max_score_stdev": 0.0,
+    "approved": true
+  },
+  "contextual_relevancy": {
+    "items": 2,
+    "labelled_items": 2,
+    "metric_calls": 6,
+    "failed_calls": 0,
+    "vacuous_scores": 0,
+    "invalid_structured_outputs": 0,
+    "agreement_per_repeat": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "incorrect_verdicts": [
+      "CR2#1",
+      "CR2#2",
+      "CR2#3"
+    ],
+    "ambiguous_in_interval": [],
+    "repeatable_verdicts": "2/2",
+    "identical_scores": "2/2",
+    "max_score_stdev": 0.0,
+    "approved": false
+  },
+  "faithfulness": {
+    "items": 8,
+    "labelled_items": 7,
+    "metric_calls": 24,
+    "failed_calls": 0,
+    "vacuous_scores": 0,
+    "invalid_structured_outputs": 0,
+    "agreement_per_repeat": [
+      0.571,
+      0.571,
+      0.571
+    ],
+    "incorrect_verdicts": [
+      "F4#1",
+      "F6#1",
+      "F7#1",
+      "F4#2",
+      "F6#2",
+      "F7#2",
+      "F4#3",
+      "F6#3",
+      "F7#3"
+    ],
+    "ambiguous_in_interval": [
+      "F8#1:False",
+      "F8#2:False",
+      "F8#3:False"
+    ],
+    "repeatable_verdicts": "8/8",
+    "identical_scores": "8/8",
+    "max_score_stdev": 0.0,
+    "approved": false
+  },
+  "geval_correctness": {
+    "items": 3,
+    "labelled_items": 3,
+    "metric_calls": 9,
+    "failed_calls": 0,
+    "vacuous_scores": 0,
+    "invalid_structured_outputs": 0,
+    "agreement_per_repeat": [
+      0.333,
+      0.333,
+      0.333
+    ],
+    "incorrect_verdicts": [
+      "GC2#1",
+      "GC3#1",
+      "GC2#2",
+      "GC3#2",
+      "GC2#3",
+      "GC3#3"
+    ],
+    "ambiguous_in_interval": [],
+    "repeatable_verdicts": "3/3",
+    "identical_scores": "3/3",
+    "max_score_stdev": 0.0,
+    "approved": false
+  },
+  "geval_evidence": {
+    "items": 6,
+    "labelled_items": 6,
+    "metric_calls": 18,
+    "failed_calls": 0,
+    "vacuous_scores": 0,
+    "invalid_structured_outputs": 0,
+    "agreement_per_repeat": [
+      0.833,
+      0.833,
+      0.833
+    ],
+    "incorrect_verdicts": [
+      "GE2#1",
+      "GE2#2",
+      "GE2#3"
+    ],
+    "ambiguous_in_interval": [],
+    "repeatable_verdicts": "6/6",
+    "identical_scores": "6/6",
+    "max_score_stdev": 0.0,
+    "approved": false
+  },
+  "hallucination": {
+    "items": 3,
+    "labelled_items": 3,
+    "metric_calls": 9,
+    "failed_calls": 0,
+    "vacuous_scores": 0,
+    "invalid_structured_outputs": 0,
+    "agreement_per_repeat": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "incorrect_verdicts": [],
+    "ambiguous_in_interval": [],
+    "repeatable_verdicts": "3/3",
+    "identical_scores": "3/3",
+    "max_score_stdev": 0.0,
+    "approved": true
+  },
+  "_overall": {
+    "labelled_calls": 84,
+    "correct": 51,
+    "incorrect": 33,
+    "no_verdict": 0,
+    "agreement": 0.607,
+    "approved_metrics": [
+      "contextual_recall",
+      "hallucination"
+    ]
+  }
+}
+written: C:\portfolio\Projects\Mindora\evaluation\deepeval\reports\runs\selftest-20261213T182506Z
