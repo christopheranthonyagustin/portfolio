@@ -1,6 +1,22 @@
 # Mindora Project State
 
+## Production state (2026-12-13T13:10Z): release 1.6 DEPLOYED
+- **Installed:** `%LOCALAPPDATA%\Mindora\app`, `mindora.dll` SHA-256 `DA7D8AE0D613EF23...`.
+  - It is built from main `01d2ed6a` (pushed to origin) and equals recovery branch `bf1598c0` minus the private vault benchmarks.
+  - The previous build was `D751156434F692C1...`.
+- **Data:** migrations 1-7; 3425 sources / 10224 chunks / 643 email records; Qdrant 10224 points. All unchanged by the deploy.
+- **Backups:** `D:\dev\deploy16\backup-20261213-210448\` (app, config, mindora.db, task XML) and Qdrant snapshot `mindora_chunks_bge_m3-7663113034895632-2026-12-13-13-04-54-0.snapshot`.
+- **Rollback:** stop the worker, copy `backup-*/app` over the app folder (rename locked files aside), restore `config.json`, then start task Mindora. No database restore is needed: there was no migration.
+- **Acceptance:** `D:\dev\deploy16\accept16.txt` 23/23 PASS. Report: `artifacts/release-1.6/RELEASE-1.6-REPORT.md`.
+- **Cleanup later:** `app\mindora.dll.old-20261213-210448` and `app\mindora.exe.old-20261213-210448` were held by an interactive PowerShell MCP bridge. Delete them once that window is closed.
+- **Open:**
+  - ChatGPT independent QA has not been run: `artifacts/release-1.6/CHATGPT-INDEPENDENT-QA-PACK.md`.
+  - About 11 of 31 false rejections per run (paraphrases, chat-only support).
+  - A04 is accepted but incomplete (P1).
+- **Next:** run the ChatGPT pack, then reduce false rejections without loosening contradiction and subject checks. Deploy with `D:\dev\deploy16\deploy16.ps1`, not `install.ps1`.
+
 ## Checkpoint 2026-12-13 (read this first; older sections below are history)
+- Release 1.6, 12:03Z-13:10Z (owner's master authorization): items 1.3 and 1.4 implemented (ClaimGate, subject attribution, authority and freshness rules); 510/510 tests; 31 questions x3: 4 accepted per run (3 correct + A04 incomplete), 8/8 refusals, 0 factual false acceptances; security 0/36 injected; Batch 001 T001/T002 fixed; main pushed (squash, private benchmarks excluded); deployed and accepted. Details above and in the release report.
 - Post-assessment review, 07:40Z (planning only, nothing changed). Verified findings:
   - **No Mindora source is in git.** src and tests are untracked; git holds only the M1 commit, whose files are deleted.
   - Production code exists only in `D:\dev\mindora-retrieval` (not a git tree; a superset of the repository src: 14 files differ, 6 are new).
@@ -118,14 +134,15 @@ Remaining: no live Mindora service acceptance was performed. The WPF synthetic U
 
 Next step: run a synthetic Mindora fixture through the actual WPF query client with an isolated configuration, then separately verify live local retrieval only when the test data path and supporting services are confirmed isolated.
 
-## Handoff 2026-12-13T01:55Z
+## Handoff 2026-12-13T13:15Z
 Done:
-- Retrieval fixes 1-5, Evidence Intelligence, rarity weighting, certificate-date fix: TESTED on copy D:\dev\mindora-retrieval (suite 482/482) - artifacts\rag-audit\RETRIEVAL_VALIDATION_REPORT.md
-- Connector readiness (/v1/health/ready, 4 states): TESTED on copy - artifacts\connector-autostart\CONNECTOR_AUTOSTART_PLAN.md s5
-- Email Intelligence 1.1 phases 1-3: TESTED on copy + dev n8n (synthetic) - artifacts\email-intelligence\EMAIL_11_PHASE2-3_REPORT.md
-- Release build staged (not installed): D:\dev\mindora-release\app; migration 7 rehearsed on a prod DB copy (rehearsal\rehearse.txt): applies, integrity ok, old build still opens it
-- Token audit: artifacts\token-efficiency\AUDIT.md; skill proposal artifacts\token-efficiency\mindora-token-efficiency\SKILL.md
-Next: 2026-12-13 12:13 Gmail LIVE in production: Email Intelligence on; 06/10/03/01/11/12 active; 30-day import done (636 accepted, 0 rejected); outage/recovery verified. Report: artifacts\email-intelligence\GMAIL-PRODUCTION-DEPLOYMENT-REPORT.md. Do NOT re-run WF-02. Open: review 70 held emails, gitignore email notes. 2026-12-13 12:38 watchdog v2 adds Ollama health/restart (tested).
-Waiting for approval: reinstall Ollama (0.40.22 update broke CUDA, CPU only; artifacts\connector-autostart\OLLAMA-WATCHDOG-REPORT.md); Claude Desktop bridge copy; labels 07 / drafts 08 (off); Outlook deferred; delete obsolete workflow ykB0TNJLxgFB0TlK.
-Environments: dev Mindora 47832 / isolated 47831 (stopped); dev n8n 5690-5692 (stopped). Do not touch: live Mindora 47821, live n8n 5678 (broker 5679), tunnel 8080, Qdrant collection mindora_chunks_bge_m3, vault.
-Do not re-investigate: ChatGPT stale tool list = connector refresh needed (R3); n8n sub-workflows must be published; extraction stays off.
+- Release 1.6 - DEPLOYED - artifacts/release-1.6/RELEASE-1.6-REPORT.md; production acceptance D:\dev\deploy16\accept16.txt (23/23).
+- Roadmap 1.1, 1.2, 1.3, 1.4, 1.5 - TESTED and DEPLOYED. Evaluation harness: D:\dev\eval16 (run31.js, sec.js, batch001.js, runbin) with D:\dev\eval12\classify.js and gt.json.
+- main pushed: origin/main = 01d2ed6a (release squash). The recovery branch mindora/recovery-1.1 (bf1598c0) is local only: its history holds the private vault benchmarks.
+Next: give CHATGPT-INDEPENDENT-QA-PACK.md to ChatGPT. Then work on false rejections (paraphrase support), measured with D:\dev\eval16 over 3 runs.
+Waiting for approval: nothing from this program. Earlier open items: reinstall Ollama for CUDA; labels 07 / drafts 08; Outlook deferred; delete the obsolete workflow ykB0TNJLxgFB0TlK.
+Environments: release worktree D:\dev\release-wt (main); deploy scripts D:\dev\deploy16. Do not touch: live Mindora 47821, n8n 5678/5679, tunnel 8080, Qdrant collection mindora_chunks_bge_m3, vault.
+Do not re-investigate:
+- install.ps1 is not the deploy path (use deploy16.ps1).
+- Claim acceptance is deterministic (ClaimGate); the LLM verifier is no longer in the answer path.
+- The A06 ground truth predates the CUDA regression.
