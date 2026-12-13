@@ -1,0 +1,1 @@
+{ "name": "hash-baseline", "description": "Hashed bag-of-words vectors instead of a neural model (lower bound for the dense suite).", "embedding": { "model": "hash-baseline" } }

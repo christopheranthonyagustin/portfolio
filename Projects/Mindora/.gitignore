@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+artifacts/
+TestResults/
+*.user
+extension/node_modules/
+extension/dist/
+extension/test-results/
+# Benchmarks over the owner's real vault name private files and questions: kept local, never published.
+benchmarks/retrieval/vault-*.json

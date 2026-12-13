@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <TargetFramework>$(MindoraWindowsTfm)</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <RootNamespace>Mindora.App</RootNamespace>
+    <AssemblyName>mindora</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Mindora.Core\Mindora.Core.csproj" />
+    <ProjectReference Include="..\Mindora.Infrastructure\Mindora.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Mindora.Tests" />
+  </ItemGroup>
+
+  <!-- Versioned retrieval benchmarks and experiment configs ship with the program (mindora eval). -->
+  <ItemGroup>
+    <None Include="..\..\benchmarks\retrieval\**\*.json" LinkBase="benchmarks\retrieval" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

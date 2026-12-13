@@ -1,0 +1,308 @@
+{
+  // Synthetic, fully reproducible benchmark. Every document below is invented for testing; none of it is personal data.
+  "id": "mindora-fixture",
+  "version": "1.0.0",
+  "description": "Synthetic knowledge base covering Markdown notes, PDF, DOCX, AI conversations, technical docs, structured data and media transcripts, with keyword, paraphrase, synonym, abbreviation, domain, multilingual, multi-hop, table, conflict and no-answer queries.",
+  "corpus": "fixture",
+  "review": {
+    "status": "author-reviewed",
+    "reviewer": "Claude (author)",
+    "reviewed_at": "2026-12-06",
+    "notes": "Each judgment was checked against the document text when written. Pending owner review; treat changes as versioned."
+  },
+  "changelog": [
+    { "version": "1.0.0", "date": "2026-12-06", "change": "Initial fixture benchmark: 24 documents, 53 queries, 40 similarity pairs.", "justification": "First version; establishes the baseline for the retrieval quality framework." }
+  ],
+  "documents": [
+    {
+      "path": "Notes/Homelab/Backup Strategy.md",
+      "content": "---\ntags: [homelab, backups]\n---\n# Backup Strategy\n\nI follow the 3-2-1 rule: three copies of everything, on two different kinds of storage, with one copy kept away from the house.\n\n## Schedule\n\nBackups run nightly at 02:00 from the Synology NAS using restic. The job is triggered by a systemd timer on the NAS container host and logs to the backup journal. If the laptop is asleep at 02:00 the job retries at 06:00.\n\n## Retention\n\nRestic keeps 30 daily snapshots, 12 monthly snapshots and 5 yearly snapshots. The forget-and-prune command runs every Sunday after the nightly job so the repository does not grow without bound. Pruning takes about twenty minutes on the current data size.\n\n## Offsite copy\n\nThe offsite copy goes to a Backblaze B2 bucket in the EU region. Upload bandwidth is capped at 20 Mbit/s during the day so video calls are not affected. The bucket has object lock enabled for 30 days, which protects against ransomware deleting old snapshots. If the house burns down or the NAS is stolen, everything can be recovered from B2.\n\n## Restore tests\n\nEvery quarter I restore a random folder to a scratch directory and compare checksums against the original. The last restore test in March took 14 minutes for 9 GB. A restore that has never been tested is not a backup.\n"
+    },
+    {
+      "path": "Notes/Homelab/Old Backup Notes.md",
+      "content": "# Old Backup Notes\n\nThese are my notes from the first homelab setup.\n\nBackups run weekly on Saturday at 23:00 to an external USB drive. There is no offsite copy yet and nothing is encrypted. Retention is whatever fits on the drive; when it is full I delete the oldest folders by hand.\n"
+    },
+    {
+      "path": "Notes/Homelab/Network.md",
+      "content": "# Home Network\n\n## Segmentation\n\nThe network is split into VLANs. VLAN 10 is the trusted LAN for laptops and phones, VLAN 30 isolates IoT devices such as the smart plugs and the robot vacuum, and VLAN 40 is the guest network with client isolation. Firewall rules only allow VLAN 30 to reach the MQTT broker and the internet.\n\n## DNS\n\nPi-hole answers DNS for every VLAN and blocks ad and tracking domains. Upstream resolvers are Quad9 over DNS-over-TLS.\n\n## Remote access\n\nRemote access uses WireGuard on UDP port 51820, terminated on the router. Each device has its own peer key and the phone profile only routes the home subnets.\n"
+    },
+    {
+      "path": "Notes/Homelab/Port Map.md",
+      "content": "# Port Map\n\nEvery service in the homelab with its host and port. Keep this table up to date when a container moves.\n\n| Service | Host | Port | Protocol | Notes |\n|---|---|---|---|---|\n| Pi-hole admin | dns01 | 8081 | HTTP | web interface behind the reverse proxy |\n| Pi-hole DNS | dns01 | 53 | UDP/TCP | answers all VLANs |\n| Home Assistant | ha01 | 8123 | HTTP | automations and dashboards |\n| MQTT broker | ha01 | 1883 | TCP | Mosquitto, IoT VLAN allowed |\n| Node-RED | ha01 | 1880 | HTTP | flows for the garden pump |\n| Jellyfin | media01 | 8096 | HTTP | movies and TV shows |\n| Sonarr | media01 | 8989 | HTTP | TV series downloads |\n| Radarr | media01 | 7878 | HTTP | movie downloads |\n| Prowlarr | media01 | 9696 | HTTP | indexer manager |\n| qBittorrent | media01 | 8080 | HTTP | behind the VPN container |\n| Nextcloud | cloud01 | 443 | HTTPS | files and calendars |\n| Collabora | cloud01 | 9980 | HTTPS | document editing for Nextcloud |\n| Vaultwarden | sec01 | 8222 | HTTPS | password manager, admin page disabled |\n| Authelia | sec01 | 9091 | HTTPS | single sign-on in front of the proxy |\n| Traefik dashboard | proxy01 | 8082 | HTTP | reverse proxy status |\n| Traefik entrypoint | proxy01 | 443 | HTTPS | public entrypoint for all web apps |\n| Grafana | mon01 | 3000 | HTTP | dashboards for the homelab |\n| Prometheus | mon01 | 9090 | HTTP | metrics, 30 day retention |\n| Alertmanager | mon01 | 9093 | HTTP | sends alerts to the phone |\n| Loki | mon01 | 3100 | HTTP | log aggregation |\n| Uptime Kuma | mon01 | 3001 | HTTP | uptime checks for every service |\n| Portainer | docker01 | 9443 | HTTPS | container management |\n| Gitea | dev01 | 3002 | HTTP | private git repositories |\n| Woodpecker CI | dev01 | 8000 | HTTP | builds for Gitea repositories |\n| Paperless-ngx | docs01 | 8010 | HTTP | scanned letters and invoices |\n| Immich | photos01 | 2283 | HTTP | photo backup from phones |\n| Restic REST server | nas01 | 8000 | HTTPS | backup target for laptops |\n| Synology DSM | nas01 | 5001 | HTTPS | NAS administration |\n| WireGuard | router | 51820 | UDP | remote access |\n| UniFi controller | ctl01 | 8443 | HTTPS | access points and switches |\n"
+    },
+    {
+      "path": "Notes/Cooking/Sourdough.md",
+      "content": "# Sourdough\n\n## Starter\n\nFeed the starter at a 1:5:5 ratio of starter, flour and water the evening before baking. It is ready when it has doubled and passes the float test.\n\n## Dough\n\nUse 75 percent hydration: 500 g bread flour, 375 g water, 100 g starter and 10 g salt. Do four sets of stretch and folds thirty minutes apart, then bulk ferment until the dough has grown by half.\n\n## Baking\n\nPreheat the Dutch oven at 250 C for 45 minutes. Bake covered for 20 minutes with the lid on, then remove the lid, lower to 230 C and bake 25 minutes more until the crust is deep brown. Let it cool for at least an hour before cutting.\n"
+    },
+    {
+      "path": "Notes/Travel/Lisbon 2025.md",
+      "content": "# Lisbon 2025\n\nFive days in May, total budget 1,400 EUR for flights, flat and food.\n\n## Getting around\n\nTake Tram 28 early in the morning before the crowds; the Viva Viagem card works on trams, metro and the ferry to Cacilhas.\n\n## Food\n\nThe best pastel de nata was at Manteigaria in Chiado, warm from the oven at 8 in the morning. Time Out Market is touristy but good for a quick lunch.\n\n## Day trip\n\nSintra by train from Rossio station: Pena Palace in the morning, Quinta da Regaleira after lunch.\n"
+    },
+    {
+      "path": "Notes/Health/Running Plan.md",
+      "content": "# 10K Running Plan\n\nTwelve-week plan towards a sub-50 minute 10K.\n\nThree easy runs a week stay in heart rate zone 2. Tuesday is intervals: six times 800 m at 5K pace with 2 minutes of jogging between them. The long run is on Sunday and grows by one kilometre each week up to 14 km. Every fourth week is a recovery week with half the volume.\n"
+    },
+    {
+      "path": "Notes/Reading/Atomic Habits.md",
+      "content": "# Atomic Habits\n\nNotes on the book.\n\n- Habit stacking: attach a new habit to an existing one, for example after I pour my coffee I write three lines in the journal.\n- The two-minute rule: scale a new habit down until it takes less than two minutes to start, so starting is never the obstacle.\n- Environment design beats motivation: make good habits obvious and bad habits invisible.\n- Identity first: every action is a vote for the type of person you want to become.\n"
+    },
+    {
+      "path": "Notes/Projects/Invoice Service.md",
+      "content": "# Invoice Service\n\nSide project that generates monthly invoices for freelance clients and sends them as PDF.\n\nThe service uses the database decided in [[0007 Use PostgreSQL]]. Invoices and payments are written in one transaction so an invoice is never marked paid without the matching payment row. Payment status updates arrive through the payments webhook described in [[Payments API]].\n\nNext steps: add VAT handling for EU clients and a reminder email after 14 days.\n"
+    },
+    {
+      "path": "Notes/Languages/Spanish Phrases.md",
+      "content": "# Spanish Phrases\n\nUseful phrases for the trip to Madrid.\n\n- ¿Dónde está la estación de tren? (Where is the train station?)\n- ¿Cuánto cuesta un billete de ida y vuelta? (How much is a return ticket?)\n- Quisiera reservar una mesa para dos personas. (I would like to book a table for two.)\n- La cuenta, por favor. (The bill, please.)\n- ¿Hay una farmacia cerca de aquí? (Is there a pharmacy near here?)\n"
+    },
+    {
+      "path": "Docs/Architecture/Event Pipeline.md",
+      "content": "# Event Pipeline\n\nArchitecture of the order event pipeline.\n\n## Topics\n\nOrders are published to the Kafka topic orders.v1 with the order id as the message key, so all events for one order land on the same partition and stay ordered. The topic has 12 partitions and a retention of 7 days.\n\n## Consumers\n\nThe billing service reads with the consumer group billing-consumers. Offsets are committed only after the invoice row is written, which gives at-least-once delivery. Every handler is idempotent: the idempotency key is the event id, stored in a processed_events table with a unique index.\n\n## Retries and dead letters\n\nA message that fails is retried with exponential backoff starting at 1 second and doubling up to 5 attempts. After the fifth failure it is moved to the dead-letter topic orders.dlq together with the error and the stack trace, and the consumer continues with the next message. An alert fires when orders.dlq receives more than 10 messages in an hour.\n\n## Replays\n\nMessages in orders.dlq can be replayed with the replay-dlq tool once the bug is fixed; replays keep the original event id so idempotency still holds.\n"
+    },
+    {
+      "path": "Docs/API/Payments API.md",
+      "content": "# Payments API\n\nVersion 2 of the internal payments API.\n\n## Authentication\n\nClients authenticate with OAuth2 client credentials. Tokens are valid for 60 minutes and must be sent as a Bearer token.\n\n## Endpoints\n\n- POST /v2/payments creates a payment and returns 201 with the payment id.\n- GET /v2/payments/{id} returns the payment and its status.\n- POST /v2/refunds refunds a captured payment, fully or partially.\n\n## Rate limits\n\nEach client may send 100 requests per minute. Above that the API answers 429 Too Many Requests with a Retry-After header.\n\n## Webhooks\n\nStatus changes are delivered to the client's webhook URL. Every webhook carries an X-Signature header: an HMAC-SHA256 of the raw body with the client's webhook secret. Reject any webhook whose signature does not match, and answer within 5 seconds or the delivery is retried.\n"
+    },
+    {
+      "path": "Docs/ADR/0007 Use PostgreSQL.md",
+      "content": "# ADR 0007: Use PostgreSQL for the invoice service\n\nStatus: accepted, 2025-02-11.\n\n## Context\n\nThe invoice service stores invoices, line items and payments. Money must never be counted twice or lost between tables.\n\n## Decision\n\nWe use PostgreSQL instead of MongoDB because we need multi-row transactional integrity, foreign keys and mature tooling for backups and point-in-time recovery.\n\n## Consequences\n\nSchema changes go through migrations. Reporting queries can use SQL directly. Horizontal scaling is harder, which is acceptable at our size.\n"
+    },
+    {
+      "path": "Docs/Runbooks/Postgres Failover.md",
+      "content": "# Postgres Failover Runbook\n\nUse this when the primary database is down and will not come back within 15 minutes.\n\n## 1. Check the replica\n\nMeasure replication lag on the standby before promoting it:\n\n```sql\nSELECT now() - pg_last_xact_replay_timestamp() AS replication_lag;\n```\n\nIf the lag is more than 5 minutes, stop and escalate: promoting would lose recent writes.\n\n## 2. Promote the standby\n\n```bash\nsudo -u postgres pg_ctl promote -D /var/lib/postgresql/16/main\n```\n\nThe standby leaves recovery mode and starts accepting writes.\n\n## 3. Repoint the application\n\nUpdate the DNS record db.internal to the new primary and restart the invoice service so connection pools reconnect. Check the application log for successful connections.\n\n## 4. Afterwards\n\nRebuild the old primary as a new standby with pg_basebackup and write a short incident note.\n"
+    },
+    {
+      "path": "Knowledge/Conversations/Kubernetes Probes.md",
+      "content": "---\nmindora_kind: \"learning-record\"\nsource: \"chatgpt\"\nconversation_id: \"fixture-k8s-probes\"\nevidence_status: \"AI-generated suggestion\"\n---\n\n# Kubernetes Probes\n\n> [!note] Provenance\n> Captured from a ChatGPT conversation, 4 visible turn(s).\n\n## Conversation\n\n**You** · turn 1\n\nWhat is the difference between a liveness probe and a readiness probe in Kubernetes?\n\n**ChatGPT** · turn 2\n\nA liveness probe tells the kubelet whether the container is still healthy. When the liveness probe fails failureThreshold times in a row, the kubelet kills the container and restarts it according to the restart policy. A readiness probe tells Kubernetes whether the pod should receive traffic. When the readiness probe fails, the pod is removed from the Service endpoints but it is not restarted. Use readiness for temporary conditions such as warming a cache, and liveness only for states the process cannot recover from, such as a deadlock.\n\n**You** · turn 3\n\nWhat values should I start with?\n\n**ChatGPT** · turn 4\n\nStart with initialDelaySeconds 10, periodSeconds 10 and failureThreshold 3 for liveness, so a slow start is not mistaken for a hang. For slow-starting applications add a startup probe instead of a long initial delay: the liveness probe is held back until the startup probe succeeds. Keep the liveness endpoint cheap and free of dependencies, otherwise a database outage restarts every pod at once.\n"
+    },
+    {
+      "path": "Knowledge/Conversations/Python Packaging.md",
+      "content": "---\nmindora_kind: \"learning-record\"\nsource: \"claude\"\nconversation_id: \"fixture-python-packaging\"\nevidence_status: \"AI-generated suggestion\"\n---\n\n# Python Packaging\n\n## Conversation\n\n**You** · turn 1\n\nHow do I package a small Python library today?\n\n**Claude** · turn 2\n\nPut all metadata in pyproject.toml with a [build-system] table, for example hatchling as the build backend, and a [project] table with the name, version and dependencies. Build wheels with python -m build and upload with twine. For development, an editable install with pip install -e . makes changes visible without reinstalling.\n\n**You** · turn 3\n\nIs uv a good choice?\n\n**Claude** · turn 4\n\nYes: uv can create the virtual environment, resolve and lock dependencies in uv.lock and run the project, and it is much faster than pip. uv pip install -e . also does editable installs.\n"
+    },
+    {
+      "path": "Manuals/Router X200 Manual.pdf",
+      "pages": [
+        "Router X200 User Manual\n\nChapter 1: Getting started\nConnect the WAN port to your modem and power on the router. The default admin address is 192.168.8.1 and the default user is admin. You will be asked to change the password on the first login.",
+        "Chapter 2: Factory reset\nTo restore the factory settings, press and hold the RESET button on the back for 10 seconds until the power LED flashes. All settings, including Wi-Fi names and passwords, are erased. The router restarts with the default admin address.",
+        "Chapter 3: LED indicators\nSolid green: connected to the internet. Blinking green: firmware update in progress, do not switch off. Blinking amber: no WAN connection, check the cable to the modem. Solid red: hardware fault, contact support.",
+        "Chapter 4: Firmware update\nOpen the admin page, go to System > Firmware and select Check for updates. The router downloads the image, verifies the signature and installs it. The update takes about five minutes and the router restarts twice. Never unplug the router while the LED is blinking green."
+      ]
+    },
+    {
+      "path": "Papers/Retrieval Survey.pdf",
+      "pages": [
+        "A Short Survey of Text Retrieval\n\n1 Lexical retrieval\nBM25 scores a document by the frequency of query terms, discounted by document length. The parameter k1 controls term frequency saturation, typically between 1.2 and 2.0, and b controls length normalization, typically 0.75.",
+        "2 Dense retrieval\nDense retrievers encode queries and passages into vectors with a neural encoder and rank passages by cosine similarity. They match paraphrases and synonyms that share no words with the query, but can miss rare identifiers and exact codes.",
+        "3 Hybrid retrieval\nReciprocal rank fusion combines ranked lists without calibrating their scores: each document receives the sum of 1 / (k + rank) over the lists, with the constant k = 60 in the original paper. A cross-encoder reranker can then reorder the top candidates by reading query and passage together."
+      ]
+    },
+    {
+      "path": "Reports/Q3 Board Minutes.docx",
+      "content": "# Q3 Board Meeting Minutes\n\nDate: 2025-09-18. Present: Dana Whitfield (chair), Omar Haddad, Lena Kovacs, Priya Raman.\n\n## Decisions\n\nThe board approved hiring two engineers for the platform team in Q4. The board approved a total budget of 250,000 EUR for the next financial year. The office move is postponed until the lease ends.\n\n## Action items\n\n| Action | Owner | Due |\n|---|---|---|\n| Draft job descriptions for the two engineer roles | Omar Haddad | 2025-10-01 |\n| Vendor review for the cloud contract | Lena Kovacs | 2025-10-15 |\n| Update the risk register | Priya Raman | 2025-10-30 |\n"
+    },
+    {
+      "path": "Policies/Remote Work Policy.docx",
+      "content": "# Remote Work Policy\n\n## Working hours\n\nRemote employees are expected to be available during core hours from 10:00 to 15:00 CET. Outside core hours, schedules are flexible.\n\n## Equipment\n\nEach remote employee receives an equipment stipend of 500 EUR every two years for a desk, chair, monitor or headset.\n\n## Security\n\nFull disk encryption is required on every laptop used for work. Company data may only be stored in approved cloud storage, and public Wi-Fi must always be used with the company VPN.\n"
+    },
+    {
+      "path": "Finance/Household Budget 2025.xlsx",
+      "sheets": {
+        "Budget": [
+          [ "Category", "Monthly", "Annual" ],
+          [ "Rent", "1200", "14400" ],
+          [ "Groceries", "450", "5400" ],
+          [ "Utilities", "180", "2160" ],
+          [ "Internet", "45", "540" ],
+          [ "Gym", "39", "468" ],
+          [ "Public transport", "58", "696" ]
+        ],
+        "Subscriptions": [
+          [ "Service", "Monthly cost", "Renewal date" ],
+          [ "Spotify", "10.99", "2025-09-01" ],
+          [ "iCloud", "2.99", "2025-03-15" ],
+          [ "Netflix", "13.99", "2025-11-20" ],
+          [ "Backblaze B2", "6.50", "2025-01-31" ]
+        ]
+      }
+    },
+    {
+      "path": "Inventory/Homelab Hardware.xlsx",
+      "sheets": {
+        "Devices": [
+          [ "Device", "Model", "RAM", "Purchased", "Role" ],
+          [ "NAS", "Synology DS920+", "8 GB", "2023-05", "Storage and nightly restic backups" ],
+          [ "Mini PC", "Intel NUC 12", "32 GB", "2024-01", "Proxmox host for containers" ],
+          [ "Router", "X200", "1 GB", "2022-11", "Routing, VLANs and WireGuard" ],
+          [ "Raspberry Pi", "Pi 4", "4 GB", "2021-08", "Pi-hole DNS" ]
+        ]
+      }
+    },
+    {
+      "path": "Media/Transcripts/Podcast - Deep Work Episode.md",
+      "content": "---\nsource_kind: \"media-transcript\"\nmedia: \"audio\"\n---\n\n# Podcast transcript: Deep Work episode\n\n[00:00:12] Welcome back. Today we talk about protecting focus in a world of notifications.\n\n[00:03:40] The first technique is time blocking. You plan every minute of the workday in blocks the evening before, and when something interrupts you, you simply redraw the blocks instead of giving up on the plan.\n\n[00:11:05] The second idea is the shutdown ritual. At the end of the workday you review your task list, check the calendar for tomorrow and say a fixed phrase like shutdown complete. After that, work thoughts are not allowed until the next morning.\n\n[00:19:30] Finally, schedule internet use instead of scheduling focus: decide in advance when you are allowed to check email.\n"
+    },
+    {
+      "path": "Media/Transcripts/Voice Memo 2025-04-02.md",
+      "content": "---\nsource_kind: \"media-transcript\"\nmedia: \"audio\"\n---\n\n# Voice memo 2025-04-02\n\n[00:00:02] Quick idea while walking: build a habit tracker app in Flutter that shows streaks as a heatmap and syncs through my Nextcloud.\n\n[00:00:41] And remember to call the plumber about the leak under the kitchen sink before the weekend.\n"
+    }
+  ],
+  "queries": [
+    { "id": "kw-01", "query": "restic retention snapshots", "type": "keyword", "category": "markdown", "review_status": "reviewed",
+      "relevant": [ { "source": "Notes/Homelab/Backup Strategy.md", "section": "Retention", "contains": "12 monthly snapshots", "grade": 3 } ] },
+    { "id": "ex-02", "query": "\"orders.dlq\"", "type": "exact", "category": "technical-doc", "expected_strategy": "direct_lookup", "review_status": "reviewed",
+      "relevant": [ { "source": "Docs/Architecture/Event Pipeline.md", "contains": "dead-letter topic orders.dlq", "grade": 3 } ] },
+    { "id": "kw-03", "query": "X-Signature header on webhooks", "type": "keyword", "category": "technical-doc", "review_status": "reviewed",
+      "relevant": [ { "source": "Docs/API/Payments API.md", "section": "Webhooks", "contains": "HMAC-SHA256", "grade": 3 } ] },
+    { "id": "pa-04", "query": "How do I make sure my files survive if the house burns down?", "type": "paraphrase", "category": "markdown", "expected_strategy": "hybrid", "review_status": "reviewed",
+      "relevant": [ { "source": "Notes/Homelab/Backup Strategy.md", "section": "Offsite copy", "contains": "Backblaze B2", "grade": 3 } ] },
+    { "id": "pa-05", "query": "what happens when a consumer keeps failing to process a message", "type": "paraphrase", "category": "technical-doc", "review_status": "reviewed",
+      "relevant": [ { "source": "Docs/Architecture/Event Pipeline.md", "section": "Retries and dead letters", "contains": "exponential backoff", "grade": 3 } ] },
+    { "id": "pa-06", "query": "How long should the loaf bake with the lid on?", "type": "paraphrase", "category": "markdown", "review_status": "reviewed",
+      "relevant": [ { "source": "Notes/Cooking/Sourdough.md", "section": "Baking", "contains": "Bake covered for 20 minutes", "grade": 3 } ] },
+    { "id": "pa-07", "query": "which day is reserved for my longest run of the week", "type": "paraphrase", "category": "markdown", "review_status": "reviewed",
+      "relevant": [ { "source": "Notes/Health/Running Plan.md", "contains": "long run is on Sunday", "grade": 3 } ] },
+    { "id": "sy-08", "query": "How much do I spend on food shopping each month?", "type": "synonym", "category": "structured-data", "review_status": "reviewed",
+      "relevant": [ { "source": "Finance/Household Budget 2025.xlsx", "contains": "Groceries", "grade": 3 } ] },
+    { "id": "sy-09", "query": "allowance for home office furniture", "type": "synonym", "category": "docx", "review_status": "reviewed",
+      "relevant": [ { "source": "Policies/Remote Work Policy.docx", "contains": "equipment stipend of 500 EUR", "grade": 3 } ] },
+    { "id": "sy-10", "query": "how are smart home gadgets kept apart from my laptops on the network", "type": "synonym", "category": "markdown", "review_status": "reviewed",
+      "relevant": [ { "source": "Notes/Homelab/Network.md", "section": "Segmentation", "contains": "VLAN 30 isolates IoT devices", "grade": 3 } ] },
+    { "id": "ab-11", "query": "RRF constant k", "type": "abbreviation", "category": "pdf", "review_status": "reviewed",
+      "relevant": [ { "source": "Papers/Retrieval Survey.pdf", "contains": "k = 60", "grade": 3 } ] },
+    { "id": "ab-12", "query": "FDE requirement for remote staff laptops", "type": "abbreviation", "category": "docx", "review_status": "reviewed",
+      "relevant": [ { "source": "Policies/Remote Work Policy.docx", "contains": "Full disk encryption is required", "grade": 3 } ] },
+    { "id": "ab-13", "query": "DLQ alert threshold", "type": "abbreviation", "category": "technical-doc", "review_status": "reviewed",
+      "relevant": [ { "source": "Docs/Architecture/Event Pipeline.md", "contains": "more than 10 messages in an hour", "grade": 3 } ] },
+    { "id": "ab-14", "query": "ADR for the invoice DB", "type": "abbreviation", "category": "technical-doc", "review_status": "reviewed",
+      "relevant": [ { "source": "Docs/ADR/0007 Use PostgreSQL.md", "contains": "We use PostgreSQL instead of MongoDB", "grade": 3 } ] },
+    { "id": "do-15", "query": "which probe failure makes the kubelet restart a container", "type": "domain", "category": "ai-conversation", "review_status": "reviewed",
+      "relevant": [ { "source": "Knowledge/Conversations/Kubernetes Probes.md", "contains": "the kubelet kills the container and restarts it", "grade": 3 } ] },
+    { "id": "do-16", "query": "difference between readiness and liveness probes", "type": "domain", "category": "ai-conversation", "expected_strategy": "hybrid", "review_status": "reviewed",
+      "relevant": [ { "source": "Knowledge/Conversations/Kubernetes Probes.md", "contains": "A readiness probe tells Kubernetes whether the pod should receive traffic", "grade": 3 } ] },
+    { "id": "do-17", "query": "promote the standby postgres replica", "type": "domain", "category": "technical-doc", "review_status": "reviewed",
+      "relevant": [ { "source": "Docs/Runbooks/Postgres Failover.md", "section": "Promote the standby", "contains": "pg_ctl promote", "grade": 3 } ] },
+    { "id": "do-18", "query": "SQL to check how far behind the replica is", "type": "domain", "category": "technical-doc", "review_status": "reviewed",
+      "relevant": [ { "source": "Docs/Runbooks/Postgres Failover.md", "contains": "pg_last_xact_replay_timestamp", "grade": 3 } ] },
+    { "id": "do-19", "query": "editable install of a library defined in pyproject", "type": "domain", "category": "ai-conversation", "review_status": "reviewed",
+      "relevant": [ { "source": "Knowledge/Conversations/Python Packaging.md", "contains": "pip install -e", "grade": 3 } ] },
+    { "id": "ml-20", "query": "¿Cómo restablezco el router a los valores de fábrica?", "type": "multilingual", "category": "pdf", "review_status": "reviewed",
+      "relevant": [ { "source": "Manuals/Router X200 Manual.pdf", "contains": "hold the RESET button on the back for 10 seconds", "grade": 3 } ] },
+    { "id": "ml-21", "query": "Wie oft laufen meine Backups?", "type": "multilingual", "category": "markdown", "review_status": "reviewed",
+      "relevant": [ { "source": "Notes/Homelab/Backup Strategy.md", "section": "Schedule", "contains": "nightly at 02:00", "grade": 3 } ] },
+    { "id": "ml-22", "query": "Combien coûte mon abonnement Internet par mois ?", "type": "multilingual", "category": "structured-data", "review_status": "reviewed",
+      "relevant": [ { "source": "Finance/Household Budget 2025.xlsx", "contains": "Internet", "grade": 3 } ] },
+    { "id": "ml-23", "query": "How do I ask where the train station is in Spanish?", "type": "multilingual", "category": "markdown", "review_status": "reviewed",
+      "relevant": [ { "source": "Notes/Languages/Spanish Phrases.md", "contains": "estación de tren", "grade": 3 } ] },
+    { "id": "mh-24", "query": "What database does the invoice service use and why was it chosen?", "type": "multi-hop", "category": "technical-doc", "expected_strategy": "agentic", "review_status": "reviewed",
+      "relevant": [
+        { "source": "Notes/Projects/Invoice Service.md", "contains": "0007 Use PostgreSQL", "grade": 2 },
+        { "source": "Docs/ADR/0007 Use PostgreSQL.md", "contains": "multi-row transactional integrity", "grade": 3 } ] },
+    { "id": "mh-25", "query": "Which device in my hardware inventory runs the nightly backups, and how much RAM does it have?", "type": "multi-hop", "category": "structured-data", "expected_strategy": "agentic", "review_status": "reviewed",
+      "relevant": [
+        { "source": "Inventory/Homelab Hardware.xlsx", "contains": "Synology DS920+", "grade": 3 },
+        { "source": "Notes/Homelab/Backup Strategy.md", "contains": "Synology NAS", "grade": 2 } ] },
+    { "id": "sd-26", "query": "When does the Spotify subscription renew?", "type": "keyword", "category": "structured-data", "review_status": "reviewed",
+      "relevant": [ { "source": "Finance/Household Budget 2025.xlsx", "contains": "Spotify", "grade": 3 } ] },
+    { "id": "sd-27", "query": "How much memory does the NUC have?", "type": "synonym", "category": "structured-data", "review_status": "reviewed",
+      "relevant": [ { "source": "Inventory/Homelab Hardware.xlsx", "contains": "Intel NUC 12", "grade": 3 } ] },
+    { "id": "sd-28", "query": "yearly rent total", "type": "synonym", "category": "structured-data", "review_status": "reviewed",
+      "relevant": [ { "source": "Finance/Household Budget 2025.xlsx", "contains": "14400", "grade": 3 } ] },
+    { "id": "pd-29", "query": "what does a blinking amber light on the router mean", "type": "semantic", "category": "pdf", "review_status": "reviewed",
+      "relevant": [ { "source": "Manuals/Router X200 Manual.pdf", "contains": "Blinking amber: no WAN connection", "grade": 3 } ] },
+    { "id": "pd-30", "query": "default admin address of the X200", "type": "keyword", "category": "pdf", "review_status": "reviewed",
+      "relevant": [ { "source": "Manuals/Router X200 Manual.pdf", "contains": "192.168.8.1", "grade": 3 } ] },
+    { "id": "pd-31", "query": "how to install new router software", "type": "synonym", "category": "pdf", "review_status": "reviewed",
+      "relevant": [ { "source": "Manuals/Router X200 Manual.pdf", "contains": "Check for updates", "grade": 3 } ] },
+    { "id": "pd-32", "query": "BM25 term frequency saturation parameter", "type": "domain", "category": "pdf", "review_status": "reviewed",
+      "relevant": [ { "source": "Papers/Retrieval Survey.pdf", "contains": "k1 controls term frequency saturation", "grade": 3 } ] },
+    { "id": "dx-33", "query": "how many engineers did the board approve hiring", "type": "semantic", "category": "docx", "review_status": "reviewed",
+      "relevant": [ { "source": "Reports/Q3 Board Minutes.docx", "contains": "approved hiring two engineers", "grade": 3 } ] },
+    { "id": "dx-34", "query": "who owns the vendor review action item", "type": "semantic", "category": "docx", "review_status": "reviewed",
+      "relevant": [ { "source": "Reports/Q3 Board Minutes.docx", "contains": "Lena Kovacs", "grade": 3 } ] },
+    { "id": "dx-35", "query": "core working hours for remote staff", "type": "keyword", "category": "docx", "review_status": "reviewed",
+      "relevant": [ { "source": "Policies/Remote Work Policy.docx", "contains": "10:00 to 15:00 CET", "grade": 3 } ] },
+    { "id": "md-36", "query": "What did the Deep Work podcast recommend for ending the workday?", "type": "semantic", "category": "media-derived", "review_status": "reviewed",
+      "relevant": [ { "source": "Media/Transcripts/Podcast - Deep Work Episode.md", "contains": "shutdown ritual", "grade": 3 } ] },
+    { "id": "md-37", "query": "planning the day in blocks of time", "type": "paraphrase", "category": "media-derived", "review_status": "reviewed",
+      "relevant": [ { "source": "Media/Transcripts/Podcast - Deep Work Episode.md", "contains": "time blocking", "grade": 3 } ] },
+    { "id": "md-38", "query": "what app idea did I record in my voice memo", "type": "semantic", "category": "media-derived", "review_status": "reviewed",
+      "relevant": [ { "source": "Media/Transcripts/Voice Memo 2025-04-02.md", "contains": "habit tracker app in Flutter", "grade": 3 } ] },
+    { "id": "md-39", "query": "reminder about the kitchen leak", "type": "semantic", "category": "media-derived", "review_status": "reviewed",
+      "relevant": [ { "source": "Media/Transcripts/Voice Memo 2025-04-02.md", "contains": "call the plumber", "grade": 3 } ] },
+    { "id": "tb-40", "query": "Which port does Grafana listen on?", "type": "keyword", "category": "markdown", "review_status": "reviewed",
+      "relevant": [ { "source": "Notes/Homelab/Port Map.md", "contains": "| Grafana | mon01 | 3000", "grade": 3 } ] },
+    { "id": "tb-41", "query": "Prometheus metrics retention and port", "type": "keyword", "category": "markdown", "review_status": "reviewed",
+      "relevant": [ { "source": "Notes/Homelab/Port Map.md", "contains": "| Prometheus | mon01 | 9090", "grade": 3 } ] },
+    { "id": "cf-42", "query": "What time do my backups run?", "type": "semantic", "category": "markdown", "expected_strategy": "hybrid", "conflict": true, "review_status": "reviewed",
+      "notes": "Two notes disagree (02:00 nightly vs 23:00 weekly); the context must keep both.",
+      "relevant": [
+        { "source": "Notes/Homelab/Backup Strategy.md", "contains": "nightly at 02:00", "grade": 3 },
+        { "source": "Notes/Homelab/Old Backup Notes.md", "contains": "Saturday at 23:00", "grade": 2 } ] },
+    { "id": "kw-43", "query": "where to get pastel de nata in Lisbon", "type": "keyword", "category": "markdown", "review_status": "reviewed",
+      "relevant": [ { "source": "Notes/Travel/Lisbon 2025.md", "contains": "Manteigaria", "grade": 3 } ] },
+    { "id": "pa-44", "query": "make a new habit so small that starting is easy", "type": "paraphrase", "category": "markdown", "review_status": "reviewed",
+      "relevant": [ { "source": "Notes/Reading/Atomic Habits.md", "contains": "two-minute rule", "grade": 3 } ] },
+    { "id": "kw-45", "query": "WireGuard port", "type": "keyword", "category": "markdown", "review_status": "reviewed",
+      "relevant": [
+        { "source": "Notes/Homelab/Network.md", "contains": "UDP port 51820", "grade": 3 },
+        { "source": "Notes/Homelab/Port Map.md", "contains": "| WireGuard | router | 51820", "grade": 1 } ] },
+    { "id": "ng-46", "query": "What is my car insurance policy number?", "type": "negative", "expected_strategy": "hybrid", "review_status": "reviewed", "relevant": [] },
+    { "id": "ng-47", "query": "recipe for chocolate chip cookies", "type": "negative", "review_status": "reviewed", "relevant": [] },
+    { "id": "ng-48", "query": "When is my next dentist appointment?", "type": "negative", "review_status": "reviewed", "relevant": [] },
+    { "id": "ng-49", "query": "Kafka consumer lag dashboard in Datadog", "type": "negative", "review_status": "reviewed",
+      "notes": "Near miss: Kafka is in the corpus, Datadog dashboards are not.", "relevant": [] },
+    { "id": "ex-50", "query": "open note Sourdough", "type": "exact", "category": "markdown", "expected_strategy": "direct_lookup", "review_status": "reviewed",
+      "relevant": [ { "source": "Notes/Cooking/Sourdough.md", "grade": 3 } ] },
+    { "id": "ng-51", "query": "What is a VLAN?", "type": "negative", "expected_strategy": "no_retrieval", "review_status": "reviewed",
+      "notes": "General definition without personal context: the router should not retrieve.", "relevant": [] },
+    { "id": "mh-52", "query": "Compare my current backup strategy with the old backup notes", "type": "multi-hop", "category": "markdown", "expected_strategy": "agentic", "conflict": true, "review_status": "reviewed",
+      "relevant": [
+        { "source": "Notes/Homelab/Backup Strategy.md", "grade": 3 },
+        { "source": "Notes/Homelab/Old Backup Notes.md", "grade": 3 } ] },
+    { "id": "mh-53", "query": "Which notes link to the PostgreSQL decision?", "type": "multi-hop", "category": "markdown", "expected_strategy": "graph", "review_status": "reviewed",
+      "relevant": [
+        { "source": "Notes/Projects/Invoice Service.md", "contains": "0007 Use PostgreSQL", "grade": 3 },
+        { "source": "Docs/ADR/0007 Use PostgreSQL.md", "grade": 1 } ] }
+  ],
+  "similarity_pairs": [
+    { "a": "How do I reset the router?", "b": "Steps to restore the router to its factory settings", "label": "positive", "kind": "paraphrase", "review_status": "reviewed" },
+    { "a": "What time do the backups run?", "b": "When is the nightly backup job scheduled?", "label": "positive", "kind": "paraphrase", "review_status": "reviewed" },
+    { "a": "The consumer retries failed messages before giving up", "b": "Failed events are attempted again several times and then set aside", "label": "positive", "kind": "paraphrase", "review_status": "reviewed" },
+    { "a": "Bake covered for 20 minutes", "b": "Keep the lid on the pot for the first twenty minutes in the oven", "label": "positive", "kind": "paraphrase", "review_status": "reviewed" },
+    { "a": "monthly groceries budget", "b": "how much I spend on food shopping every month", "label": "positive", "kind": "synonym", "review_status": "reviewed" },
+    { "a": "equipment stipend", "b": "allowance for home office furniture", "label": "positive", "kind": "synonym", "review_status": "reviewed" },
+    { "a": "IoT devices are isolated on their own VLAN", "b": "smart home gadgets are kept on a separate network segment", "label": "positive", "kind": "synonym", "review_status": "reviewed" },
+    { "a": "How much RAM does the server have?", "b": "How much memory is installed in the machine?", "label": "positive", "kind": "synonym", "review_status": "reviewed" },
+    { "a": "FDE", "b": "full disk encryption", "label": "positive", "kind": "abbreviation", "review_status": "reviewed" },
+    { "a": "DLQ", "b": "dead-letter queue", "label": "positive", "kind": "abbreviation", "review_status": "reviewed" },
+    { "a": "RRF", "b": "reciprocal rank fusion", "label": "positive", "kind": "abbreviation", "review_status": "reviewed" },
+    { "a": "k8s liveness probe", "b": "Kubernetes liveness check", "label": "positive", "kind": "abbreviation", "review_status": "reviewed" },
+    { "a": "ADR", "b": "architecture decision record", "label": "positive", "kind": "abbreviation", "review_status": "reviewed" },
+    { "a": "promote the standby replica", "b": "fail over to the secondary database", "label": "positive", "kind": "domain", "review_status": "reviewed" },
+    { "a": "idempotent message handler", "b": "processing the same event twice has no extra effect", "label": "positive", "kind": "domain", "review_status": "reviewed" },
+    { "a": "BM25 length normalization", "b": "discounting long documents in lexical ranking", "label": "positive", "kind": "domain", "review_status": "reviewed" },
+    { "a": "readiness probe failure removes the pod from service endpoints", "b": "an unready pod stops receiving traffic", "label": "positive", "kind": "domain", "review_status": "reviewed" },
+    { "a": "Wie oft laufen die Backups?", "b": "How often do the backups run?", "label": "positive", "kind": "multilingual", "review_status": "reviewed" },
+    { "a": "¿Dónde está la estación de tren?", "b": "Where is the train station?", "label": "positive", "kind": "multilingual", "review_status": "reviewed" },
+    { "a": "abonnement Internet mensuel", "b": "monthly internet subscription", "label": "positive", "kind": "multilingual", "review_status": "reviewed" },
+    { "a": "restablecer el router a los valores de fábrica", "b": "factory reset of the router", "label": "positive", "kind": "multilingual", "review_status": "reviewed" },
+    { "a": "Feierabend-Ritual am Ende des Arbeitstages", "b": "shutdown ritual at the end of the workday", "label": "positive", "kind": "multilingual", "review_status": "reviewed" },
+    { "a": "sourdough starter feeding ratio", "b": "Kafka consumer group offsets", "label": "negative", "kind": "unrelated", "review_status": "reviewed" },
+    { "a": "pastel de nata in Lisbon", "b": "PostgreSQL replication lag", "label": "negative", "kind": "unrelated", "review_status": "reviewed" },
+    { "a": "two-minute rule for habits", "b": "router LED indicators", "label": "negative", "kind": "unrelated", "review_status": "reviewed" },
+    { "a": "board approved two engineers", "b": "sourdough baking temperature", "label": "negative", "kind": "unrelated", "review_status": "reviewed" },
+    { "a": "WireGuard remote access", "b": "Spotify subscription renewal", "label": "negative", "kind": "unrelated", "review_status": "reviewed" },
+    { "a": "liveness probe", "b": "lifetime product warranty", "label": "negative", "kind": "near-miss", "review_status": "reviewed" },
+    { "a": "backup retention policy", "b": "employee retention strategy", "label": "negative", "kind": "near-miss", "review_status": "reviewed" },
+    { "a": "router firmware update", "b": "washing machine software update", "label": "negative", "kind": "near-miss", "review_status": "reviewed" },
+    { "a": "Python packaging with pyproject", "b": "packing a suitcase for a trip to Lisbon", "label": "negative", "kind": "near-miss", "review_status": "reviewed" },
+    { "a": "Kafka partition key", "b": "car key replacement", "label": "negative", "kind": "near-miss", "review_status": "reviewed" },
+    { "a": "dead-letter topic", "b": "letter to the tax office", "label": "negative", "kind": "near-miss", "review_status": "reviewed" },
+    { "a": "HMAC signature of webhooks", "b": "signature on the lease contract", "label": "negative", "kind": "near-miss", "review_status": "reviewed" },
+    { "a": "VLAN for guests", "b": "guest list for the wedding", "label": "negative", "kind": "near-miss", "review_status": "reviewed" },
+    { "a": "Wie oft laufen die Backups?", "b": "Wie backe ich Sauerteigbrot?", "label": "negative", "kind": "near-miss", "review_status": "reviewed" },
+    { "a": "time blocking the workday", "b": "blocking ads with Pi-hole", "label": "negative", "kind": "near-miss", "review_status": "reviewed" },
+    { "a": "monthly rent", "b": "rent a car in Lisbon", "label": "negative", "kind": "near-miss", "review_status": "reviewed" },
+    { "a": "standby database replica", "b": "standby mode of the television", "label": "negative", "kind": "near-miss", "review_status": "reviewed" },
+    { "a": "equipment stipend for remote employees", "b": "gym membership fee", "label": "negative", "kind": "near-miss", "review_status": "reviewed" }
+  ]
+}

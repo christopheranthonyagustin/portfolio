@@ -1,0 +1,1 @@
+{ "name": "no-rerank", "description": "Fused order only; the heuristic reranker is switched off.", "retrieval": { "reranker": "none" } }

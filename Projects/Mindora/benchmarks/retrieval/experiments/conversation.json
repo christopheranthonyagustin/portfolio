@@ -1,0 +1,1 @@
+{ "name": "conversation", "description": "Conversation-aware: each user/assistant exchange kept together.", "chunking": { "strategy": "conversation" } }

@@ -1,0 +1,1 @@
+{ "name": "rerank-depth-20", "description": "Rerank only the top 20 fused candidates.", "retrieval": { "rerank_depth": 20 } }

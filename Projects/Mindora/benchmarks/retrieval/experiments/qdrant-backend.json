@@ -1,0 +1,1 @@
+{ "name": "qdrant-backend", "description": "Separate mindora_eval_* Qdrant collection (HNSW, as production) instead of exact in-memory search.", "vectors": { "backend": "qdrant" } }

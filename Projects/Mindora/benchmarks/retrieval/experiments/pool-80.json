@@ -1,0 +1,1 @@
+{ "name": "pool-80", "description": "Larger candidate pool per retriever.", "retrieval": { "candidate_pool": 80 } }

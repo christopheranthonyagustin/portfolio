@@ -1,0 +1,1 @@
+{ "name": "similarity-dot", "description": "Dot product instead of cosine for exact vector search.", "vectors": { "similarity": "dot" } }

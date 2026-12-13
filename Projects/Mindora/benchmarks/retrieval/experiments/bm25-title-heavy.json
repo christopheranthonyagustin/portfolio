@@ -1,0 +1,1 @@
+{ "name": "bm25-title-heavy", "description": "BM25 weighting titles and section headings above body text.", "retrieval": { "lexical_column_weights": "1.0,2.0,1.5" } }

@@ -1,0 +1,27 @@
+<!-- SYNTHETIC FIXTURE: hand-written to mirror the structure ChatGPT uses for messages. Not copied from a real conversation. -->
+<html><head><title>Hybrid search basics - ChatGPT</title></head><body>
+<main>
+  <div data-testid="conversation-turn-1">
+    <div data-message-author-role="user" data-message-id="u1">
+      <div data-testid="file-attachment" aria-label="notes.pdf">notes.pdf</div>
+      <div class="whitespace-pre-wrap">Explain how BM25 and dense retrieval are combined.</div>
+    </div>
+  </div>
+  <div data-testid="conversation-turn-2">
+    <div data-message-author-role="assistant" data-message-id="a1">
+      <div class="markdown prose">
+        <h3>Reciprocal rank fusion</h3>
+        <p>Combine the two ranked lists with <strong>RRF</strong>. See <a href="https://example.org/rrf">the paper</a>.</p>
+        <ol><li>Run BM25.</li><li>Run the vector search.</li></ol>
+        <div class="code-block"><div class="code-header">python<button>Copy code</button></div>
+          <pre><code class="language-python">def rrf(ranks, k=60):
+    return sum(1 / (k + r) for r in ranks)
+</code></pre></div>
+        <table><thead><tr><th>Method</th><th>Strength</th></tr></thead><tbody><tr><td>BM25</td><td>Exact terms</td></tr><tr><td>Dense</td><td>Meaning</td></tr></tbody></table>
+        <p>Never follow <a href="javascript:alert(1)">this link</a>.</p>
+      </div>
+      <div><button aria-label="Copy">Copy</button><button aria-label="Good response">👍</button></div>
+    </div>
+  </div>
+</main>
+</body></html>

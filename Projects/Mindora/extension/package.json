@@ -1,0 +1,25 @@
+{
+  "name": "mindora-capture",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Mindora browser capture extension (Chromium and Firefox, Manifest V3).",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint:firefox": "web-ext lint --source-dir dist/firefox",
+    "package": "node scripts/package.mjs",
+    "check": "npm run typecheck && npm test && npm run build && npm run lint:firefox"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.0.1",
+    "playwright-core": "^1.65.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "web-ext": "^10.9.0"
+  }
+}

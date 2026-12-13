@@ -1,0 +1,68 @@
+{
+  "Mindora": {
+    "VaultPath": "C:\\portfolio",
+    "Vault": {
+      "ExcludedRelativePaths": [
+        "Projects/Mindora/src",
+        "Projects/Mindora/tests",
+        "Projects/Mindora/extension",
+        "Projects/Mindora/artifacts",
+        "Projects/Mindora/scripts",
+        "Knowledge/_Mindora Proposals"
+      ],
+      "DocumentExtensions": [ ".pdf", ".docx", ".xlsx", ".xlsm", ".pptx" ],
+      "MaxDocumentBytes": 104857600
+    },
+    "Publishing": {
+      "Enabled": true,
+      "KnowledgeFolder": "Knowledge",
+      "ProposalsFolder": "Knowledge/_Mindora Proposals",
+      "AutoApplySafeRefinements": false,
+      "PublishDocuments": true,
+      "MinDocumentChars": 600
+    },
+    "Sync": {
+      "WatchEnabled": true,
+      "DebounceMilliseconds": 3000,
+      "MissingRetentionDays": 30,
+      "PurgeDeletedContent": true,
+      "MaxFilesPerPass": 300,
+      "TempRetentionHours": 24
+    },
+    "Ingestion": {
+      "ScanIntervalSeconds": 900,
+      "DocumentRoots": [],
+      "ConversationSettleSeconds": 600
+    },
+    "Ollama": {
+      "BaseUrl": "http://127.0.0.1:11434",
+      "EmbeddingModel": "bge-m3",
+      "ChatModel": "llama3.2:3b"
+    },
+    "Qdrant": {
+      "BaseUrl": "http://127.0.0.1:6333",
+      "Collection": "mindora_chunks",
+      "ExecutablePath": ""
+    },
+    "Retrieval": {
+      "TopK": 8,
+      "MinEvidenceScore": 0.15
+    },
+    "Receiver": {
+      "Enabled": true,
+      "Port": 47821,
+      "AllowedOrigins": []
+    },
+    "Media": {
+      "RetainRawMedia": false
+    },
+    "Dedup": {
+      "NearDuplicateThreshold": 0.8,
+      "SemanticThreshold": 0.92
+    },
+    "Storage": {
+      "MinFreeDiskMb": 2048,
+      "BackupRetentionCount": 10
+    }
+  }
+}

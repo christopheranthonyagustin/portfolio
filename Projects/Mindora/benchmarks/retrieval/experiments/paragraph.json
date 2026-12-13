@@ -1,0 +1,1 @@
+{ "name": "paragraph", "description": "Paragraphs packed up to the size limit.", "chunking": { "strategy": "paragraph" } }

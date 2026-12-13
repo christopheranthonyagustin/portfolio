@@ -1,0 +1,1 @@
+{ "name": "budget-6000", "description": "Smaller context budget.", "retrieval": { "context_char_budget": 6000 } }

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Mindora capture settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <h1>Mindora capture</h1>
+    <p class="note">Captures the visible text of your ChatGPT, Claude and Gemini conversations and sends it only to the Mindora receiver on this computer.</p>
+
+    <section>
+      <h2>Receiver</h2>
+      <label>Receiver URL <input id="receiverUrl" type="url" spellcheck="false" autocomplete="off"></label>
+      <label>Pairing token <input id="token" type="password" spellcheck="false" autocomplete="off"></label>
+      <p class="hint">Get the token by running <code>mindora pair</code> on this computer.</p>
+      <div class="row">
+        <button id="save" type="button">Save</button>
+        <button id="test" type="button">Test connection</button>
+        <span id="result" role="status"></span>
+      </div>
+    </section>
+
+    <section id="vault-section">
+      <h2>Obsidian vault</h2>
+      <p class="hint">The vault is read and written by the Mindora program on this computer, not by the browser. A browser extension cannot open <code>C:\</code> folders, so these settings ask the running Mindora for its vault and let you change it. Your notes are only checked here, never changed.</p>
+      <dl class="facts">
+        <dt>In use by Mindora</dt><dd id="vaultActive">Not checked yet</dd>
+        <dt>Status</dt><dd id="vaultState">–</dd>
+        <dt>Saved in Mindora settings</dt><dd id="vaultConfigured">–</dd>
+        <dt>Indexed sources</dt><dd id="vaultSources">–</dd>
+      </dl>
+      <p id="vaultNotice" class="notice" hidden></p>
+      <label>Vault folder <input id="vaultPath" type="text" spellcheck="false" autocomplete="off" placeholder="C:\portfolio"></label>
+      <div class="row">
+        <button id="vaultRefresh" type="button">Refresh</button>
+        <button id="vaultCheck" type="button">Check folder</button>
+        <button id="vaultSave" type="button">Use this folder</button>
+        <span id="vaultResult" role="status"></span>
+      </div>
+    </section>
+
+    <section>
+      <h2>Capture</h2>
+      <label class="check"><input id="enabled" type="checkbox"> Capture is on</label>
+      <label class="check"><input id="p-chatgpt" type="checkbox"> ChatGPT</label>
+      <label class="check"><input id="p-claude" type="checkbox"> Claude</label>
+      <label class="check"><input id="p-gemini" type="checkbox"> Gemini</label>
+    </section>
+
+    <section>
+      <h2>Sites</h2>
+      <p class="hint">Whether the browser lets Mindora read each site, and what it saw there. This updates every few seconds.</p>
+      <ul id="sites"></ul>
+      <button id="grant" type="button" hidden>Allow access to the AI sites</button>
+    </section>
+
+    <section>
+      <h2>Queue</h2>
+      <p id="status">Loading…</p>
+      <button id="retry" type="button">Retry now</button>
+      <ul id="dead"></ul>
+    </section>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

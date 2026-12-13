@@ -1,0 +1,1 @@
+{ "name": "markdown-section", "description": "One chunk per Markdown section, no merging of small sections.", "chunking": { "strategy": "markdown-section" } }

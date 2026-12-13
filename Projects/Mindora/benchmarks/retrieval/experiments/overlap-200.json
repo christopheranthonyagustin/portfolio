@@ -1,0 +1,1 @@
+{ "name": "overlap-200", "description": "Structure chunker with 200 characters of overlap between consecutive chunks of a section.", "chunking": { "overlap_chars": 200 } }

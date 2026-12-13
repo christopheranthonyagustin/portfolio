@@ -1,0 +1,13 @@
+<!-- SYNTHETIC FIXTURE: hand-written to mirror the custom elements Gemini uses for messages. Not copied from a real conversation. -->
+<html><head><title>Backup strategy - Gemini</title></head><body>
+<chat-window>
+  <user-query><div class="query-text"><p class="query-text-line">How often should I back up SQLite?</p></div></user-query>
+  <model-response>
+    <message-content><div class="markdown">
+      <p>Back up <em>nightly</em> using the online backup API.</p>
+      <ul><li>Keep 14 copies</li><li>Verify each archive<ul><li>check the SHA-256</li></ul></li></ul>
+      <code-block><div class="code-block-decoration">Bash</div><pre><code>sqlite3 mindora.db ".backup backup.db"</code></pre></code-block>
+    </div></message-content>
+  </model-response>
+</chat-window>
+</body></html>

@@ -1,0 +1,1 @@
+{ "name": "parent-child", "description": "Small child chunks for matching, whole section added to the context when the budget allows.", "chunking": { "strategy": "parent-child" }, "retrieval": { "context_parent_expansion": true } }

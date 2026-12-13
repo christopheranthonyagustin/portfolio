@@ -1,0 +1,1 @@
+{ "name": "fusion-linear", "description": "Weighted min-max score fusion instead of reciprocal rank fusion.", "retrieval": { "fusion_method": "linear" } }

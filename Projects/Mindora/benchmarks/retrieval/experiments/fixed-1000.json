@@ -1,0 +1,1 @@
+{ "name": "fixed-1000", "description": "Fixed-size windows, no structure, 150 overlap (naive baseline).", "chunking": { "strategy": "fixed", "max_chars": 1000, "overlap_chars": 150 } }

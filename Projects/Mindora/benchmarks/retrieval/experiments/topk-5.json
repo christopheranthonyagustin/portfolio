@@ -1,0 +1,1 @@
+{ "name": "topk-5", "description": "Five evidence chunks instead of eight.", "retrieval": { "top_k": 5 } }

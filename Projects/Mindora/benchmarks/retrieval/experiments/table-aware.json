@@ -1,0 +1,1 @@
+{ "name": "table-aware", "description": "Large tables split into row groups that repeat the header.", "chunking": { "strategy": "table-aware" } }

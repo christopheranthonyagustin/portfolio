@@ -1,0 +1,1 @@
+{ "name": "rrf-dense-heavy", "description": "RRF with the dense list weighted twice the lexical list.", "retrieval": { "dense_weight": 2.0 } }

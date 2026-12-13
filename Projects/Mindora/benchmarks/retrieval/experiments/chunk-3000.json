@@ -1,0 +1,1 @@
+{ "name": "chunk-3000", "description": "Structure chunker with larger chunks.", "chunking": { "max_chars": 3000 } }

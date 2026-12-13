@@ -1,0 +1,22 @@
+<!-- SYNTHETIC FIXTURE: hand-written to mirror the structure Claude uses for messages. Not copied from a real conversation. -->
+<html><head><title>Queue design - Claude</title></head><body>
+<div class="conversation">
+  <div data-test-render-count="1">
+    <div data-testid="user-message"><p>Should the job queue use leases?</p>
+      <div data-testid="file-thumbnail" title="design.md">design.md</div></div>
+  </div>
+  <div data-is-streaming="false">
+    <div class="font-claude-response">
+      <p>Yes. We decided to use leases so crashed workers release their jobs.</p>
+      <pre><code class="language-sql">UPDATE jobs SET lease_until = now() + 60 WHERE id = 1;</code></pre>
+    </div>
+  </div>
+  <div data-test-render-count="1">
+    <div data-testid="user-message"><p>And the lease length?</p></div>
+  </div>
+  <div data-is-streaming="true">
+    <div class="font-claude-response"><p>Sixty seconds is a reasonable defa</p></div>
+  </div>
+  <button aria-label="Stop response">Stop</button>
+</div>
+</body></html>

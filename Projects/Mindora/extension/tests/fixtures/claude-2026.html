@@ -1,0 +1,45 @@
+<!-- SYNTHETIC FIXTURE: hand-written to mirror claude.ai message markup as seen in captures on 2026-12-05/06 (tool rows,
+     relative timestamps rendered twice, action bars, artifact cards). Not copied from a real conversation. Replace with a
+     sanitized live snapshot when one is available (see docs/personal/compatibility-matrix.md). -->
+<html><head><title>Name question - Claude</title></head><body>
+<main>
+  <div data-test-render-count="2">
+    <div class="mb-1 flex gap-2">
+      <div data-testid="file-thumbnail" title="profile.pdf"><span>profile.pdf</span><span>PDF</span></div>
+      <img src="https://claude.ai/api/org/files/abc/preview" alt="whiteboard.png" width="120" height="90">
+    </div>
+    <div class="group relative">
+      <div data-testid="user-message" class="font-user-message"><p class="whitespace-pre-wrap">what is my name?</p></div>
+      <div data-testid="action-bar-edit"><button aria-label="Edit">Edit</button></div>
+    </div>
+  </div>
+  <div data-test-render-count="2">
+    <div data-is-streaming="false" class="group relative">
+      <div class="font-claude-response">
+        <div class="tool-use-block">
+          <button aria-expanded="false"><span>Read memory</span></button>
+          <div class="tool-use-summary">Checking whether the stored profile includes a name.</div>
+          <div data-testid="tool-source">Read memory<span>Mindora, Work AI Toolkit</span></div>
+        </div>
+        <div class="standard-markdown grid-cols-1 grid">
+          <p class="font-claude-response-body">You haven’t told me your name yet. What should I call you?</p>
+          <p class="font-claude-response-body">See <a href="https://www.youtube.com/watch?v=abc123">this video</a> and <a href="https://example.org/guide?utm_source=claude">the guide</a>.</p>
+        </div>
+        <div class="artifact-block-cell"><div class="leading-tight">Name form</div><div>Code ∙ Version 2</div><div>Click to open code</div></div>
+        <div class="standard-markdown grid-cols-1 grid"><p>Tell me and I will remember it.</p></div>
+      </div>
+      <div data-testid="message-actions">
+        <button aria-label="Copy">Copy</button><button aria-label="Retry">Retry</button>
+        <span data-state="delayed-open"><span>2 minutes ago</span></span>
+      </div>
+      <div class="text-xs">2 minutes ago2 minutes ago</div>
+    </div>
+  </div>
+  <div data-test-render-count="2">
+    <div data-testid="user-message"><p>Call me Sam.</p></div>
+  </div>
+  <div data-test-render-count="2">
+    <div data-is-streaming="true"><div class="font-claude-response"><div class="standard-markdown"><p>Nice to meet y</p></div></div></div>
+  </div>
+</main>
+</body></html>
