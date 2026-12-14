@@ -1,5 +1,29 @@
 # Mindora Project State
 
+## Gmail reply triage and suggested drafts, workflow 08 (2026-12-14/15): PRODUCTION ACTIVE
+- **Root cause of the empty Drafts folder:**
+  - Mindora never enqueues `kind=draft` actions: its draft stage only records `draft_status=planned`, and `email_actions` held 0 draft actions. Workflow 08 therefore always claimed nothing.
+  - Mindora's `reply_required` rule fires on any line ending in "?", quoted text included. 124 messages carried `Mindora/Reply Needed`.
+- **Fix:** workflow 08 (`MindoraDftd0e1d8`) was rebuilt in n8n. Mindora's code and databases are unchanged. Per changed conversation, every 10 min:
+  - Decision B (7 outcomes) is made separately from Mindora's category, which is read from its labels.
+  - Flag labels follow the decision: `Reply Needed` corrected (now 7 messages in 4 threads), `Action Needed` (7 messages), `Reply Review` (created on first use).
+  - For REPLY_REQUIRED only: Mindora search (related notes only), a deterministic draft (request quoted with placeholders), validation, `drafts.create` in the thread with `In-Reply-To` and an `X-Mindora-Draft` key, then `drafts.get` read-back.
+- **Ledger and status:**
+  - ledger `D:\Tools\n8n\spool\drafts\ledger-gmail-personal.json` (ids, decisions, hashes, evidence paths; no text);
+  - status `spool\status\drafts-status-gmail-personal.json`;
+  - execution data not saved.
+- **Production:**
+  - dry run of 166 threads, reviewed by hand (2 rule fixes);
+  - live: 181 threads, of which 4 are REPLY_REQUIRED, 7 ACTION, 57 INFORMATIONAL, 82 PROMOTIONAL, 10 IRRELEVANT and 21 ALREADY_REPLIED;
+  - **4 drafts verified in Gmail** (2 HR interview scheduling requests, a recruiter, a liquidator's document request);
+  - re-runs give 4/4 duplicates prevented; nothing sent or deleted.
+- **Local model:** `llama3.2:3b` invented facts in 3 of 4 trial drafts, so it is not used to write drafts.
+- **Tests:** 24/24 unit cases (`tests/reply-decision.test.js`) and an end-to-end case against a mock Gmail; both pass.
+- **Generator:** `Projects/AI Tools & Technologies/n8n/workflows/email-triage/`; live wrapper `D:\dev\n8n-fix\drafts\build-live.js [live|dry]`. The pre-change definition is backed up at `D:\dev\n8n-fix\drafts\WF-08-before.json`.
+- **Open:**
+  1. Port the reply decision into Mindora's C# rules, so that Mindora's UI agrees with Gmail.
+  2. UNCERTAIN, edited drafts and deleted drafts have not occurred in production yet.
+- **Report:** `Projects/AI Tools & Technologies/n8n/reports/N8N_EMAIL_TRIAGE_AND_REPLY_DECISION_ASSESSMENT.md`.
 ## Email routing and n8n orchestration (2026-12-14): Gmail and Google Calendar PRODUCTION ACTIVE; Outlook DEFERRED
 - **Scope (owner, 2026-12-14):**
   - Gmail is accepted and in production. Do not rebuild it. The Work/Personal mirror into the existing top-level labels is intentional.

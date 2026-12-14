@@ -5,7 +5,9 @@
 //
 //   /calendar/v3/...   Google Calendar API v3 events.list (pagination, sync tokens, 410 on expired token, 429 injection)
 //   /gmail/v1/...      Gmail API subset: labels.list, labels.create, labels.get, messages.get, messages.modify
+//   /gmail2/v1/...     a second Gmail mailbox with whole conversations: profile, threads.get, messages.list (q), drafts.create/get
 //   /mindora/v1/...    a knowledge-intake service shaped like Mindora: records (idempotent, revisions), email label actions
+//   /mindora-mcp/v1/mcp  the knowledge system's search tool (JSON-RPC tools/call search), synthetic notes
 //   /chaos/...         an endpoint that fails N times before succeeding (retry demos)
 //   /actions/...       "simulated business actions" for the AI automation demo (recorded, never executed anywhere)
 //   /__state, /__mutate, /__reset    test control
@@ -23,7 +25,7 @@ function reset() {
     nextLabel: 3, messages: new Map(), modifyCalls: 0,
     records: [], actions: [], chaos: {}, simulated: [],
   };
-  seedCalendar(); seedMail();
+  seedCalendar(); seedMail(); seedBox();
 }
 const day = n => new Date(Date.now() + n * 86400000);
 const at = (n, h, m = 0) => { const d = day(n); d.setUTCHours(h, m, 0, 0); return d.toISOString(); };
@@ -64,7 +66,81 @@ function seedMail() {
   // An action for a message that does not exist: must end as a reported failure, never as "done".
   S.actions.push({ id: 7, kind: 'label', status: 'pending', attempts: 0, claimedUntil: 0, payload: { provider: 'gmail', accountId: 'demo-gmail', messageId: 'm-missing', add: ['Mindora/Other/Needs Review'], remove: [], markRead: false }, result: null, error: null });
 }
-reset();
+// ---- second mailbox: whole conversations for the reply-triage workflow
+const b64u = s => Buffer.from(s, 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function boxMsg(threadId, o) {
+  const B = S.box; const id = o.id || `bm-${++B.seq}`;
+  const headers = [['From', o.from], ['To', o.to || 'owner@example.test'], ['Subject', o.subject], ['Message-ID', `<${id}@mail.example.test>`], ...Object.entries(o.headers || {})].map(([name, value]) => ({ name, value }));
+  const msg = { id, threadId, labelIds: o.labels || ['INBOX'], internalDate: String(o.date || Date.now() - 3600000 * (20 - B.seq)), payload: { mimeType: 'text/plain', headers, body: { data: b64u(o.text) } } };
+  B.messages.set(id, msg);
+  return msg;
+}
+function seedBox() {
+  S.box = { seq: 0, messages: new Map(), drafts: new Map(), nextDraft: 1, mcpCalls: 0, created: 0,
+    labels: new Map([['INBOX', { id: 'INBOX', name: 'INBOX', type: 'system' }], ['SENT', { id: 'SENT', name: 'SENT', type: 'system' }], ['DRAFT', { id: 'DRAFT', name: 'DRAFT', type: 'system' }],
+      ['CATEGORY_PROMOTIONS', { id: 'CATEGORY_PROMOTIONS', name: 'CATEGORY_PROMOTIONS', type: 'system' }],
+      ['Label_RN', { id: 'Label_RN', name: 'Mindora/Reply Needed', type: 'user' }], ['Label_WM', { id: 'Label_WM', name: 'Mindora/Work/Meetings', type: 'user' }]]), nextLabel: 1 };
+  boxMsg('t-ask', { from: 'Lee Santos <lee@hr.example.test>', subject: 'Interview for the Solutions Architect role', labels: ['INBOX', 'Label_WM', 'Label_RN'],
+    text: 'Hi,\nThank you for applying. Could you provide three time slots for a one hour online interview?\nRegards,\nLee' });
+  boxMsg('t-promo', { from: 'Deals <offers@mktg.shop.example.test>', subject: 'Year-end sale: 40% off', labels: ['INBOX', 'CATEGORY_PROMOTIONS', 'Label_RN'],
+    headers: { 'List-Unsubscribe': '<mailto:u@shop.example.test>' }, text: 'Would you like to save more? Shop now, limited time offer!' });
+  boxMsg('t-alert', { from: 'Accounts <no-reply@accounts.example.test>', subject: 'Security alert', text: 'We noticed a new sign-in to your account. If this was not you, please secure your account.' });
+  boxMsg('t-replied', { from: 'Sam Reyes <sam@client.example.test>', subject: 'Contract draft', text: 'Can you review the contract draft by Friday?' });
+  boxMsg('t-replied', { from: 'Owner <owner@example.test>', to: 'sam@client.example.test', subject: 'Re: Contract draft', labels: ['SENT'], text: 'Reviewed, comments inline.' });
+  boxMsg('t-quoted', { from: 'Ana Cruz <ana@vendor.example.test>', subject: 'Re: Documents', to: 'team@vendor.example.test, owner@example.test',
+    text: 'Thanks, received the documents.\n\nOn Mon, Owner <owner@example.test> wrote:\n> Could you confirm you got them?' });
+  boxMsg('t-own', { from: 'Kai Lim <kai@partner.example.test>', subject: 'Partnership call', text: 'Are you available for a call next week?' });
+  const own = boxMsg('t-own', { from: 'Owner <owner@example.test>', to: 'kai@partner.example.test', subject: 'Re: Partnership call', labels: ['DRAFT'], text: 'Draft I started myself' });
+  S.box.drafts.set('r-own', own.id);
+}
+function parseRaw(raw) {
+  const text = Buffer.from(String(raw).replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
+  const [head, ...rest] = text.split('\r\n\r\n');
+  const headers = head.split('\r\n').map(l => { const i = l.indexOf(':'); return { name: l.slice(0, i), value: l.slice(i + 1).trim() }; });
+  const enc = (headers.find(h => /content-transfer-encoding/i.test(h.name)) || {}).value;
+  const body = enc === 'base64' ? Buffer.from(rest.join('\r\n').replace(/\s+/g, ''), 'base64').toString('utf8') : rest.join('\r\n');
+  return { headers, body };
+}
+function boxRoute(req, res, p, q, body) {
+  const B = S.box; const base = '/gmail2/v1/users/me';
+  if (/\/send$|\/trash$/.test(p) || req.method === 'DELETE') return json(res, 403, { error: 'this mock refuses send, trash and delete' });
+  if (p === base + '/profile') return json(res, 200, { emailAddress: 'owner@example.test' });
+  if (p === base + '/labels' && req.method === 'GET') return json(res, 200, { labels: [...B.labels.values()] });
+  if (p === base + '/labels' && req.method === 'POST') { const l = { id: `Label_N${B.nextLabel++}`, name: body.name, type: 'user' }; B.labels.set(l.id, l); return json(res, 200, l); }
+  if (p === base + '/messages' && req.method === 'GET') {
+    const qq = String(q.q || '');
+    const pick = /in:sent/.test(qq) ? m => m.labelIds.includes('SENT') : /label:mindora-reply-needed/.test(qq) ? m => m.labelIds.includes('Label_RN') : m => m.labelIds.includes('INBOX');
+    const rows = [...B.messages.values()].filter(m => !m.labelIds.includes('DRAFT') && pick(m)).sort((a, b) => Number(b.internalDate) - Number(a.internalDate));
+    return json(res, 200, { messages: rows.slice(0, Number(q.maxResults || 100)).map(m => ({ id: m.id, threadId: m.threadId })) });
+  }
+  let m = p.match(/^\/gmail2\/v1\/users\/me\/messages\/([^/]+)(\/modify)?$/);
+  if (m) {
+    const msg = B.messages.get(m[1]); if (!msg) return json(res, 404, { error: { code: 404, message: 'Requested entity was not found.' } });
+    if (!m[2]) return json(res, 200, msg);
+    const add = body.addLabelIds || []; const rem = body.removeLabelIds || [];
+    if (rem.includes('INBOX')) return json(res, 400, { error: { message: 'this mock refuses to archive' } });
+    msg.labelIds = [...new Set([...msg.labelIds.filter(x => !rem.includes(x)), ...add])]; return json(res, 200, { id: msg.id, threadId: msg.threadId, labelIds: msg.labelIds });
+  }
+  m = p.match(/^\/gmail2\/v1\/users\/me\/threads\/([^/]+)$/);
+  if (m) { const ms = [...B.messages.values()].filter(x => x.threadId === m[1]); return ms.length ? json(res, 200, { id: m[1], messages: ms }) : json(res, 404, { error: { code: 404, message: 'not found' } }); }
+  if (p === base + '/drafts' && req.method === 'POST') {
+    const { headers, body: text } = parseRaw(body.message.raw); const tid = body.message.threadId;
+    if (![...B.messages.values()].some(x => x.threadId === tid)) return json(res, 404, { error: { message: 'thread not found' } });
+    const msg = boxMsg(tid, { from: 'Owner <owner@example.test>', to: (headers.find(h => h.name === 'To') || {}).value, subject: (headers.find(h => h.name === 'Subject') || {}).value, labels: ['DRAFT'],
+      headers: Object.fromEntries(headers.filter(h => /^(x-mindora-draft|in-reply-to|references)$/i.test(h.name)).map(h => [h.name, h.value])), text });
+    const id = `r-${B.nextDraft++}`; B.drafts.set(id, msg.id); B.created++;
+    return json(res, 200, { id, message: { id: msg.id, threadId: tid, labelIds: msg.labelIds } });
+  }
+  m = p.match(/^\/gmail2\/v1\/users\/me\/drafts\/([^/]+)$/);
+  if (m) { const mid = B.drafts.get(m[1]); const msg = mid && B.messages.get(mid); if (!msg) return json(res, 404, { error: { code: 404, message: 'not found' } });
+    return json(res, 200, { id: m[1], message: { id: msg.id, threadId: msg.threadId, labelIds: msg.labelIds, payload: { headers: msg.payload.headers.filter(h => /x-mindora-draft|in-reply-to/i.test(h.name)) } } }); }
+  return json(res, 404, { error: 'not found' });
+}
+function boxState() {
+  const B = S.box; const dec = msg => Buffer.from(msg.payload.body.data.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
+  return { created: B.created, mcpCalls: B.mcpCalls, labels: [...B.labels.values()],
+    messages: [...B.messages.values()].map(x => ({ id: x.id, threadId: x.threadId, labelIds: x.labelIds, headers: Object.fromEntries(x.payload.headers.map(h => [h.name.toLowerCase(), h.value])), text: dec(x) })) };
+}reset();
 
 function listEvents(cal, q) {
   let rows = [...(S.cal[cal] || new Map()).values()];
@@ -113,7 +189,7 @@ http.createServer(async (req, res) => {
   if (p === '/__reset') { reset(); return json(res, 200, { ok: true }); }
   if (p === '/__state') return json(res, 200, {
     seq: S.seq, records: S.records.map(({ content, ...r }) => ({ ...r, contentPreview: String(content).slice(0, 120) })), actions: S.actions,
-    messages: [...S.messages.values()], labels: [...S.labels.values()], modifyCalls: S.modifyCalls, simulated: S.simulated, chaos: S.chaos, requests: S.requests.slice(-30),
+    messages: [...S.messages.values()], labels: [...S.labels.values()], modifyCalls: S.modifyCalls, simulated: S.simulated, chaos: S.chaos, requests: S.requests.slice(-30), box: boxState(),
   });
   if (p === '/__mutate' && req.method === 'POST') {
     const b = body || {}; const cal = b.calendarId || 'primary';
@@ -126,6 +202,13 @@ http.createServer(async (req, res) => {
     }
     if (b.op === 'expireTokens') { S.seq++; S.minValidSeq = S.seq; return json(res, 200, { minValidSeq: S.minValidSeq }); }
     if (b.op === 'failNext') { S.failNext.push({ prefix: b.prefix || '/calendar', status: b.status || 429, count: b.count || 1 }); return json(res, 200, { failNext: S.failNext }); }
+    if (b.op === 'mailEditDraft' || b.op === 'mailDeleteDraft') {
+      const msg = [...S.box.messages.values()].find(x => x.threadId === b.threadId && x.labelIds.includes('DRAFT') && x.payload.headers.some(h => /x-mindora-draft/i.test(h.name)));
+      if (!msg) return json(res, 404, { error: 'no draft' });
+      if (b.op === 'mailEditDraft') msg.payload.body.data = b64u(b.text); else { S.box.messages.delete(msg.id); for (const [k, v] of S.box.drafts) if (v === msg.id) S.box.drafts.delete(k); }
+      return json(res, 200, { ok: true });
+    }
+    if (b.op === 'mailAddMessage') return json(res, 200, boxMsg(b.threadId, b.message));
     if (b.op === 'chaos') { S.chaos[b.name] = { failuresLeft: b.failures || 2, calls: 0 }; return json(res, 200, S.chaos[b.name]); }
     return json(res, 400, { error: 'unknown op' });
   }
@@ -159,6 +242,14 @@ http.createServer(async (req, res) => {
     }
   }
   if (/^\/gmail\/v1\/users\/me\/(messages\/[^/]+\/(send|trash)|messages\/send|drafts\/send)/.test(p) || req.method === 'DELETE') return json(res, 403, { error: 'this mock refuses send, trash and delete' });
+
+  if (p.startsWith('/gmail2/')) return boxRoute(req, res, p, q, body);
+  if (p === '/mindora-mcp/v1/mcp' && req.method === 'POST') {   // knowledge search: synthetic notes, no auth (loopback, like the real service)
+    S.box.mcpCalls++;
+    const results = [{ title: 'Interview notes: HR Example screening', path: 'evidence/hr-example-screening.md', text: 'Screening call with HR Example on the Solutions Architect role.' },
+      { title: 'Unrelated newsletter', path: 'evidence/newsletter.md', text: 'Weekly digest.' }];
+    return json(res, 200, { jsonrpc: '2.0', id: body && body.id, result: { content: [{ type: 'text', text: JSON.stringify({ query: body.params.arguments.query, results }) }] } });
+  }
 
   // ---- Mindora-shaped intake (bearer token)
   if (p.startsWith('/mindora/')) {

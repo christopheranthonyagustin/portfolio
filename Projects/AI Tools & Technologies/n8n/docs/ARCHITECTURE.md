@@ -24,7 +24,7 @@ flowchart TB
     W06[06 Shared pipeline<br/>normalize, spool, deliver]
     W07G[07 Labels - Gmail]
     W07O[07 Categories - Outlook]
-    W08[08 Drafts - never sent]
+    W08[08 Reply triage and drafts - never sent]
     W10[10 Retry spool]
     W11[11 Reconciliation 7 d]
     W12[12 Monitoring]

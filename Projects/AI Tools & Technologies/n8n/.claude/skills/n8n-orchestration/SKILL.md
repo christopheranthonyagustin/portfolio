@@ -41,6 +41,31 @@ Rules:
 - Exact label checks: `GET users/me/messages/{id}?format=minimal&fields=id,threadId,labelIds` (no snippet, so no content in logs) and `GET users/me/labels/{id}` for `messagesTotal`.
 - The HTTP Request node can call any Gmail endpoint with the Gmail credential: `authentication: predefinedCredentialType`, `nodeCredentialType: gmailOAuth2`.
 
+## 3a. Reply triage and suggested drafts (never sent)
+- Keep the **reply decision** (REPLY_REQUIRED, ACTION_REQUIRED_NO_REPLY, INFORMATIONAL, PROMOTIONAL, IRRELEVANT, ALREADY_REPLIED, UNCERTAIN) separate from the **classification**. Read the category from the knowledge system's labels; do not re-derive it.
+- Decide per **conversation**:
+  - fetch the whole thread;
+  - if the owner sent the last real message, the decision is ALREADY_REPLIED;
+  - read only the cleaned latest message, without quoted history, signatures or legal footers.
+- Treat sender signals as evidence, never as a verdict by sender: list headers, no-reply addresses, bulk sub-domains, Gmail tabs, Feedback-ID, automated footers. The same job board sends both alerts and recruiter messages; "Name via Platform <...>" is a person.
+- Automated mail is never REPLY_REQUIRED. "Asks you to do something" is ACTION_REQUIRED_NO_REPLY, not a draft. Never follow links in email.
+- Draft only for REPLY_REQUIRED, and only when all of these hold:
+  - the request is fresh (30 days or less);
+  - the conversation holds no draft;
+  - the recipient is a real person.
+- When drafting:
+  - search the knowledge base only for these threads, and keep only notes about the same correspondent or subject;
+  - prefer a **deterministic draft** (each request quoted, with a placeholder under it) over a small local model, which invents status, availability and attachments;
+  - validate before writing: no numbers or dates that are not in the sources, no first-person claims or commitments outside placeholders, no "attached", no links, no parroting.
+- Draft lifecycle:
+  - `drafts.create` with `threadId`, `In-Reply-To`/`References` and an `X-Mindora-Draft: <threadId>:<messageId>` header (Gmail keeps it);
+  - read back with `drafts.get` (same id and threadId) before recording success;
+  - any draft already in the thread blocks a new one: that gives idempotency after a lost ledger write, and keeps drafts the owner started;
+  - a body-hash change means the owner edited the draft (never touch it), and a missing draft means the owner deleted it (never recreate it);
+  - a failed create is retried up to 3 times, then flagged for review.
+- Ledger and status files hold ids, decisions, hashes and counts, never email text. Save no execution data.
+- Fetch at most ~30 full threads per run. A larger batch can stall the Code-node task runner (payload size), and bursts trip Gmail's per-user quota.
+- Roll out with a dry-run mode first (decisions to a local file, no labels or drafts), review it by hand, then go live.
 ## 4. Outlook facts
 
 - Folders and categories are different. Moving a message (`POST /messages/{id}/move`) changes its id; categories are a string list on the message (`PATCH categories`). Merge with the existing list; never overwrite it.

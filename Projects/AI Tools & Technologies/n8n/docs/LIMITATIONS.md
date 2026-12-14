@@ -7,6 +7,7 @@ What this repository does not prove, and what was not tested. Read this before r
 | Item | Why |
 |---|---|
 | Google Calendar edge cases against the real API | Production runs against the real API covered: initial import, re-import deduplication, incremental with no change, cancelled events skipped on first import, and private redaction. Real updates, cancellations of imported events, recurring exceptions, 410 and 429 were covered only by the mock, which implements the documented `events.list` contract. No real calendar event was created or edited to provoke them. |
+| Reply decisions | Lexical rules, calibrated on one mailbox. Uncertain cases are flagged, not drafted. Drafts are scaffolds (the request quoted with placeholders), because the local 3B model invented facts in 3 of 4 trials. Mindora's own `reply_required` column still uses its older rule. |
 | Outlook / Microsoft Graph | **DEFERRED.** The owner has no company mailbox yet. The Outlook workflows (04, 05, 07 Outlook) exist unchanged and inactive. No Outlook credential exists, and no Outlook run took place. |
 | Error workflow trigger | n8n's CLI `execute` does not fire the `errorWorkflow`; the handler template was imported but not triggered end to end. |
 | Queue mode, Postgres, multiple workers | Everything ran in regular mode on SQLite. |

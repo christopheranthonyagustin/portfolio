@@ -25,8 +25,8 @@ const calCheckpoint = () => readJson(path.join(spool, 'calendar', 'checkpoint-gc
 test.before(async () => {
   if (skip) return;
   execFileSync(process.execPath, [path.join(repo, 'scripts', 'render.js')], { stdio: 'inherit' });
-  for (const d of ['calendar', 'status', 'results', 'ai']) fs.rmSync(path.join(spool, d), { recursive: true, force: true });
-  for (const d of ['calendar', 'status', 'results', 'ai/audit', 'incidents']) fs.mkdirSync(path.join(spool, d), { recursive: true });
+  for (const d of ['calendar', 'status', 'results', 'ai', 'drafts']) fs.rmSync(path.join(spool, d), { recursive: true, force: true });
+  for (const d of ['calendar', 'status', 'results', 'ai/audit', 'incidents', 'drafts']) fs.mkdirSync(path.join(spool, d), { recursive: true });
   mockProc = startMock();
   assert.ok(await waitFor(`${mockUrl}/__state`), 'mock stack did not start');
   let r = n8n(['import:credentials', `--input=${path.join(runtime, 'credentials.json')}`]);
@@ -158,4 +158,53 @@ test('AI automation: classify, validated recommendation, human approval gate, si
   assert.equal(sim[0].executed, false);
   const audits = fs.readdirSync(path.join(spool, 'ai', 'audit'));
   assert.ok(audits.some(f => f.startsWith('intake-')) && audits.filter(f => f.startsWith('approval-')).length === 2);
+});
+
+test('reply triage: drafts only where a reply is expected, in the conversation, verified, never duplicated; edits and deletions respected', { skip }, async () => {
+  await mock('/__reset');
+  const box = async () => (await mock('/__state')).box;
+  const ledger = () => readJson(path.join(spool, 'drafts', 'ledger-demo-gmail.json'));
+  const status = () => readJson(path.join(spool, 'status', 'drafts-status-demo-gmail.json'));
+  const ours = b => b.messages.filter(m => m.labelIds.includes('DRAFT') && m.headers['x-mindora-draft']);
+  exec('PortfolioRplyTri');
+  let b = await box();
+  const byName = Object.fromEntries(b.labels.map(l => [l.name, l.id]));
+  const L = ledger().threads;
+  assert.equal(L['t-ask'].decision, 'REPLY_REQUIRED'); assert.equal(L['t-ask'].category, 'Work/Meetings', 'classification kept separately');
+  assert.equal(L['t-promo'].decision, 'PROMOTIONAL'); assert.equal(L['t-alert'].decision, 'ACTION_REQUIRED_NO_REPLY');
+  assert.equal(L['t-replied'].decision, 'ALREADY_REPLIED'); assert.notEqual(L['t-quoted'].decision, 'REPLY_REQUIRED');
+  assert.equal(ours(b).length, 1, 'exactly one suggested draft');
+  const d = ours(b)[0];
+  assert.equal(d.threadId, 't-ask'); assert.equal(d.headers.to, 'lee@hr.example.test'); assert.match(d.headers.subject, /^Re: Interview/);
+  assert.ok(d.headers['in-reply-to'], 'threaded with In-Reply-To');
+  assert.match(d.text, /> Could you provide three time slots/); assert.match(d.text, /\[your available dates and times\]/);
+  assert.match(d.text, /Related in Mindora: "Interview notes: HR Example screening"/, 'only the relevant note is cited');
+  assert.equal(b.mcpCalls, 1, 'knowledge search only for the thread that needs a reply');
+  assert.equal(b.messages.filter(m => m.threadId === 't-own' && m.labelIds.includes('DRAFT')).length, 1, 'the owner\'s own draft is kept, no second one');
+  const msg = id => b.messages.find(m => m.id === id);
+  assert.ok(!b.messages.find(m => m.threadId === 't-promo').labelIds.includes('Label_RN'), 'wrong Reply Needed flag removed from a promotion');
+  assert.ok(b.messages.find(m => m.threadId === 't-ask' && !m.labelIds.includes('DRAFT')).labelIds.includes('Label_RN'));
+  assert.ok(b.messages.find(m => m.threadId === 't-alert').labelIds.includes(byName['Mindora/Action Needed']), 'action flag created and applied');
+  assert.ok(b.messages.filter(m => !m.labelIds.includes('DRAFT') && !m.labelIds.includes('SENT')).every(m => m.labelIds.includes('INBOX')), 'nothing archived');
+  let s = status(); assert.equal(s.run.draftsCreated, 1); assert.equal(s.state, 'OK'); assert.ok(!JSON.stringify(s).includes('time slots'), 'no email text in the status file');
+
+  exec('PortfolioRplyTri');                                         // duplicate execution
+  b = await box(); assert.equal(ours(b).length, 1, 'no duplicate draft'); assert.equal(b.created, 1);
+
+  await mock('/__mutate', { op: 'mailEditDraft', threadId: 't-ask', text: 'Hi Lee, Tuesday 10:00 works. (edited by the owner)' });
+  exec('PortfolioRplyTri');
+  b = await box(); assert.match(ours(b)[0].text, /edited by the owner/, 'edited draft untouched'); assert.equal(ledger().threads['t-ask'].draftState, 'edited');
+
+  await mock('/__mutate', { op: 'mailDeleteDraft', threadId: 't-ask' });
+  exec('PortfolioRplyTri');
+  b = await box(); assert.equal(ours(b).length, 0, 'a draft the owner deleted is not recreated'); assert.equal(ledger().threads['t-ask'].draftState, 'deleted');
+
+  await mock('/__mutate', { op: 'mailAddMessage', threadId: 't-new', message: { from: 'Mia Tan <mia@client.example.test>', subject: 'Quote request', text: 'Hello,\nCould you send us your rate card?\nThanks, Mia' } });
+  await mock('/__mutate', { op: 'failNext', prefix: '/gmail2/v1/users/me/drafts', status: 500, count: 1 });
+  exec('PortfolioRplyTri');                                         // Gmail API failure: recoverable state
+  b = await box(); assert.equal(ours(b).length, 0);
+  assert.equal(ledger().threads['t-new'].retry, true); assert.equal(status().run.draftFailures, 1); assert.equal(status().state, 'ATTENTION');
+  exec('PortfolioRplyTri');
+  b = await box(); assert.equal(ours(b).filter(m => m.threadId === 't-new').length, 1, 'created on the next run'); assert.equal(ledger().threads['t-new'].retry, false);
+  assert.ok(!(await mock('/__state')).requests.some(r => /send|trash/.test(r.path) || r.method === 'DELETE'), 'nothing sent or deleted');
 });

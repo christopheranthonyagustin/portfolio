@@ -29,7 +29,7 @@ actions. That split is the main strength of the design.
 | 06 | Shared pipeline | Execute Workflow | yes | normalize, spool, deliver, delivered marker | about 2 GB of execution data on day one, saving now off |
 | 07 G | Gmail labels | every 2 min | yes (**was never active**) | applies label actions | unresolved-label defect, **fixed**; read-back verification added |
 | 07 O | Outlook categories | every 2 min | no | applies categories | DEFERRED |
-| 08 | Drafts (never sent) | every 5 min | yes | creates drafts from draft actions | 0 draft actions so far: NOT TESTED in production |
+| 08 | Reply triage and suggested drafts (never sent) | every 10 min | yes | reply decision per conversation, flag labels, verified drafts only where a reply is expected | rebuilt 2026-12-14: 181 threads triaged, 4 drafts verified (see N8N_EMAIL_TRIAGE_AND_REPLY_DECISION_ASSESSMENT) |
 | 10 | Retry spool | every 5 min, and from 01 | yes | re-posts pending spool files | ok |
 | 11 | Reconciliation | daily "03:00" | yes | 7-day re-read through 03 | runs at 08:00 UTC because `GENERIC_TIMEZONE` is unset |
 | 12 | Monitoring | every 15 min | yes | status file and status endpoint | ok; reports health, but not checkpoint age |

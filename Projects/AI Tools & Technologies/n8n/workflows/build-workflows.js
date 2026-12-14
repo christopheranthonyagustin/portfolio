@@ -9,6 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const here = __dirname;
 const { build: buildCalendar } = require('./calendar-ingestion/build-calendar.js');
+const { build: buildDrafts } = require('./email-triage/build-drafts.js');
 
 const MOCK_CRED = { httpHeaderAuth: { id: 'PortfolioMockTok', name: 'Mock intake token (synthetic)' } };
 const SETTINGS = { executionOrder: 'v1', saveDataErrorExecution: 'all', saveDataSuccessExecution: 'all', callerPolicy: 'workflowsFromSameOwner' };
@@ -35,6 +36,12 @@ function chain(names) { return Object.fromEntries(names.slice(0, -1).map((n, i) 
 const wf = (id, name, nodes, connections, settings = SETTINGS) => ({ id, name, active: false, nodes, connections, settings, pinData: {} });
 const outputs = [];
 function save(rel, w) { const f = path.join(here, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(w, null, 2) + '\n'); outputs.push(rel); }
+
+// ------------------------------------------------------------------ reply triage and suggested drafts (same generator as the production workflow 08)
+save('email-triage/gmail-reply-triage.json', buildDrafts({
+  id: 'PortfolioRplyTri', name: 'Portfolio - Gmail reply triage and suggested drafts (synthetic)', accountId: 'demo-gmail',
+  apiBase: '__MOCK__/gmail2/v1/users/me', auth: null, mcp: '__MOCK__/mindora-mcp/v1/mcp', spool: '__SPOOL__', mode: 'live',
+}));
 
 // ------------------------------------------------------------------ calendar ingestion (same generator as the production workflow)
 save('calendar-ingestion/calendar-google-ingestion.json', buildCalendar({

@@ -54,3 +54,12 @@ with a synthetic Google Calendar mock. Twelve scenarios:
 | T10 intake down, then back | checkpoint kept, then the revision is delivered; a third run delivers nothing |
 | T11 killed run then 120-event burst | Latest run: 120 created, 120 distinct, 0 failed. An earlier run under heavier load reported 32 failures, yet all 120 were stored once (hypothesis: client timeouts); the checkpoint was kept. |
 | T12 privacy | private description in 0 notes; excluded event ingested 0 times |
+
+## Reply triage (workflow 08)
+
+| Suite | Result |
+|---|---|
+| `tests/reply-decision.test.js`: 20 brief scenarios and 4 extra checks | 24 of 24 pass |
+| e2e `reply triage` (real n8n CLI against a mock Gmail and knowledge search) | pass: one verified draft in the conversation, no duplicate on re-run, owner edit untouched, owner deletion respected, 500 on create gives retry and then success, nothing sent or archived |
+| Production dry run (no writes) | 166 threads; 2 wrong calls fixed before going live |
+| Production live run | 181 threads; 4 drafts verified; re-runs make no duplicates |

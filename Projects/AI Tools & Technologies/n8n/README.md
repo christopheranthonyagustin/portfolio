@@ -10,6 +10,7 @@ with real n8n executions.
 | Integration | State |
 |---|---|
 | Gmail ingestion and label routing | Production active, verified in the mailbox |
+| Gmail reply triage and suggested drafts | Production active: a reply decision per conversation; drafts only where a reply is expected, verified in Gmail, never sent |
 | Google Calendar ingestion | Production active (read-only, incremental every 15 min) |
 | Outlook | Deferred: workflows exist but have never run; no credential |
 
@@ -18,6 +19,7 @@ with real n8n executions.
 | Area | Workflows | What it shows |
 |---|---|---|
 | Email routing | `workflows/email-routing/` | Label actions resolved to Gmail label ids, parents created first, every change read back before it is reported as done, Inbox never removed. `exports/` holds the sanitized production workflows (13). |
+| Reply triage | `workflows/email-triage/` | Reply decision kept separate from classification (7 outcomes), conversation context, selective knowledge search, verified drafts in the conversation, idempotent, owner edits respected. See `docs/EMAIL_TRIAGE.md`. |
 | Calendar ingestion | `workflows/calendar-ingestion/` | Read-only Google Calendar sync: bounded first import, sync tokens, 410 recovery, pagination, recurrence exceptions, cancellations as revisions, redaction of private events, no execution data saved. |
 | Orchestration | `workflows/orchestration/` | Parent fans out to a published sub-workflow and matches every correlation id. |
 | Reliability | `workflows/reliability/` | Retry with backoff, idempotent delivery, and the checkpoint guard for errored listings. |

@@ -12,7 +12,7 @@ same day:
 |---|---|---|---|---|
 | Gmail ingestion (02 historical, 03 monitor, 06 pipeline, 10 retry, 11 reconciliation, 12 monitoring) | yes | **yes** | | |
 | Gmail label routing (07 Gmail): nested Mindora labels, plus the owner's top-level Work and Personal labels (confirmed intentional by the owner) | yes, verified in the mailbox | **yes** | | |
-| Gmail drafts (08, never sent) | yes (definition) | **yes** | | no draft action has occurred yet |
+| Gmail reply triage and suggested drafts (08, never sent) | yes (24 unit cases, end-to-end, production dry and live run) | **yes**, every 10 min | | `UNCERTAIN`, edited and deleted drafts in production (none yet) |
 | Checkpoint guard against errored listings (02 to 05) | yes (tests and live) | **yes** (02, 03) | | |
 | Google Calendar ingestion (`MindoraGCalIngst`) | yes (12 synthetic cases, 3 portfolio cases, production import) | **yes**, every 15 min | | real updates, cancellations of imported events and recurring exceptions (none have occurred yet) |
 | Outlook (04, 05, 07 Outlook) | definitions kept, with the guard | no | **DEFERRED: no company mailbox yet** | everything Outlook |

@@ -74,3 +74,15 @@ The next run re-read the window, and every event came back as `duplicate`. That 
 ## Outlook
 
 DEFERRED: no company mailbox yet. No Outlook credential, run or activation.
+
+## Gmail reply triage and drafts (workflow 08, production active since 2026-12-14)
+
+| Measure | Value |
+|---|---|
+| Threads triaged | 181 (last 30 days, plus older threads that carried the old Reply Needed flag) |
+| Decisions | 4 reply required, 7 action required, 57 informational, 82 promotional, 10 irrelevant, 21 already replied, 0 uncertain |
+| Drafts | 4, each read back from Gmail inside its conversation. `in:drafts` = 4. |
+| Re-runs | 4 duplicates prevented per run, 0 new drafts |
+| Reply Needed flag | 124 messages before, 7 messages in 4 threads after |
+| Action Needed flag | 7 messages |
+| Sent or deleted by the workflow | 0 |

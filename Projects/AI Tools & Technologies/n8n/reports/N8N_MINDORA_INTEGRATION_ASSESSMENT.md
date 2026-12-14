@@ -46,7 +46,8 @@ Bearer-token authentication on loopback. n8n never writes Mindora's SQLite or Qd
    label workflow never ran. Recommendation: Mindora flags actions pending for longer than 15 minutes.
 4. **Relative dates.** "What is on my schedule next week" returned no calendar note (0 of 6 results). Mindora would need
    to map relative-date questions onto event dates. This is a retrieval change and was not made.
-5. **Quota errors are classified as `failed`.** Mindora could expose `rate_limited` separately, which would make the
+5. **Reply decisions live in n8n, not in Mindora.** Mindora never created draft actions (its draft stage is a placeholder), and its `reply_required` rule fires on any line ending in "?", quoted text included. Workflow 08 now decides per conversation and writes drafts itself (see N8N_EMAIL_TRIAGE_AND_REPLY_DECISION_ASSESSMENT). Mindora's own column still uses the old rule. Recommendation: port `reply-decision.js` into Mindora's rules so that its UI and Gmail agree.
+6. **Quota errors are classified as `failed`.** Mindora could expose `rate_limited` separately, which would make the
    403 quota case visible.
 
 ## Evidence of no unintended change

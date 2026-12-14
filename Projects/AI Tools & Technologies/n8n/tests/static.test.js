@@ -94,7 +94,7 @@ test('a node that both continues on error and always outputs data feeds a guarde
 });
 
 test('repository text holds no personal e-mail addresses (only example.test and documented service addresses)', () => {
-  const allowed = /@(example\.test|resource\.example\.test|synthetic\.example\.test|anthropic\.com)$/i;
+  const allowed = /@(([a-z0-9-]+\.)*example\.test|anthropic\.com)$/i;   // example.test and its sub-domains are reserved for testing (RFC 2606)
   const text = files(repo, p => /\.(md|json|js|ps1|txt|ya?ml)$/i.test(p));
   for (const t of text) {
     const s = fs.readFileSync(t, 'utf8');

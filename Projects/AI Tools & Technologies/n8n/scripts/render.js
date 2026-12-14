@@ -26,7 +26,7 @@ const done = [];
     done.push(path.relative(src, p));
   }
 })(src);
-for (const d of ['results', 'incidents', 'ai/audit', 'calendar', 'status']) fs.mkdirSync(path.join(spool, d), { recursive: true });
+for (const d of ['results', 'incidents', 'ai/audit', 'calendar', 'status', 'drafts']) fs.mkdirSync(path.join(spool, d), { recursive: true });
 // Synthetic bearer token for the mock intake service (examples/mock-services/mock-stack.js); not a secret.
 fs.writeFileSync(path.join(runtime, 'credentials.json'), JSON.stringify([{ id: 'PortfolioMockTok', name: 'Mock intake token (synthetic)', type: 'httpHeaderAuth',
   data: { name: 'Authorization', value: 'Bearer ' + (process.env.MOCK_TOKEN || 'portfolio-demo-token') } }], null, 2));
