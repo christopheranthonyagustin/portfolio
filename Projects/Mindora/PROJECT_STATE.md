@@ -1,5 +1,9 @@
 # Mindora Project State
 
+## Portfolio (2026-12-14): Arize Phoenix portfolio copy RECOVERED
+- Separate from the Phoenix investigation below, which is unchanged. The portfolio folder `C:\portfolio\Projects\AI Tools & Technologies\Arize Phoenix` was empty: the copy had been written and committed (`f5ee75e5`) only in the separate worktree `D:\dev\phoenix-wt`, never in the `C:\portfolio` checkout (on `mindora/recovery-1.1`). Restored from `f5ee75e5`, reorganized (demo/src, tests, scripts setup/start/stop/test, docs, reports), and given installation, configuration, security, limitations and license-notice pages.
+- Verified standalone in a clean copy with fresh venvs and no Mindora code: 25/25 offline tests; Phoenix 23.0.0 start, 7 traces x 8 spans read back over REST, content capture, stop. Report: `Projects/AI Tools & Technologies/Arize Phoenix/reports/PHOENIX_PORTFOLIO_RECOVERY_REPORT.md`. Skill troubleshooting added to both `phoenix-observability` copies. Branch `claude/project-thread-lrav5r` (based on `claude/project-thread-ub4gb2`); no PR, not merged.
+
 ## Observability (2026-12-14): Arize Phoenix investigation COMPLETE
 - Optional OpenTelemetry tracing of the query pipeline (`Mindora:Observability`, **off by default**, loopback OTLP endpoint only, no content unless `CaptureContent`, redacted). Code: `src/Mindora.Core/Observability/MindoraTelemetry.cs`, `src/Mindora.App/Tracing.cs`; spans in QueryEngine, HybridRetriever, OllamaClient. Tests: `ObservabilityTests` 26/26; suite 632/632.
 - Local Phoenix 23.0.0 (ELv2) in `observability/phoenix` (own venv, SQLite in data/, telemetry and external resources off, 30-day retention). Skill: `.claude/skills/phoenix-observability/SKILL.md`. Findings: `observability/phoenix/PHOENIX_MINDORA_ASSESSMENT.md`; closure: `PHOENIX_PROJECT_COMPLETION_REPORT.md`. Portfolio copy: `Projects/AI Tools & Technologies/Arize Phoenix`.
