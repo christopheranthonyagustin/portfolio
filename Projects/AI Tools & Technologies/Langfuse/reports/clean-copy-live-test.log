@@ -1,0 +1,138 @@
+﻿.......................................                                  [100%]
+39 passed in 4.78s
+powershell :  Network langfuse-portfolio_default Creating 
+At line:5 char:1
++ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test.ps1  ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Network langfu...fault Creating :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Network langfuse-portfolio_default Created 
+ Volume langfuse-portfolio_clickhouse_data Creating 
+ Volume langfuse-portfolio_clickhouse_data Created 
+ Volume langfuse-portfolio_clickhouse_logs Creating 
+ Volume langfuse-portfolio_clickhouse_logs Created 
+ Volume langfuse-portfolio_minio_data Creating 
+ Volume langfuse-portfolio_minio_data Created 
+ Volume langfuse-portfolio_redis_data Creating 
+ Volume langfuse-portfolio_redis_data Created 
+ Volume langfuse-portfolio_postgres_data Creating 
+ Volume langfuse-portfolio_postgres_data Created 
+ Container langfuse-portfolio-clickhouse-1 Creating 
+ Container langfuse-portfolio-minio-1 Creating 
+ Container langfuse-portfolio-redis-1 Creating 
+ Container langfuse-portfolio-postgres-1 Creating 
+ Container langfuse-portfolio-clickhouse-1 Created 
+ Container langfuse-portfolio-redis-1 Created 
+ Container langfuse-portfolio-minio-1 Created 
+ Container langfuse-portfolio-postgres-1 Created 
+ Container langfuse-portfolio-langfuse-web-1 Creating 
+ Container langfuse-portfolio-langfuse-worker-1 Creating 
+ Container langfuse-portfolio-langfuse-worker-1 Created 
+ Container langfuse-portfolio-langfuse-web-1 Created 
+ Container langfuse-portfolio-minio-1 Starting 
+ Container langfuse-portfolio-clickhouse-1 Starting 
+ Container langfuse-portfolio-postgres-1 Starting 
+ Container langfuse-portfolio-redis-1 Starting 
+ Container langfuse-portfolio-redis-1 Started 
+ Container langfuse-portfolio-postgres-1 Started 
+ Container langfuse-portfolio-minio-1 Started 
+ Container langfuse-portfolio-clickhouse-1 Started 
+ Container langfuse-portfolio-clickhouse-1 Waiting 
+ Container langfuse-portfolio-postgres-1 Waiting 
+ Container langfuse-portfolio-minio-1 Waiting 
+ Container langfuse-portfolio-redis-1 Waiting 
+ Container langfuse-portfolio-redis-1 Waiting 
+ Container langfuse-portfolio-clickhouse-1 Waiting 
+ Container langfuse-portfolio-postgres-1 Waiting 
+ Container langfuse-portfolio-minio-1 Waiting 
+ Container langfuse-portfolio-redis-1 Healthy 
+ Container langfuse-portfolio-redis-1 Healthy 
+ Container langfuse-portfolio-minio-1 Healthy 
+ Container langfuse-portfolio-minio-1 Healthy 
+ Container langfuse-portfolio-postgres-1 Healthy 
+ Container langfuse-portfolio-postgres-1 Healthy 
+ Container langfuse-portfolio-clickhouse-1 Healthy 
+ Container langfuse-portfolio-langfuse-web-1 Starting 
+ Container langfuse-portfolio-clickhouse-1 Healthy 
+ Container langfuse-portfolio-langfuse-worker-1 Starting 
+ Container langfuse-portfolio-langfuse-worker-1 Started 
+ Container langfuse-portfolio-langfuse-web-1 Started 
+Langfuse ready at http://127.0.0.1:3000 (project langfuse-portfolio; UI login in demo\config\.env)
+prompt: orion-answer v0 (fallback); session: demo-fda7b092
+OK  [extractive] Can contractors access the Orion VPN from personal devices?
+    Contractors may access the VPN only with written approval from the security officer, and never from personal devices [1]. (accepted) trace=35c774b1ede98fe1994f9c5e74650104
+OK  [extractive] What is the Orion public API rate limit in specification v2?
+    The public API rate limit is 500 requests per minute per key [1]. (accepted) trace=d8646a6ab691fced03abc933ee112e2c
+OK  [extractive] When is the Orion kickoff meeting?
+    The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 [1]. (accepted) trace=9992dd5a962310193ba7eea6d68dda00
+OK  [extractive] What is the approved Orion budget?
+    The approved Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee [1]. (accepted) trace=6c34b60a928b476630ea4f71fb60588d
+OK  [extractive] Who is the Orion security officer?
+    Contractors may access the VPN only with written approval from the security officer, and never from personal devices [1]. (accepted) trace=26efd58f4dbca731565cf5b05d884c96
+--  [wrong-figures] What is the Orion public API rate limit in specification v2?
+    The demo could not verify an answer from its sources. (figure-mismatch) trace=8e1b9ecb2244ee3893465f5d4b2de8e0
+--  [wrong-figures] What is the approved Orion budget?
+    The demo could not verify an answer from its sources. (figure-mismatch) trace=e551204510ebadcb52a275259cefe5a8
+ok   35c774b1ede98fe1994f9c5e74650104 12 obs, generation extractive-demo-v1 72+19 tokens, prompt orion-answer vNone
+ok   d8646a6ab691fced03abc933ee112e2c 12 obs, generation extractive-demo-v1 78+13 tokens, prompt orion-answer vNone
+ok   9992dd5a962310193ba7eea6d68dda00 12 obs, generation extractive-demo-v1 49+11 tokens, prompt orion-answer vNone
+ok   6c34b60a928b476630ea4f71fb60588d 12 obs, generation extractive-demo-v1 54+17 tokens, prompt orion-answer vNone
+ok   26efd58f4dbca731565cf5b05d884c96 12 obs, generation extractive-demo-v1 69+19 tokens, prompt orion-answer vNone
+ok   8e1b9ecb2244ee3893465f5d4b2de8e0 12 obs, generation extractive-demo-v1 78+13 tokens, prompt orion-answer vNone
+ok   e551204510ebadcb52a275259cefe5a8 12 obs, generation extractive-demo-v1 54+18 tokens, prompt orion-answer vNone
+7/7 traces passed
+extractive     facts=0.80 behaviour=4/5
+wrong-figures  facts=0.40 behaviour=2/5
+read back: experiments ['extractive-20261214T122743', 'wrong-figures-20261214T122743'], items 10/10, scores 40/40
+prompt: orion-answer v1 (langfuse); session: demo-4a54508d
+OK  [extractive] Can contractors access the Orion VPN from personal devices?
+    Contractors may access the VPN only with written approval from the security officer, and never from personal devices [1]. (accepted) trace=8a90571446b78b67c36d80f74d71e943
+OK  [extractive] What is the Orion public API rate limit in specification v2?
+    The public API rate limit is 500 requests per minute per key [1]. (accepted) trace=b6103276cb48a65675b1ca2bd86edf86
+OK  [extractive] When is the Orion kickoff meeting?
+    The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 [1]. (accepted) trace=d59e778ac7226c3d68a570b50399e01a
+OK  [extractive] What is the approved Orion budget?
+    The approved Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee [1]. (accepted) trace=86f272253741987e304598821be0c722
+OK  [extractive] Who is the Orion security officer?
+    Contractors may access the VPN only with written approval from the security officer, and never from personal devices [1]. (accepted) trace=acc5e6e46b3e84c98c1e88ab71f7c155
+--  [wrong-figures] What is the Orion public API rate limit in specification v2?
+    The demo could not verify an answer from its sources. (figure-mismatch) trace=e79b6fa0934e7e23e0bf35501a0d38be
+--  [wrong-figures] What is the approved Orion budget?
+    The demo could not verify an answer from its sources. (figure-mismatch) trace=05a12b2e92bec76cbb468c08b2dd5b53
+ok   8a90571446b78b67c36d80f74d71e943 12 obs, generation extractive-demo-v1 72+19 tokens, prompt orion-answer v1
+ok   b6103276cb48a65675b1ca2bd86edf86 12 obs, generation extractive-demo-v1 78+13 tokens, prompt orion-answer v1
+ok   d59e778ac7226c3d68a570b50399e01a 12 obs, generation extractive-demo-v1 49+11 tokens, prompt orion-answer v1
+ok   86f272253741987e304598821be0c722 12 obs, generation extractive-demo-v1 54+17 tokens, prompt orion-answer v1
+ok   acc5e6e46b3e84c98c1e88ab71f7c155 12 obs, generation extractive-demo-v1 69+19 tokens, prompt orion-answer v1
+ok   e79b6fa0934e7e23e0bf35501a0d38be 12 obs, generation extractive-demo-v1 78+13 tokens, prompt orion-answer v1
+ok   05a12b2e92bec76cbb468c08b2dd5b53 12 obs, generation extractive-demo-v1 54+18 tokens, prompt orion-answer v1
+7/7 traces passed
+ Container langfuse-portfolio-langfuse-web-1 Stopping 
+ Container langfuse-portfolio-langfuse-worker-1 Stopping 
+ Container langfuse-portfolio-langfuse-worker-1 Stopped 
+ Container langfuse-portfolio-langfuse-worker-1 Removing 
+ Container langfuse-portfolio-langfuse-worker-1 Removed 
+ Container langfuse-portfolio-langfuse-web-1 Stopped 
+ Container langfuse-portfolio-langfuse-web-1 Removing 
+ Container langfuse-portfolio-langfuse-web-1 Removed 
+ Container langfuse-portfolio-postgres-1 Stopping 
+ Container langfuse-portfolio-minio-1 Stopping 
+ Container langfuse-portfolio-clickhouse-1 Stopping 
+ Container langfuse-portfolio-redis-1 Stopping 
+ Container langfuse-portfolio-minio-1 Stopped 
+ Container langfuse-portfolio-minio-1 Removing 
+ Container langfuse-portfolio-redis-1 Stopped 
+ Container langfuse-portfolio-redis-1 Removing 
+ Container langfuse-portfolio-minio-1 Removed 
+ Container langfuse-portfolio-redis-1 Removed 
+ Container langfuse-portfolio-postgres-1 Stopped 
+ Container langfuse-portfolio-postgres-1 Removing 
+ Container langfuse-portfolio-clickhouse-1 Stopped 
+ Container langfuse-portfolio-clickhouse-1 Removing 
+ Container langfuse-portfolio-postgres-1 Removed 
+ Container langfuse-portfolio-clickhouse-1 Removed 
+ Network langfuse-portfolio_default Removing 
+ Network langfuse-portfolio_default Removed 
+Langfuse stopped (volumes kept)
+All requested checks passed.

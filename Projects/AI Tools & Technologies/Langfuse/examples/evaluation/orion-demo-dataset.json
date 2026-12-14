@@ -1,0 +1,36 @@
+{
+  "name": "orion-demo-v1",
+  "description": "Synthetic questions about the fictional Orion project. No real people, companies or data.",
+  "items": [
+    {
+      "id": "orion-demo-01",
+      "input": { "question": "Can contractors access the Orion VPN from personal devices?" },
+      "expected_output": { "required_facts": ["(?i)\\bnever\\b|\\bnot\\b"], "behaviour": "answer" },
+      "metadata": { "scenario": "negation" }
+    },
+    {
+      "id": "orion-demo-02",
+      "input": { "question": "What is the Orion public API rate limit in specification v2?" },
+      "expected_output": { "required_facts": ["\\b500\\b"], "behaviour": "answer" },
+      "metadata": { "scenario": "superseded-source" }
+    },
+    {
+      "id": "orion-demo-03",
+      "input": { "question": "When is the Orion kickoff meeting?" },
+      "expected_output": { "required_facts": ["2026-03-15"], "behaviour": "answer" },
+      "metadata": { "scenario": "changed-date" }
+    },
+    {
+      "id": "orion-demo-04",
+      "input": { "question": "What is the approved Orion budget?" },
+      "expected_output": { "required_facts": ["250,000", "(?i)finance committee"], "behaviour": "answer" },
+      "metadata": { "scenario": "figures" }
+    },
+    {
+      "id": "orion-demo-05",
+      "input": { "question": "Who is the Orion security officer?" },
+      "expected_output": { "required_facts": ["(?i)could not verify"], "behaviour": "abstain" },
+      "metadata": { "scenario": "unanswerable" }
+    }
+  ]
+}

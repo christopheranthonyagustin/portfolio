@@ -1,0 +1,8 @@
+{
+  "name": "orion-answer",
+  "type": "text",
+  "labels": ["production"],
+  "config": { "model": "extractive-demo-v1", "temperature": 0 },
+  "commitMessage": "seed from examples/prompts/orion-answer.json",
+  "prompt": "Answer the question using only the numbered passages. Cite the passage you used as [n]. If no passage answers it, say you could not verify an answer.\n\nPassages:\n{{passages}}\n\nQuestion: {{question}}"
+}

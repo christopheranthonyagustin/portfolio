@@ -1,0 +1,21 @@
+License notice for "RAG observability with Langfuse"
+
+1. The author's own work in this folder (the demo, tests, scripts, examples and documents)
+   Copyright (c) 2026 Christopher Anthony Agustin.
+   No open-source license has been granted for it yet. Until the author adds one, all rights
+   are reserved and the code is published for reading and portfolio review.
+
+2. Third-party software this project installs or talks to (not included in this folder)
+   - Langfuse (server images langfuse/langfuse and langfuse/langfuse-worker 4.97.0):
+     MIT (Expat) license, Copyright (c) 2023-2026 ClickHouse, Inc., EXCEPT the directories
+     ee/, web/src/ee/, worker/src/ee/ and packages/shared/src/server/ee/, which are under
+     Langfuse's separate enterprise license (ee/LICENSE) and require a license key to run.
+     This project uses only the MIT-licensed core; no license key is set.
+   - docker-compose.yml in demo/config is derived from the MIT-licensed docker-compose.yml
+     in github.com/langfuse/langfuse (main, 2026-12-14), with the changes listed in its header.
+   - PostgreSQL (PostgreSQL License), ClickHouse (Apache-2.0), Redis 7 (BSD-3-Clause),
+     MinIO (GNU AGPL v3, Chainguard image): run as unmodified containers.
+   - OpenTelemetry Python SDK and OTLP exporter: Apache-2.0.
+
+No Langfuse code is copied or redistributed here. The Docker images are pulled from their
+publishers at setup time.

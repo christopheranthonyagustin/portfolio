@@ -1,0 +1,113 @@
+{
+  "dataset": "orion-demo-v1",
+  "dataset_id": "cmxmrunvz000alg07xm9eeu8b",
+  "prompt": [
+    "orion-answer",
+    1,
+    "langfuse"
+  ],
+  "experiments_read_back": [
+    "extractive-20261214T122743",
+    "wrong-figures-20261214T122743"
+  ],
+  "experiment_items_read_back": 10,
+  "scores_read_back": 40,
+  "runs": {
+    "extractive": {
+      "experiment_name": "extractive-20261214T122743",
+      "items": 5,
+      "required_facts_mean": 0.8,
+      "behaviour_pass": 4,
+      "rows": [
+        {
+          "item": "orion-demo-01",
+          "trace_id": "5c4e643d908a28504c346785737a0843",
+          "required_facts": 1.0,
+          "grounded": true,
+          "behaviour_ok": true,
+          "answer": "Contractors may access the VPN only with written approval from the security officer, and never from personal devices [1]."
+        },
+        {
+          "item": "orion-demo-02",
+          "trace_id": "11ade65f1fd6db552ca3d614ba7e5856",
+          "required_facts": 1.0,
+          "grounded": true,
+          "behaviour_ok": true,
+          "answer": "The public API rate limit is 500 requests per minute per key [1]."
+        },
+        {
+          "item": "orion-demo-03",
+          "trace_id": "6106a629f52784e8439a72875882cac1",
+          "required_facts": 1.0,
+          "grounded": true,
+          "behaviour_ok": true,
+          "answer": "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 [1]."
+        },
+        {
+          "item": "orion-demo-04",
+          "trace_id": "9ab0d33de8029514625cb90b3d6394f8",
+          "required_facts": 1.0,
+          "grounded": true,
+          "behaviour_ok": true,
+          "answer": "The approved Orion budget is USD 250,000 for fiscal year 2026, approved by the finance committee [1]."
+        },
+        {
+          "item": "orion-demo-05",
+          "trace_id": "971be5424ea78f52f4af3995eb262b13",
+          "required_facts": 0.0,
+          "grounded": true,
+          "behaviour_ok": false,
+          "answer": "Contractors may access the VPN only with written approval from the security officer, and never from personal devices [1]."
+        }
+      ]
+    },
+    "wrong-figures": {
+      "experiment_name": "wrong-figures-20261214T122743",
+      "items": 5,
+      "required_facts_mean": 0.4,
+      "behaviour_pass": 2,
+      "rows": [
+        {
+          "item": "orion-demo-01",
+          "trace_id": "2475eba03321d2b272accd064f08dcd8",
+          "required_facts": 1.0,
+          "grounded": true,
+          "behaviour_ok": true,
+          "answer": "Contractors may access the VPN only with written approval from the security officer, and never from personal devices [1]."
+        },
+        {
+          "item": "orion-demo-02",
+          "trace_id": "78510cd8da08e9546cedc0d8ee76c7d4",
+          "required_facts": 0.0,
+          "grounded": false,
+          "behaviour_ok": false,
+          "answer": "The demo could not verify an answer from its sources."
+        },
+        {
+          "item": "orion-demo-03",
+          "trace_id": "0b01301f23ca79847b8ee223e8a2fbe8",
+          "required_facts": 1.0,
+          "grounded": true,
+          "behaviour_ok": true,
+          "answer": "The Orion kickoff meeting was moved from 2026-03-01 to 2026-03-15 [1]."
+        },
+        {
+          "item": "orion-demo-04",
+          "trace_id": "122dfc3d7a4e77c995f5417c9ab06f7f",
+          "required_facts": 0.0,
+          "grounded": false,
+          "behaviour_ok": false,
+          "answer": "The demo could not verify an answer from its sources."
+        },
+        {
+          "item": "orion-demo-05",
+          "trace_id": "1eeb9662a0e4a582e8641381a47731ec",
+          "required_facts": 0.0,
+          "grounded": true,
+          "behaviour_ok": false,
+          "answer": "Contractors may access the VPN only with written approval from the security officer, and never from personal devices [1]."
+        }
+      ]
+    }
+  }
+}

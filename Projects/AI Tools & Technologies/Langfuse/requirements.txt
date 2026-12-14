@@ -1,0 +1,7 @@
+# Demo, experiment and tests. No Langfuse SDK: tracing is plain OpenTelemetry and the REST client uses the standard
+# library, so the integration pattern carries over to .NET or any other language. Same OTel versions as the Phoenix project.
+opentelemetry-api==1.46.1
+opentelemetry-sdk==1.46.1
+opentelemetry-exporter-otlp-proto-http==1.46.1
+pytest==9.2.0
+# The Langfuse server runs in Docker (demo/config/docker-compose.yml, Langfuse 4.97.0, MIT core). Nothing else is needed.
