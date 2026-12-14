@@ -23,7 +23,17 @@ Bearer-token authentication on loopback. n8n never writes Mindora's SQLite or Qd
 - Leases and idempotent result reporting allowed the backlog of 664 actions to drain on a 2-minute schedule with no
   double application.
 - The generic `/v1/records` intake took calendar events, with revisions and cancellations, and needed no Mindora code
-  change.
+  change. In production: 9 events imported as 9 notes with provenance, and a re-import returned 9 `duplicate`.
+- Retrieval: Mindora's search returned calendar notes for calendar-phrased questions. All 7 results for "calendar events
+  this month" were calendar notes, and 3 of 8 for "meetings on my Google Calendar".
+
+## Operational scope (2026-12-14)
+
+| Source | State |
+|---|---|
+| Gmail | Production active |
+| Google Calendar | Production active (incremental every 15 min) |
+| Outlook | DEFERRED: no company mailbox yet. The provider-neutral email API and shared pipeline need no redesign to add it. |
 
 ## Gaps
 
@@ -34,7 +44,9 @@ Bearer-token authentication on loopback. n8n never writes Mindora's SQLite or Qd
    is the owner's decision (open question).
 3. **Health covers syncs, not orchestration.** Mindora's status shows account sync health. It could not show that the
    label workflow never ran. Recommendation: Mindora flags actions pending for longer than 15 minutes.
-4. **Quota errors are classified as `failed`.** Mindora could expose `rate_limited` separately, which would make the
+4. **Relative dates.** "What is on my schedule next week" returned no calendar note (0 of 6 results). Mindora would need
+   to map relative-date questions onto event dates. This is a retrieval change and was not made.
+5. **Quota errors are classified as `failed`.** Mindora could expose `rate_limited` separately, which would make the
    403 quota case visible.
 
 ## Evidence of no unintended change

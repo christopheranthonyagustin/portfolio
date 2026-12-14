@@ -29,7 +29,9 @@ Guide for Mindora's own n8n instance. Section 0 holds the Mindora specifics; sec
   | `MindoraWF12Monit` | 12 monitoring |
   | `MindoraWF13Verfy` | 13 read-only label verification, inactive, run by CLI |
 
-  Calendar: `MindoraGCalIngst`, prepared but not imported; it needs a `googleOAuth2Api` credential with `calendar.readonly`.
+  Calendar: `MindoraGCalIngst` is **active** (every 15 min, since 2026-12-14). It uses a generic `googleOAuth2Api` credential named "Google account" whose granted scope is exactly `calendar.readonly`. Window: 30 days back, 30 ahead, primary calendar only. Checkpoint: `D:\Tools\n8n\spool\calendar\checkpoint-gcal-personal.json`; status: `spool\status\calendar-status-gcal-personal.json`. Read-only probes `MindoraGCalProbe` and `MindoraGCalProbe2` are inactive and CLI only.
+- **Outlook is DEFERRED** (the owner has no company mailbox yet, 2026-12-14). Do not request credentials, authenticate, modify, activate or run 04, 05 or 07 Outlook until the owner says so.
+- **Gmail is accepted as is** (owner, 2026-12-14). The Work and Personal mirror is intentional and must stay. Do not rebuild workflow 07 Gmail, the verification or the guard.
 - **Generators**:
   - email workflows: `artifacts\email-intelligence\n8n\build-workflows.js` (config `config.live.json`);
   - label fix: `artifacts\n8n-orchestration\scripts\build-fix.js`;
@@ -81,6 +83,7 @@ Rules:
 - Folders and categories are different. Moving a message (`POST /messages/{id}/move`) changes its id; categories are a string list on the message (`PATCH categories`). Merge with the existing list; never overwrite it.
 - Do only what the routing rules specify. If the rules only say "categories", do not invent folder moves.
 - n8n refuses to publish a workflow whose provider node has no credential.
+- Keep a deferred provider's workflows inactive and unchanged, with the same guards as the active ones. A provider-neutral shared pipeline means enabling it later is a credential, one controlled batch and a publish.
 
 ## 5. Google Calendar ingestion
 
@@ -91,6 +94,9 @@ Rules:
 - Changes become new revisions under the same identity; cancellations become a revision whose content says CANCELLED. Never delete history.
 - Privacy: redact `private`/`confidential` events, support an exclusion marker and calendar list, keep attendee e-mails off by default, and set `saveDataSuccessExecution` and `saveDataErrorExecution` to `none`. Write a sanitized status file instead.
 - Keep the checkpoint in a JSON file under the spool folder. Advance a calendar's token only when every event of that calendar was accepted.
+- **Create the spool sub-folders (`calendar`, `status`) before the first run.** The Read/Write File node does not create folders. A run can deliver every event and then fail on the checkpoint write. The re-run is then a full re-read, and idempotency turns it into duplicates.
+- Before the first production sync, check the credential: a read-only probe (`GET calendarList/primary?fields=accessRole,timeZone,primary`), and the granted scope from the stored token response (read the `scope` field only, never print tokens).
+- On a first import, events already cancelled are skipped. Count skip reasons with a counts-only probe instead of reading event content.
 
 ## 6. n8n 2.x operating facts (verified)
 

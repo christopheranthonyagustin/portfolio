@@ -44,7 +44,7 @@
         300
       ],
       "parameters": {
-        "jsCode": "return [{ json: {\n \"accountId\": \"gcal-personal\",\n \"source\": \"gcal-personal\",\n \"calendars\": [\n  \"primary\"\n ],\n \"excludeCalendars\": [],\n \"excludeEventIds\": [],\n \"excludeMarker\": \"#no-mindora\",\n \"historyDays\": 30,\n \"futureDays\": 180,\n \"maxPagesPerRun\": 40,\n \"privateEvents\": \"redact\",\n \"includeDescriptions\": true,\n \"includeAttendeeEmails\": false,\n \"apiBase\": \"https://www.googleapis.com/calendar/v3\"\n} }];"
+        "jsCode": "return [{ json: {\n \"accountId\": \"gcal-personal\",\n \"source\": \"gcal-personal\",\n \"calendars\": [\n  \"primary\"\n ],\n \"excludeCalendars\": [],\n \"excludeEventIds\": [],\n \"excludeMarker\": \"#no-mindora\",\n \"historyDays\": 30,\n \"futureDays\": 30,\n \"maxPagesPerRun\": 40,\n \"privateEvents\": \"redact\",\n \"includeDescriptions\": true,\n \"includeAttendeeEmails\": false,\n \"apiBase\": \"https://www.googleapis.com/calendar/v3\"\n} }];"
       },
       "executeOnce": true
     },

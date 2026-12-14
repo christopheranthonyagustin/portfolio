@@ -1,7 +1,7 @@
 # n8n email routing remediation report
 
 Date: 2026-12-14. Instance: self-hosted n8n 2.50.9 (Community, SQLite, loopback), Mindora knowledge application.
-Scope: Gmail account `gmail-personal` (Outlook account `outlook-work` is blocked, see section 6).
+Scope: Gmail account `gmail-personal`, **production active**. Outlook account `outlook-work` is **DEFERRED** (section 6).
 This report gives counts only. Message ids, subjects and senders stay out of the repository.
 
 ## 1. Problem
@@ -75,13 +75,14 @@ and left as `failed`, never `done`. It was not investigated further, because del
 - Reconciliation (11) runs daily over 7 days. Its schedule runs at 08:00 UTC (16:00 Manila) because `GENERIC_TIMEZONE` is
   unset. This is a recommendation, not changed.
 
-## 6. Outlook: NOT TESTED, blocked
+## 6. Outlook: DEFERRED
 
 - n8n has no Outlook credential, and Mindora's `outlook-work` account is disabled. n8n refuses to publish a workflow whose
   provider node has no credential.
 - The existing design for Outlook uses **categories only** (`Mindora - <Category> - <Sub>`, merged with the existing
   categories). It has no folder moves. Because no rule names a folder, no folder move was added.
-- To finish: the owner signs in to an Outlook OAuth2 credential in the n8n editor, and the Mindora account is enabled.
+- **Deferred by the owner on 2026-12-14:** there is no company mailbox yet. No credential was requested, no Outlook workflow was changed or activated, and no Outlook import ran.
+- To enable it later: the owner signs in to an Outlook OAuth2 credential in the n8n editor, and the Mindora account is enabled.
   Then repeat steps 5 and 6 of section 3 for `MindoraLbl6b82b7`, `MindoraHis6b82b7` and `MindoraMon6b82b7`.
 
 ## 7. Safety record

@@ -1,64 +1,100 @@
 # Google Calendar ingestion report
 
-Date: 2026-12-14. Design: [docs/GOOGLE_CALENDAR_INGESTION.md](../docs/GOOGLE_CALENDAR_INGESTION.md).
+Date: 2026-12-14 (updated after production activation). Design: [docs/GOOGLE_CALENDAR_INGESTION.md](../docs/GOOGLE_CALENDAR_INGESTION.md).
 
 ## Status
 
 | Part | Status |
 |---|---|
-| Workflow (generator with production, dev and portfolio variants) | Done |
-| Synthetic tests against a development copy of the Mindora intake (12 cases) | **Pass** |
+| Workflow (one generator for the production, dev and portfolio variants) | Implemented and tested |
+| Synthetic acceptance against a development copy of the Mindora intake (12 cases) | **Pass**, re-run after the credential was connected |
 | Synthetic tests in the portfolio suite (3 cases, real n8n against a mock) | **Pass** |
-| Production sync over a limited window | **NOT RUN: blocked.** n8n has no Google credential with `calendar.readonly`. Creating one needs the owner's browser consent, and the Calendar API must be enabled in the Google Cloud project. |
+| Credential | Generic Google OAuth2. **Granted scope is exactly `https://www.googleapis.com/auth/calendar.readonly`**, read from the stored token response; only the scope fields were read, never the tokens. A read-only probe returned primary calendar, access role owner. |
+| Initial production sync (30 days back, 30 days ahead, primary calendar) | **Done and validated** |
+| Incremental sync | **Production active.** Published; runs every 15 minutes with the sync token. |
+| Real-world updates, cancellations and recurring exceptions | **NOT TESTED in production.** None had occurred since activation, and events must not be created or edited to provoke them. Covered by synthetic tests. |
 
-## Design decisions (verified in tests)
+## Production results
 
-- **Read-only.** HTTP Request nodes, method GET, on `events.list` only. A generic Google OAuth2 credential limited to
-  `calendar.readonly`. The n8n Google Calendar node was not used: it lacks sync tokens, and its credential asks for
-  write scopes.
-- **Through Mindora's existing intake.** `POST /v1/records`, with source `gcal-<account>`, externalId
-  `<calendarId>:<eventId>` and idempotencyKey `<source>:<externalId>:<updated>`. There is no direct database access.
-- **Incremental.**
-  - The first run uses a bounded window (30 days back, 180 ahead), paginated with `maxResults=250`.
-  - It stores `nextSyncToken` per calendar; later runs use the token only.
-  - A 410 drops the token, and the next run does a bounded resync, where known events come back as `duplicate`.
-- **Updates and cancellations become revisions.** Mindora keeps every revision. A cancellation becomes a revision that
-  says CANCELLED; nothing is deleted.
-- **Recurrence.** `singleEvents=false`: masters carry their RRULE; modified or cancelled occurrences are separate records
-  linked by `recurringEventId`.
-- **Checkpointing.** A JSON file per account in the spool folder. A calendar's token advances only when every event of
-  that calendar was accepted.
-- **Rate limits.** 4 tries, 5 s apart, on 429 and 5xx. Batches of 5 deliveries.
-- **Privacy.**
-  - Private and confidential events are reduced to "busy" with a time.
-  - Events marked `#no-mindora`, or listed by id, are excluded.
-  - Attendee addresses are not sent.
-  - The workflow saves no execution data on success or error, and a sanitized status file replaces the logs.
+| Measure | Count |
+|---|---|
+| Events discovered in the window | 12 |
+| Imported (created in Mindora) | 9 |
+| Updated (new revisions) | 0 |
+| Skipped | 3, all cancelled before the first import (confirmed with a counts-only probe) |
+| Failed deliveries | 0 |
+| Redacted as private | 1 |
+| Re-import without a checkpoint | 9 `duplicate`, 0 new records: deduplication confirmed |
+| First incremental run | 0 changes, token advanced |
 
-## Test evidence (synthetic)
+Mindora: 9 external records, 9 distinct event identities, all at revision 1. There are 9 notes under
+`Knowledge/Evidence/External/gcal-personal/`, each with the provenance line "Google Calendar API v3 events.list
+(read-only) via n8n workflow MindoraGCalIngst".
+
+**Incident during the first run (fixed, nothing lost):** the 9 events were delivered, but writing the checkpoint failed
+because `spool/calendar` did not exist; the Read/Write File node does not create folders. After the folder was created,
+the next run re-read the window. All 9 came back as `duplicate`, and the checkpoint was written. This exercised recovery
+and deduplication in production by accident. The setup steps now create the folder first.
+
+## Mindora retrieval verification
+
+Queries went through Mindora's own search (the MCP `search` tool on the live worker). Counts only:
+
+| Query | Results | Calendar notes |
+|---|---|---|
+| "calendar events this month" | 7 | 7 |
+| "meetings on my Google Calendar" | 8 | 3 |
+| "what is on my schedule next week" | 6 | 0 |
+
+Calendar notes are indexed and retrievable. Questions phrased around relative dates ("next week") do not reach them
+yet. That is a Mindora retrieval finding, recorded here and not changed.
+
+## Design (verified in tests)
+
+- **Read-only.** HTTP Request GET on `events.list` only, with no write scopes. The n8n Google Calendar node is not used:
+  it has no sync tokens, and its credential asks for write scopes.
+- **Through Mindora's existing intake** (`POST /v1/records`):
+  - source `gcal-personal`;
+  - externalId `<calendarId>:<eventId>`;
+  - idempotencyKey `<source>:<externalId>:<updated>`.
+
+  There is no direct database access.
+- **Incremental sync.**
+  - The first run uses a bounded window with pagination (`maxResults=250`) and stores `nextSyncToken`.
+  - Later runs use the token only.
+  - A 410 response drops the token and triggers a bounded resync.
+- **Updates and cancellations** become revisions, and history is kept. **Recurrence:** masters carry the RRULE, and
+  exceptions are separate records.
+- **Checkpoint:** a token advances only when every event of that calendar was accepted. **Rate limits:** 4 tries, 5 s
+  apart.
+- **Privacy:**
+  - private and confidential events are redacted;
+  - an exclusion marker is honoured;
+  - attendee addresses are not sent;
+  - no execution data is saved.
+
+## Synthetic acceptance (latest run, 12 of 12 pass)
 
 | Case | Outcome |
 |---|---|
-| Initial import | 11 created across 2 calendars with pagination; private event redacted; excluded and out-of-window events skipped |
-| No change | 0 delivered |
-| Checkpoint lost | 11 duplicates |
-| Update / cancel | revision 2, then revision 3 "Cancelled"; revision 1 kept |
-| Recurring exceptions | 2 occurrence records |
-| 410 | detected, token dropped; resync: 13 duplicates, 1 new (an event cancelled before first import) |
-| 429 twice | retried, delivered |
-| Intake down / back | checkpoint kept / revision delivered |
-| Kill and burst of 120 | all 120 stored once; 32 deliveries reported failure although stored (hypothesis: timeouts) |
-| Privacy canary | 0 notes contain the private description; 0 occurrences in saved executions |
+| T1 initial import | 11 created across 2 calendars with pagination; private event redacted; excluded and out-of-window events skipped |
+| T2 no change | 0 delivered |
+| T3 checkpoint lost | 11 duplicates |
+| T4 / T5 update, cancel | revision 2, then revision 3 "Cancelled"; revision 1 kept |
+| T6 recurring exceptions | 2 occurrence records |
+| T7 new event | created |
+| T8 410 | detected, token dropped; resync: 13 duplicates, 1 new (an event cancelled before the first import) |
+| T9 429 twice | retried, delivered |
+| T10 intake down, then back | checkpoint kept; revision delivered; re-run delivers nothing |
+| T11 kill, then a 120-event burst | 120 created, 120 distinct, 0 failed (an earlier run under heavier load had 32 timeouts on stored records) |
+| T12 privacy canary | 0 notes contain the private description; the excluded event was never ingested |
 
-Measurement: a run takes 11 to 18 s against the mock, and 66 s for the 120-event burst.
+## Workflows added to n8n
 
-A finding from the dev runs: CLI-started executions were still stored (46 of them), although saving was set to `none`.
-They held no event content (canary count 0).
+| Id | Role | State |
+|---|---|---|
+| `MindoraGCalIngst` | ingestion | **active**, every 15 min |
+| `MindoraGCalProbe` | read-only credential probe | inactive, CLI only |
+| `MindoraGCalProbe2` | read-only counts of skip reasons | inactive, CLI only |
 
-## To finish production (owner action needed)
-
-1. Enable the Google Calendar API for the OAuth client's project.
-2. In the n8n editor, create a "Google OAuth2 API" credential named for calendar, with scope
-   `https://www.googleapis.com/auth/calendar.readonly`, and sign in.
-3. Then build the live variant with that credential id, import it inactive, and run it once with a 7-day window. Check
-   the status file and the Mindora records, and publish.
+The probes save no execution data.

@@ -6,8 +6,8 @@ What this repository does not prove, and what was not tested. Read this before r
 
 | Item | Why |
 |---|---|
-| Google Calendar against the real API | The production workflow is a template; the read-only OAuth credential did not exist when this was written. All calendar evidence comes from the mock, which implements the documented `events.list` contract (sync tokens, 410, pagination, recurrence, cancellations), not Google itself. |
-| Outlook / Microsoft Graph | No Outlook credential was available. The Outlook label (category) workflows exist in the source system but were not run. |
+| Google Calendar edge cases against the real API | Production runs against the real API covered: initial import, re-import deduplication, incremental with no change, cancelled events skipped on first import, and private redaction. Real updates, cancellations of imported events, recurring exceptions, 410 and 429 were covered only by the mock, which implements the documented `events.list` contract. No real calendar event was created or edited to provoke them. |
+| Outlook / Microsoft Graph | **DEFERRED.** The owner has no company mailbox yet. The Outlook workflows (04, 05, 07 Outlook) exist unchanged and inactive. No Outlook credential exists, and no Outlook run took place. |
 | Error workflow trigger | n8n's CLI `execute` does not fire the `errorWorkflow`; the handler template was imported but not triggered end to end. |
 | Queue mode, Postgres, multiple workers | Everything ran in regular mode on SQLite. |
 | Real LLM in the AI demo | The suite runs with the deterministic fallback so it is reproducible. Pointing `__LLM_URL__` at a local Ollama works the same way, but model quality was not evaluated here. |

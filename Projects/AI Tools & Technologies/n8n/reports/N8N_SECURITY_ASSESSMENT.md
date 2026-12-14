@@ -36,6 +36,6 @@ table is in [docs/SECURITY.md](../docs/SECURITY.md); governance is in
 1. Replace the Gmail credential with a generic Google OAuth2 credential scoped to `gmail.modify`, and move the Gmail
    nodes to HTTP Request nodes. The verification workflow already uses that pattern. This needs the owner's consent in
    a browser, and was not done.
-2. Use a separate `calendar.readonly` credential for calendar ingestion (already designed).
+2. Calendar ingestion uses a separate credential whose granted scope was verified to be exactly `calendar.readonly` (done).
 3. Turn on BitLocker for the data drive if it is not on already (not checked).
 4. Keep the static safety scan in the generator's test suite.

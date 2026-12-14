@@ -1,9 +1,17 @@
 # n8n orchestration: email routing, calendar ingestion, reliability and AI-with-approval
 
 A self-contained portfolio project about running n8n 2.x as the integration layer for a private knowledge system.
-It comes from a real deployment, in which n8n moved Gmail into a local RAG application and applied the application's
-classification back to the mailbox. Everything here runs on synthetic data, against a mock of the Google and intake APIs,
+It comes from a real deployment, in which n8n moves Gmail and Google Calendar into a local RAG application and applies
+the application's classification back to the mailbox. Everything here runs on synthetic data, against a mock of the Google and intake APIs,
 with real n8n executions.
+
+## Status of the case study
+
+| Integration | State |
+|---|---|
+| Gmail ingestion and label routing | Production active, verified in the mailbox |
+| Google Calendar ingestion | Production active (read-only, incremental every 15 min) |
+| Outlook | Deferred: workflows exist but have never run; no credential |
 
 ## What is in it
 

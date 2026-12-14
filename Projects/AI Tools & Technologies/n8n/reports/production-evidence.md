@@ -55,3 +55,22 @@ time. Repeated failures for longer than the overlap would have skipped mail sile
 
 On the first production day, before saving of successful executions was turned off for the three high-volume
 workflows, about 3.8 GB of execution data were stored (1,219 executions, 3 errors).
+
+## Google Calendar (production active since 2026-12-14)
+
+| Measure | Value |
+|---|---|
+| Credential scope granted | exactly `calendar.readonly` |
+| Window of the first import | 30 days back, 30 days ahead, primary calendar |
+| Discovered / imported / updated / skipped / failed | 12 / 9 / 0 / 3 (cancelled before import) / 0 |
+| Redacted private events | 1 |
+| Re-import without a checkpoint | 9 duplicates, 0 new |
+| Incremental run | 0 changes |
+| Retrieval (calendar notes among results) | 7 of 7, 3 of 8, 0 of 6 (relative-date question) |
+
+The first run delivered its events, but could not write its checkpoint because the spool sub-folder was missing.
+The next run re-read the window, and every event came back as `duplicate`. That was an unplanned but real recovery test.
+
+## Outlook
+
+DEFERRED: no company mailbox yet. No Outlook credential, run or activation.

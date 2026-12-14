@@ -1,5 +1,5 @@
 // Generates the Google Calendar ingestion workflow (read-only Google Calendar -> knowledge intake POST /v1/records).
-//   node build-calendar.js <outDir>       writes the production template (placeholders, no credentials)
+//   node build-calendar.js [outDir]       writes the production template (placeholders, no credentials) next to this file
 // Read-only against Google Calendar (events.list, calendar.readonly scope). Each event becomes an external record with a
 // stable identity (source + calendarId:eventId), an idempotency key (identity + Google 'updated' stamp) and, on change, a new
 // revision that links the previous one. Checkpoints (Google sync tokens) live in a JSON file in the n8n spool folder and
@@ -7,14 +7,14 @@
 // workflows/build-workflows.js uses build() for the synthetic portfolio variant.
 const fs = require('fs');
 const path = require('path');
-const out = process.argv[2] || path.join(__dirname, 'out');
+const out = process.argv[2] || __dirname;
 if (require.main === module) fs.mkdirSync(out, { recursive: true });
 
 const variants = {
   production: {
     id: 'CalendarGoogleIng', file: 'calendar-google-ingestion.production-template.json',
     name: 'Calendar - Google Calendar ingestion - <account>',
-    accountId: 'gcal-personal', calendars: ['primary'], historyDays: 30, futureDays: 180,
+    accountId: 'gcal-personal', calendars: ['primary'], historyDays: 30, futureDays: 30,   // the window used for the case study's first production import
     apiBase: 'https://www.googleapis.com/calendar/v3', auth: { id: '__GOOGLE_OAUTH2_CREDENTIAL_ID__', name: 'Google OAuth2 (calendar.readonly)' },
     mindora: 'http://127.0.0.1:47821', mindoraCred: { id: '__INTAKE_TOKEN_CREDENTIAL_ID__', name: 'Knowledge intake token' },
     spool: '__SPOOL__', schedule: true,

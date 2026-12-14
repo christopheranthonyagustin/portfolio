@@ -57,7 +57,10 @@ sequenceDiagram
 
 ## 4. Outlook
 
-Outlook has folders and categories. The existing routing scheme asks for **categories only**: it merges the existing categories with `Mindora - <Category> - <Subcategory>` and never overwrites them. Moving to a folder changes the message id and would need its own explicit rule. It was not invented here. The Outlook workflows need a Microsoft sign-in in n8n before they can be published (see LIMITATIONS.md).
+Outlook has folders and categories. The existing routing scheme asks for **categories only**: it merges the existing categories with `Mindora - <Category> - <Subcategory>` and never overwrites them. Moving to a folder changes the message id and would need its own explicit rule. It was not invented here. **Status: DEFERRED.** The owner has no company mailbox yet. The Outlook workflows are kept unchanged and inactive, and they already carry the checkpoint guard. Enabling them later needs only three steps, with no change to the shared pipeline (WF-06), which is provider-neutral:
+1. sign in a Microsoft Outlook OAuth2 credential in n8n;
+2. enable the Mindora `outlook-work` account;
+3. run one controlled batch, verify the categories on the messages, then publish 04, 05 and 07 Outlook.
 
 ## 5. Verifying real mailbox state
 

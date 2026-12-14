@@ -64,6 +64,32 @@ Synthetic tests (`tests/e2e.test.js` here, and a 12-case acceptance run against 
 ## 6. Production setup
 
 1. Enable the Google Calendar API in the Google Cloud project of the OAuth client.
-2. In n8n, create a "Google OAuth2 API" credential with scope `https://www.googleapis.com/auth/calendar.readonly` and sign in in the browser.
-3. Put its id into the production template (or select it in the editor), set `Config.calendars`, import, run once with a short window, and check the status file and the intake.
-4. Publish. The schedule then runs every 15 minutes.
+2. In n8n, create a "Google OAuth2 API" credential with scope `https://www.googleapis.com/auth/calendar.readonly`, and
+   sign in in the browser.
+3. Check the credential before the first sync with a read-only probe: `GET calendarList/primary?fields=accessRole,timeZone,primary`.
+   Confirm the granted scope is exactly `calendar.readonly`.
+4. **Create `<spool>/calendar` and `<spool>/status` first.** The Read/Write File node does not create folders. In the
+   case study, the first production run delivered its events and then failed to write the checkpoint (see section 7).
+5. Put the credential id into the production template, or select it in the editor. Set `Config.calendars` and the
+   window, import the workflow inactive, and run it once with the CLI. Check the status file and the intake.
+6. Run it again: a full re-read must return only `duplicate`, and the next run must be `incremental` with 0 events.
+7. Publish. The schedule then runs every 15 minutes.
+
+## 7. Production result (case study, 2026-12-14)
+
+| Measure | Value |
+|---|---|
+| Credential | generic Google OAuth2. Granted scope: exactly `calendar.readonly`. Primary calendar access role: owner. |
+| Window | 30 days back, 30 days ahead; primary calendar only |
+| Events discovered | 12, in 1 page |
+| Imported | 9 created, each as one note with a provenance line naming the API and the workflow |
+| Skipped | 3. All 3 were cancelled before the first import, so the first import correctly ignores them. |
+| Redacted | 1 private event (title "Private event", details withheld) |
+| Failed | 0 deliveries. The first run's checkpoint write failed because the folder was missing; nothing was lost. |
+| Re-import without a checkpoint | 9 `duplicate`, 0 new records |
+| Incremental run | mode `incremental`, 0 events |
+| Retrieval | Mindora search for "calendar events this month": 7 of 7 results were calendar notes. "meetings on my Google Calendar": 3 of 8. "what is on my schedule next week": 0 (relative-date questions are not mapped to calendar notes). |
+| Activation | published; schedule every 15 minutes |
+
+Real updates, cancellations of imported events and recurring exceptions had not yet occurred in production at the time
+of writing. They are covered by the synthetic tests only.

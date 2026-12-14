@@ -52,5 +52,5 @@ with a synthetic Google Calendar mock. Twelve scenarios:
 | T8 sync token expired | 410 detected, token dropped; resync gives 13 duplicates and 1 new (an event cancelled before it was ever imported) |
 | T9 rate limited twice | retried, delivered |
 | T10 intake down, then back | checkpoint kept, then the revision is delivered; a third run delivers nothing |
-| T11 killed run then 120-event burst | 88 reported created and 32 reported failed, yet the intake holds all 120 events once each. Hypothesis, not checked: the failures were client timeouts on requests the intake completed. The checkpoint was kept, so the next run re-reads them and gets duplicates. |
+| T11 killed run then 120-event burst | Latest run: 120 created, 120 distinct, 0 failed. An earlier run under heavier load reported 32 failures, yet all 120 were stored once (hypothesis: client timeouts); the checkpoint was kept. |
 | T12 privacy | private description in 0 notes; excluded event ingested 0 times |

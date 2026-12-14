@@ -24,17 +24,17 @@ actions. That split is the main strength of the design.
 | 01 | Startup and Recovery | n8n start, every 10 min | yes | health check, kicks retry and monitor | ok |
 | 02 | Gmail historical import (30 d) | manual | yes (published) | one-off backfill | checkpoint-on-error defect, **fixed** |
 | 03 | Gmail monitor | every 5 min | yes | incremental read from checkpoint − 2 d | same defect, **fixed**; saved about 1.6 GB of execution data on day one, saving now off |
-| 04 | Outlook historical import | manual | no | backfill | blocked: no credential; guard applied |
-| 05 | Outlook monitor | every 5 min | no | incremental | blocked: no credential; guard applied |
+| 04 | Outlook historical import | manual | no | backfill | DEFERRED (no company mailbox); guard applied |
+| 05 | Outlook monitor | every 5 min | no | incremental | DEFERRED; guard applied |
 | 06 | Shared pipeline | Execute Workflow | yes | normalize, spool, deliver, delivered marker | about 2 GB of execution data on day one, saving now off |
 | 07 G | Gmail labels | every 2 min | yes (**was never active**) | applies label actions | unresolved-label defect, **fixed**; read-back verification added |
-| 07 O | Outlook categories | every 2 min | no | applies categories | blocked: no credential |
+| 07 O | Outlook categories | every 2 min | no | applies categories | DEFERRED |
 | 08 | Drafts (never sent) | every 5 min | yes | creates drafts from draft actions | 0 draft actions so far: NOT TESTED in production |
 | 10 | Retry spool | every 5 min, and from 01 | yes | re-posts pending spool files | ok |
 | 11 | Reconciliation | daily "03:00" | yes | 7-day re-read through 03 | runs at 08:00 UTC because `GENERIC_TIMEZONE` is unset |
 | 12 | Monitoring | every 15 min | yes | status file and status endpoint | ok; reports health, but not checkpoint age |
 | 13 | Label verification | manual (CLI) | no | read-only before/after evidence | new |
-| 20 | Google Calendar ingestion | every 15 min | not imported | read-only calendar sync | waits for a `calendar.readonly` credential |
+| 20 | Google Calendar ingestion (`MindoraGCalIngst`) | every 15 min | **yes** | read-only calendar sync to `/v1/records` | production active since 2026-12-14; 9 events imported |
 | – | "Mindora - Gmail Email Ingestion" (first prototype) | – | no | obsolete | recommend archiving it in the editor (not done: outside scope) |
 
 ## 3. Strengths (verified)
