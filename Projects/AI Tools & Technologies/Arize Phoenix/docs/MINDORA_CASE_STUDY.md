@@ -36,4 +36,4 @@ Keep Phoenix as an optional, local, development-time diagnostic tool, off in pro
 - the scores say whether an answer is good;
 - the traces say why it came out that way, without needing an unreliable small LLM judge.
 
-Recommendations were documented, not implemented. See [FINAL_ASSESSMENT.md](FINAL_ASSESSMENT.md), section 14.
+Recommendations were documented, not implemented. See [PHOENIX_MINDORA_ASSESSMENT.md](../reports/PHOENIX_MINDORA_ASSESSMENT.md), section 14.

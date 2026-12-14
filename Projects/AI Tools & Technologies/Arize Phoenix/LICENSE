@@ -1,0 +1,20 @@
+License notice for "RAG observability with Arize Phoenix"
+
+1. The author's own work in this folder (the demo, tests, scripts, examples and documents)
+   Copyright (c) 2026 Christopher Anthony Agustin.
+   No open-source license has been granted for it yet. Until the author adds one, all rights
+   are reserved and the code is published for reading and portfolio review.
+
+2. Third-party software this project installs or talks to (not included in this folder)
+   - Arize Phoenix server (arize-phoenix 23.0.0): Elastic License 2.0 (ELv2).
+     ELv2 is source-available, NOT an OSI-approved open-source license. You may not provide
+     Phoenix to third parties as a hosted or managed service, circumvent license-key
+     functionality, or remove licensing notices. Running it locally or inside an
+     organisation for its own developers is allowed.
+   - arize-phoenix-client, arize-phoenix-otel, arize-phoenix-evals: Apache-2.0.
+   - OpenTelemetry Python and .NET SDKs and OTLP exporters: Apache-2.0.
+   - OpenInference semantic conventions: Apache-2.0.
+   - Phoenix agent skills phoenix-tracing and phoenix-experiments (ideas adapted in
+     .claude/skills/phoenix-observability): Apache-2.0, oss@arize.com.
+
+No Phoenix code is copied or redistributed here. Details: docs/LICENSE_AND_ATTRIBUTION.md.

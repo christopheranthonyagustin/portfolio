@@ -1,4 +1,4 @@
-# Environment for the local, isolated Phoenix server (Mindora observability investigation).
+# Environment for the local, isolated Phoenix server of this project (also used by the Mindora observability investigation).
 # Verified against arize-phoenix 23.0.0 (phoenix/config.py). Dot-source this file: . .\phoenix-env.ps1
 $PhoenixRoot = Split-Path $PSScriptRoot -Parent
 $env:PHOENIX_WORKING_DIR = Join-Path $PhoenixRoot 'data'         # isolated SQLite store (phoenix.db); never Mindora's data

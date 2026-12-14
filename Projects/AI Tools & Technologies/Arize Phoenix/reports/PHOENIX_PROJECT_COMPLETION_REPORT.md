@@ -1,5 +1,7 @@
 # Arize Phoenix investigation: completion report
 
+> **Portfolio copy.** This is the original report from the Mindora investigation, unchanged below this note. Paths refer to `Projects/Mindora/observability/phoenix` in the Mindora repository, and to the portfolio layout of commit `f5ee75e5` (`demo/tests`, `examples/...`). The portfolio folder was recovered and reorganized on 2026-12-14; see [PHOENIX_PORTFOLIO_RECOVERY_REPORT.md](PHOENIX_PORTFOLIO_RECOVERY_REPORT.md).
+
 Date: 2026-12-14. **Status: COMPLETE.** The recommendations are listed, not implemented. Langfuse was not started.
 
 ## Final status

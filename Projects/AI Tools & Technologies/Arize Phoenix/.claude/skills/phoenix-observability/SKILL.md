@@ -101,11 +101,25 @@ Annotate: `client.spans.add_span_annotation(span_id=..., annotation_name=..., an
 - Worker jobs (ingestion, embedding sync, email) and MCP tool calls are not instrumented.
 - llama3.2:3b with seed 42 is not fully deterministic when Ollama is shared: compare per example.
 
+## Troubleshooting
+- Port 6006 already in use: another Phoenix (Mindora's `observability/phoenix` or the portfolio project) is running. Each folder has its own pid file; stop the other one with its own stop script.
+- `/healthz` never answers: read `data\server.log.err`; the first start migrates a new SQLite database and is slower.
+- Spans missing: the exporter drops spans after its 2 s timeout when Phoenix is down; start Phoenix first, then rerun. Check the project name (`openinference.project.name`).
+- Tracing refused: the endpoint is not loopback or has credentials in the URL. That is the intended guard, not a bug.
+- Content appears in spans of a run that should be metadata only: the run shares a project with a `CaptureContent` run. Use a new project per run.
+
 ## Attribution
 Workflow adapted from the Apache-2.0 skills `phoenix-tracing` and `phoenix-experiments`
 (oss@arize.com) shipped in `phoenix/server/mcp/skills/` of arize-phoenix 23.0.0. The Phoenix server
 is Elastic License 2.0: use it locally; do not offer it to third parties as a hosted or managed service.
 
 ## In this portfolio project
-- The independent demo is in `demo/`. Run `python -m pytest` there for the 25 offline tests, and `python run_demo.py --trace` to send traces to a local Phoenix (project `traced-rag-demo`).
-- `examples/` holds copies of the Mindora files. The paths in the commands above are relative to `Projects/Mindora/observability/phoenix` in the Mindora repository.
+Layout: demo code in `demo/src` (`traced_rag/`, `run_demo.py`, `inspect_traces.py`), tests in `tests/`, scripts in `scripts/`, Mindora reference copies in `demo/examples/` (they need the Mindora repository and are not part of the standalone demo).
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1 [-WithServer]   # .venv (+ .phoenix-venv, arize-phoenix 23.0.0)
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test.ps1 [-Live]          # 25 offline tests (+ start, trace, read back over REST, stop)
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start.ps1                 # / stop.ps1; settings in scripts\phoenix-env.ps1, data in data\
+.venv\Scripts\python.exe demo\src\run_demo.py --trace [--capture-content] [--project <name>]
+.venv\Scripts\python.exe demo\src\inspect_traces.py --project <name> [--expect-traces 7 --expect-spans-per-trace 8] [--expect-content]
+```
+The commands in the sections above are the Mindora ones and run from `Projects/Mindora/observability/phoenix` in the Mindora repository. Security, configuration and limitations: `docs/SECURITY.md`, `docs/CONFIGURATION.md`, `docs/LIMITATIONS.md`.

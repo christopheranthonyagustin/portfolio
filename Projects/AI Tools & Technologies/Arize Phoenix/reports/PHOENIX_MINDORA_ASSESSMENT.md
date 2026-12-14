@@ -1,5 +1,7 @@
 # Arize Phoenix for Mindora: assessment
 
+> **Portfolio copy.** This is the original report from the Mindora investigation, unchanged below this note. Paths refer to `Projects/Mindora/observability/phoenix` in the Mindora repository, and to the portfolio layout of commit `f5ee75e5` (`demo/tests`, `examples/...`). The portfolio folder was recovered and reorganized on 2026-12-14; see [PHOENIX_PORTFOLIO_RECOVERY_REPORT.md](PHOENIX_PORTFOLIO_RECOVERY_REPORT.md).
+
 Date: 2026-12-14. Mindora build traced: `cf6d44b0` plus the optional OpenTelemetry instrumentation
 (branch `claude/project-thread-ub4gb2`). Data: the synthetic Orion snapshot only (7 notes, 7 chunks),
 dataset `orion-synthetic-v1.0.1` (sha256 `ae63f13c...3d1308`), never production data.

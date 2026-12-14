@@ -4,7 +4,7 @@ A local, privacy-first approach to tracing a retrieval-augmented generation (RAG
 
 | | |
 |---|---|
-| Status | Phoenix investigation complete (2026-12-14) |
+| Status | Phoenix investigation complete (2026-12-14). Portfolio folder recovered and re-verified standalone on 2026-12-14 ([reports/PHOENIX_PORTFOLIO_RECOVERY_REPORT.md](reports/PHOENIX_PORTFOLIO_RECOVERY_REPORT.md)) |
 | Stack | Arize Phoenix 23.0.0 (local, SQLite), OpenTelemetry .NET 1.21.0, OpenTelemetry Python 1.46.1, OpenInference semantic conventions 0.1.48, Python 3.12, .NET 10 |
 | Tested against | Mindora on a 9-case synthetic benchmark ("Orion", invented data); the demo's own synthetic corpus |
 | Not tested against | any enterprise system. Stolt-Nielsen use is a documented future possibility only ([docs/ENTERPRISE_REUSE.md](docs/ENTERPRISE_REUSE.md)) |
@@ -44,12 +44,12 @@ Without per-stage visibility, debugging means re-running with print statements.
    - a background batch exporter with a short timeout, so a collector that is down never slows a query.
 4. **Analyse without an LLM judge.** Read spans with `phoenix-client`, attach deterministic CODE annotations, build a dataset and run replay experiments to compare builds.
 
-Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Research notes (version, license, OTLP endpoints, settings verified in the installed package): [docs/PHOENIX_RESEARCH.md](docs/PHOENIX_RESEARCH.md).
+Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Technology assessment (version, license, OTLP endpoints, settings verified in the installed package): [docs/PHOENIX_ASSESSMENT.md](docs/PHOENIX_ASSESSMENT.md). Installation, configuration, security and limitations each have their own page in [docs/](docs).
 
 ## Independent demo
-[demo/](demo/README.md) is a deterministic RAG pipeline (route, retrieve, rerank, context, generate, claim gate, respond) over five invented documents. It has no model, database or network dependency. It is instrumented exactly like Mindora.
-- `python run_demo.py --trace` sends its traces to a local Phoenix.
-- `python -m pytest` runs 25 offline tests with an in-memory exporter and a fake local collector. The tests cover:
+[demo/](demo/README.md) (code in `demo/src`, tests in `tests/`) is a deterministic RAG pipeline (route, retrieve, rerank, context, generate, claim gate, respond) over five invented documents. It has no model, database or network dependency. It is instrumented exactly like Mindora.
+- `python demo\src\run_demo.py --trace` sends its traces to a local Phoenix, and `python demo\src\inspect_traces.py` reads them back over Phoenix's REST API and checks them.
+- `python -m pytest` (from the project root) runs 25 offline tests with an in-memory exporter and a fake local collector. The tests cover:
   - off by default and loopback-only endpoints
   - span hierarchy and OpenInference attributes
   - claim-gate rejection
@@ -60,8 +60,8 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Research notes (version, 
   - an unreachable collector
   - an evaluator that catches a supported but off-question answer
 
-## Mindora integration
-Code excerpts are in [examples/mindora-integration](examples/mindora-integration):
+## Mindora integration (optional, needs the Mindora repository)
+Nothing in this section is needed to run the demo or the tests. Code excerpts are in [demo/examples/mindora-integration](demo/examples/mindora-integration):
 - `MindoraTelemetry.cs`: the ActivitySource, span-kind constants, content and document helpers, and redaction.
 - `Tracing.cs`: TracerProvider setup with the loopback check and a bounded shutdown.
 - `config.example.json`: the configuration keys.
@@ -83,10 +83,10 @@ Eleven Mindora stages are traced:
 | ClaimGate (per draft) | GUARDRAIL |
 | response | GUARDRAIL |
 
-Phoenix settings and start/stop scripts are in [examples/phoenix-config](examples/phoenix-config). Trace analysis scripts are in [examples/evaluation](examples/evaluation). Real span trees from the synthetic run are in [examples/traces](examples/traces).
+Phoenix settings and start/stop scripts are in [scripts/](scripts). The Mindora trace-run and analysis scripts are in [demo/examples/evaluation](demo/examples/evaluation); they need a Mindora build and the Phoenix project it filled, so they are reference copies here, not part of the standalone demo. Real span trees from the synthetic run are in [demo/examples/traces](demo/examples/traces).
 
 ## What Phoenix showed
-The full case study is in [docs/MINDORA_CASE_STUDY.md](docs/MINDORA_CASE_STUDY.md) and the assessment in [docs/FINAL_ASSESSMENT.md](docs/FINAL_ASSESSMENT.md).
+The full case study is in [docs/MINDORA_CASE_STUDY.md](docs/MINDORA_CASE_STUDY.md) and the assessment in [reports/PHOENIX_MINDORA_ASSESSMENT.md](reports/PHOENIX_MINDORA_ASSESSMENT.md).
 - **The whole lifecycle in one trace:** about 13 spans per question, correlated by one trace id.
 - **Where the time goes:**
   - LLM generation: 0.7 to 1.3 s
@@ -104,56 +104,48 @@ The full case study is in [docs/MINDORA_CASE_STUDY.md](docs/MINDORA_CASE_STUDY.m
 2. Put the decision on the span, not only the result: route reason, candidate counts, kept and rejected counts, gate stage, and claim statuses.
 3. Keep content out by default. Add one `capture_content` switch and one redaction function, and use them for every text attribute.
 4. Configure one OTLP/HTTP exporter (batch, short timeout) behind an `enabled` flag and a loopback check.
-5. Run Phoenix locally with telemetry and external resources off (`examples/phoenix-config/phoenix-env.ps1`).
+5. Run Phoenix locally with telemetry and external resources off (`scripts/phoenix-env.ps1`).
 6. Compare versions by building a Phoenix dataset from your test questions, then running each version (or replaying its recorded answers) as an experiment with deterministic evaluators.
 
-The demo is the minimal template: copy `demo/traced_rag/tracing.py` and `redaction.py`, then wrap your own stages the way `pipeline.py` does.
+The demo is the minimal template: copy `demo/src/traced_rag/tracing.py` and `redaction.py`, then wrap your own stages the way `pipeline.py` does.
 
 ## Installation and execution (Windows)
-Install the demo's packages and run its tests (no server needed):
+Full steps and troubleshooting: [docs/INSTALLATION.md](docs/INSTALLATION.md). In short, from the project root:
 
 ```powershell
-cd demo
-python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe -m pytest
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1              # .venv for the demo and tests
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test.ps1               # 25 offline tests, no server
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1 -WithServer  # also .phoenix-venv with arize-phoenix 23.0.0
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test.ps1 -Live         # start Phoenix, trace the demo, read the traces back, stop
 ```
 
-To view traces, run a local Phoenix in a separate venv. Load the safe settings first:
+To look at the traces yourself:
 
 ```powershell
-python -m venv ..\.phoenix-venv
-..\.phoenix-venv\Scripts\python.exe -m pip install arize-phoenix==23.0.0
-. ..\examples\phoenix-config\phoenix-env.ps1
-```
-
-The settings file is written for the Mindora folder layout, so edit `PHOENIX_WORKING_DIR` if you are elsewhere. Then start the server:
-
-```powershell
-..\.phoenix-venv\Scripts\phoenix.exe serve
-```
-
-Send the demo's traces and open the UI:
-
-```powershell
-.venv\Scripts\python.exe run_demo.py --trace
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start.ps1
+.venv\Scripts\python.exe demo\src\run_demo.py --trace
 start http://127.0.0.1:6006
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\stop.ps1
 ```
 
 ## Layout
 | Path | Contents |
 |---|---|
-| `demo/` | independent traced RAG demo, tests, requirements |
-| `examples/mindora-integration/` | Mindora's tracing code and configuration example |
-| `examples/phoenix-config/` | Phoenix environment, start and stop scripts |
-| `examples/evaluation/` | trace run, analysis, build comparison and span-tree scripts |
-| `examples/traces/` | span trees and the analysis table from the synthetic run |
-| `docs/` | architecture, research, case study, final assessment, completion report, enterprise reuse, license notes |
+| `demo/src/` | independent traced RAG demo (`traced_rag/`, `run_demo.py`, `inspect_traces.py`) |
+| `tests/` | 25 offline tests for the demo |
+| `requirements.txt` | demo and test dependencies |
+| `requirements-phoenix.lock.txt` | the pinned Phoenix server environment from the Mindora investigation (149 packages) |
+| `scripts/` | `setup.ps1`, `start.ps1`, `stop.ps1`, `test.ps1`, `phoenix-env.ps1` (safe Phoenix settings) |
+| `demo/examples/mindora-integration/` | Mindora's tracing code and configuration example (optional, needs Mindora) |
+| `demo/examples/evaluation/` | Mindora trace run, analysis, build comparison and span-tree scripts (optional, needs Mindora) |
+| `demo/examples/traces/` | span trees and the analysis table from the synthetic Mindora run |
+| `docs/` | architecture, installation, configuration, security, Phoenix assessment, limitations, case study, enterprise reuse, license notes |
+| `reports/` | Mindora assessment, completion report, portfolio recovery report |
 | `.claude/skills/phoenix-observability/` | the project-specific Claude Code skill |
 
 ## License and attribution
 - **Phoenix:** Elastic License 2.0. You may run it locally; you may not offer it to third parties as a hosted or managed service.
 - **OpenTelemetry, OpenInference and the Phoenix client and skills:** Apache-2.0.
-- The demo and examples are the author's own work.
+- The demo and examples are the author's own work. No open-source license has been chosen for them yet; see [LICENSE](LICENSE).
 
 Full notes: [docs/LICENSE_AND_ATTRIBUTION.md](docs/LICENSE_AND_ATTRIBUTION.md).

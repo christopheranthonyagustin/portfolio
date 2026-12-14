@@ -1,4 +1,4 @@
-# Stop the local Phoenix server started by start-phoenix.ps1 (only that process).
+# Stop the local Phoenix server started by scripts\start.ps1 (only that process and its children).
 . (Join-Path $PSScriptRoot 'phoenix-env.ps1')
 $pidFile = Join-Path $env:PHOENIX_WORKING_DIR 'phoenix.pid'
 if (-not (Test-Path $pidFile)) { Write-Host 'No pid file; Phoenix is not running from this folder.'; return }

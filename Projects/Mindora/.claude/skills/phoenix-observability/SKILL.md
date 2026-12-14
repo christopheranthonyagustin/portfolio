@@ -101,6 +101,13 @@ Annotate: `client.spans.add_span_annotation(span_id=..., annotation_name=..., an
 - Worker jobs (ingestion, embedding sync, email) and MCP tool calls are not instrumented.
 - llama3.2:3b with seed 42 is not fully deterministic when Ollama is shared: compare per example.
 
+## Troubleshooting
+- Port 6006 already in use: another Phoenix (Mindora's `observability/phoenix` or the portfolio project) is running. Each folder has its own pid file; stop the other one with its own stop script.
+- `/healthz` never answers: read `data\server.log.err`; the first start migrates a new SQLite database and is slower.
+- Spans missing: the exporter drops spans after its 2 s timeout when Phoenix is down; start Phoenix first, then rerun. Check the project name (`openinference.project.name`).
+- Tracing refused: the endpoint is not loopback or has credentials in the URL. That is the intended guard, not a bug.
+- Content appears in spans of a run that should be metadata only: the run shares a project with a `CaptureContent` run. Use a new project per run.
+
 ## Attribution
 Workflow adapted from the Apache-2.0 skills `phoenix-tracing` and `phoenix-experiments`
 (oss@arize.com) shipped in `phoenix/server/mcp/skills/` of arize-phoenix 23.0.0. The Phoenix server
