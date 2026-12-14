@@ -110,6 +110,8 @@ namespace Mindora.App
             using var host = builder.Build();
             using var cts = new CancellationTokenSource();
             Console.CancelKeyPress += (_, e) => { e.Cancel = true; cts.Cancel(); };
+            // Optional tracing (off by default; see Tracing). Flushed with a bounded wait before the command exits.
+            var tracing = Tracing.Start(host.Services.GetRequiredService<MindoraOptions>().Observability, m => Console.Error.WriteLine(m));
             try
             {
                 return await ExecuteAsync(cmd, args.Skip(1).ToArray(), host.Services, cts.Token);
@@ -119,6 +121,7 @@ namespace Mindora.App
                 Console.Error.WriteLine("error: " + e.Message);
                 return 1;
             }
+            finally { Tracing.Stop(tracing); }
         }
 
         public static async Task<int> ExecuteAsync(string cmd, string[] rest, IServiceProvider sp, CancellationToken ct)
@@ -773,6 +776,8 @@ namespace Mindora.App
                     }
                 });
             });
+            var tracing = Tracing.Start(o.Observability, m => app.Logger.LogWarning("{Message}", m));
+            if (tracing is not null) app.Logger.LogInformation("observability: tracing on, project {Project}, content capture {Capture}", o.Observability.ProjectName, o.Observability.CaptureContent);
             try { await app.RunAsync(); }
             catch (IOException e) when (e.InnerException is Microsoft.AspNetCore.Connections.AddressInUseException)
             {
@@ -783,6 +788,7 @@ namespace Mindora.App
                 app.Logger.LogError("startup failed: {Message}", msg);
                 return 75;
             }
+            finally { Tracing.Stop(tracing); }
             return 0;
         }
 

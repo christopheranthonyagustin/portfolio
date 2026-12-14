@@ -5,6 +5,7 @@ using Mindora.Core.Model;
 using Mindora.Core.Options;
 using Mindora.Core.Retrieval;
 using Mindora.Infrastructure.Data;
+using Mindora.Core.Observability;
 
 namespace Mindora.Infrastructure.Retrieval;
 
@@ -64,6 +65,7 @@ public sealed class HybridRetriever(Store store, IEmbeddingProvider embedder, IV
     /// <summary>Runs the requested stages and returns every intermediate list. Production retrieval is <see cref="RetrievalMode.HybridRerank"/>.</summary>
     public async Task<RetrievalTrace> TraceAsync(string query, RetrievalMode mode, CancellationToken ct, RetrievalRequest? request = null)
     {
+        var t0 = DateTime.UtcNow;
         var sw = Stopwatch.StartNew();
         var req = request ?? RetrievalRequest.All;
         var original = query;
@@ -134,6 +136,7 @@ public sealed class HybridRetriever(Store store, IEmbeddingProvider embedder, IV
         // Fix 5: near-identical passages share one result slot; nothing stored is removed.
         ranked = RetrievalQuality.CollapseDuplicates(ranked, options.ResultDedupThreshold, out var collapsed);
         var rerankMs = sw.Elapsed.TotalMilliseconds;
+        TraceStages(t0, mode, lexical, dense, fusedSnapshot, ranked, lexMs, embedMs, searchMs, fusionMs, rerankMs, denseError, method, reranker, reranked, rejected, collapsed, excludedChats, excludedFilter);
 
         return new RetrievalTrace
         {
@@ -223,6 +226,59 @@ public sealed class HybridRetriever(Store store, IEmbeddingProvider embedder, IV
             return own.Concat(reordered.Where(r => !records.Contains(r.SourceId))).ToList();
         }
         return reordered;
+    }
+
+    /// <summary>Phoenix investigation (2026-12-14): one child span per retrieval stage, with the durations the stages measured
+    /// themselves (lexical FTS5/BM25, query embedding, Qdrant search, fusion, rerank and filters). No-op when tracing is off.</summary>
+    private static void TraceStages(DateTime t0, RetrievalMode mode, List<RetrievedChunk> lexical, List<RetrievedChunk> dense, List<RetrievedChunk> fused, List<RetrievedChunk> ranked,
+        double lexMs, double embedMs, double searchMs, double fusionMs, double rerankMs, string? denseError, string method, string reranker, int reranked, int rejected, int collapsed, int excludedChats, int excludedFilter)
+    {
+        if (!MindoraTelemetry.Active) return;
+        var t = t0;
+        if (mode != RetrievalMode.Dense)
+            MindoraTelemetry.Completed("mindora.retrieve.lexical", MindoraTelemetry.Retriever, t, lexMs, a =>
+            {
+                a.SetTag("mindora.retrieval.engine", "sqlite-fts5-bm25");
+                a.SetTag("mindora.retrieval.excluded_chats", excludedChats);
+                a.SetTag("mindora.retrieval.excluded_by_filter", excludedFilter);
+                a.SetDocuments("retrieval.documents", lexical);
+            });
+        t = t.AddMilliseconds(lexMs);
+        if (mode != RetrievalMode.Lexical)
+        {
+            MindoraTelemetry.Completed("mindora.retrieve.embed_query", MindoraTelemetry.Embedding, t, embedMs, a =>
+            {
+                a.SetTag("embedding.model_name", "ollama");
+                if (denseError is not null) { a.SetStatus(ActivityStatusCode.Error, "dense retrieval unavailable"); a.SetTag("mindora.retrieval.dense_error", TelemetryRedaction.Redact(denseError)); }
+            });
+            t = t.AddMilliseconds(embedMs);
+            MindoraTelemetry.Completed("mindora.retrieve.dense", MindoraTelemetry.Retriever, t, searchMs, a =>
+            {
+                a.SetTag("mindora.retrieval.engine", "qdrant");
+                a.SetTag("mindora.retrieval.executed", denseError is null);
+                a.SetTag("mindora.retrieval.fallback", denseError is null ? "none" : "lexical-only");
+                if (denseError is not null) a.SetStatus(ActivityStatusCode.Error, "dense retrieval unavailable");
+                a.SetDocuments("retrieval.documents", dense);
+            });
+            t = t.AddMilliseconds(searchMs);
+        }
+        MindoraTelemetry.Completed("mindora.retrieve.fusion", MindoraTelemetry.Chain, t, fusionMs, a =>
+        {
+            a.SetTag("mindora.fusion.method", method);
+            a.SetTag("mindora.fusion.candidates_in", lexical.Count + dense.Count);
+            a.SetTag("mindora.fusion.candidates_out", fused.Count);
+            a.SetDocuments("retrieval.documents", fused);
+        });
+        t = t.AddMilliseconds(fusionMs);
+        MindoraTelemetry.Completed("mindora.retrieve.rerank", MindoraTelemetry.Reranker, t, rerankMs, a =>
+        {
+            a.SetTag("reranker.model_name", reranker);
+            a.SetTag("mindora.rerank.reranked", reranked);
+            a.SetTag("mindora.rerank.rejected_low_relevance", rejected);
+            a.SetTag("mindora.rerank.duplicates_collapsed", collapsed);
+            a.SetTag("mindora.rerank.results", ranked.Count);
+            a.SetDocuments("reranker.output_documents", ranked);
+        });
     }
 
     public async Task<List<RetrievedChunk>> DirectLookupAsync(string query, int topK, CancellationToken ct)

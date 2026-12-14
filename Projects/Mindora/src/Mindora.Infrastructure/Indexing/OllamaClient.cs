@@ -64,6 +64,7 @@ public sealed class OllamaChatModel(HttpClient http, OllamaOptions options) : IC
         using var resp = await http.PostAsJsonAsync(options.BaseUrl.TrimEnd('/') + "/api/chat", body, ct);
         resp.EnsureSuccessStatusCode();
         var json = await resp.Content.ReadFromJsonAsync<JsonObject>(ct);
+        OllamaUsage.Record(System.Diagnostics.Activity.Current, json, options.ChatTemperature, options.ChatSeed);
         return json?["message"]?["content"]?.GetValue<string>() ?? "";
     }
 
@@ -79,6 +80,26 @@ public sealed class OllamaChatModel(HttpClient http, OllamaOptions options) : IC
         resp.EnsureSuccessStatusCode();
         var json = await resp.Content.ReadFromJsonAsync<JsonObject>(ct);
         return json?["message"]?["content"]?.GetValue<string>() ?? "";
+    }
+}
+
+internal static class OllamaUsage
+{
+    /// <summary>Phoenix investigation (2026-12-14): Ollama's token counts and timings on the current LLM span, when tracing is on.</summary>
+    public static void Record(System.Diagnostics.Activity? a, JsonObject? json, double temperature, int seed)
+    {
+        if (a is null || json is null || a.GetTagItem("openinference.span.kind") as string != Mindora.Core.Observability.MindoraTelemetry.Llm) return;
+        long N(string k) { try { return json[k]?.GetValue<long>() ?? 0; } catch (Exception) { return 0; } }
+        var prompt = N("prompt_eval_count"); var completion = N("eval_count");
+        a.SetTag("llm.token_count.prompt", prompt);
+        a.SetTag("llm.token_count.completion", completion);
+        a.SetTag("llm.token_count.total", prompt + completion);
+        a.SetTag("llm.invocation_parameters", $"{{\"temperature\":{temperature.ToString(System.Globalization.CultureInfo.InvariantCulture)},\"seed\":{seed}}}");
+        a.SetTag("mindora.llm.load_ms", N("load_duration") / 1_000_000);
+        a.SetTag("mindora.llm.prompt_eval_ms", N("prompt_eval_duration") / 1_000_000);
+        a.SetTag("mindora.llm.eval_ms", N("eval_duration") / 1_000_000);
+        a.SetTag("mindora.llm.total_ms", N("total_duration") / 1_000_000);
+        a.SetTag("mindora.llm.done_reason", json["done_reason"]?.ToString());
     }
 }
 

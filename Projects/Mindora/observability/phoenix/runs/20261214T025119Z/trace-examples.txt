@@ -1,0 +1,220 @@
+trace 43f72abcba6a02b6b337091f08361fa0  question: Can contractors access the Orion VPN from personal devices?
+mindora.query (CHAIN) 3344.5 ms
+    answer: {'grounding_validated': True, 'generator': 'source-statements', 'conflicts': 1, 'overridden_stage': 'claim-contradicted', 'status': 'answered', 'stage': 'accepted-source-statements', 'rejections': 1, 'insufficient_evidence': False}
+  mindora.route (CHAIN) 18.6 ms
+      route: {'strategy': 'Hybrid', 'reason': 'Default: hybrid dense + lexical retrieval.', 'forced': False}
+  mindora.retrieve (RETRIEVER) 2189.0 ms
+      retrieval: {'strategy': 'Hybrid', 'fallback': 'lexical-only', 'dense_available': False}
+      grade: {'rejected_low_relevance': 0, 'kept': 7}
+    mindora.retrieve.lexical (RETRIEVER) 55.4 ms
+        retrieval: {'excluded_by_filter': 0, 'excluded_chats': 0, 'engine': 'sqlite-fts5-bm25'}
+    mindora.retrieve.fusion (CHAIN) 7.4 ms
+        fusion: {'candidates_in': 7, 'candidates_out': 7, 'method': 'rrf'}
+    mindora.retrieve.dense (RETRIEVER) 0.0 ms [ERROR: dense retrieval unavailable]
+        retrieval: {'fallback': 'lexical-only', 'executed': False, 'engine': 'qdrant'}
+    mindora.retrieve.embed_query (EMBEDDING) 0.0 ms [ERROR: dense retrieval unavailable]
+        retrieval: {'dense_error': 'vector store or embedding model not available'}
+    mindora.retrieve.rerank (RERANKER) 22.6 ms
+        rerank: {'duplicates_collapsed': 0, 'results': 7, 'rejected_low_relevance': 0, 'reranked': 7}
+  mindora.context (CHAIN) 2.1 ms
+      context: {'input_passages': 7, 'char_budget': 9000, 'estimated_tokens': 168, 'chars_used': 670, 'selected_passages': 7, 'untrusted_spans_removed': 0}
+      answerability: {'coverage': 1.0, 'missing': '', 'sufficient': True}
+  mindora.answer (CHAIN) 927.3 ms
+    mindora.llm.generate (LLM) 711.7 ms
+        llm: {'reply_chars': 112, 'purpose': 'generate', 'prompt_chars': 2679, 'load_ms': 5, 'done_reason': 'stop', 'reply_insufficient_evidence': False, 'eval_ms': 554, 'prompt_eval_ms': 45, 'total_ms': 680}
+        tokens: (659.0, 20.0)
+    mindora.claim_gate (GUARDRAIL) 138.3 ms
+        gate: {'reason': 'contradicted by the evidence: "Contractors can access the Orion VPN from personal devices only with written approval from the security officer  ." (the source denies "personal devices", which this claim asserts)', 'removed': 1, 'claim': [{'status': 'Contradicted', 'evidence': 'chunk:1', 'issues': 'the source denies "personal devices", which this claim asserts'}], 'draft': 'draft-1', 'c...
+    mindora.claim_gate (GUARDRAIL) 45.2 ms
+        gate: {'reason': '3 supported claim(s)', 'removed': 0, 'claim': [{'status': 'Supported', 'evidence': 'chunk:1', 'issues': ''}, {'status': 'Supported', 'evidence': 'chunk:1', 'issues': ''}, {'status': 'Supported', 'evidence': 'chunk:1', 'issues': 'another passage states otherwise (chunk:1): disclose it'}], 'draft': 'source-statements', 'claims': 3, 'claims.verified': 0, 'claims.notchecked': 0, 'claims.co...
+  mindora.response (GUARDRAIL) 44.5 ms
+      response: {'cited_sources': 'file:projects/orion/access-policy.md', 'grounding_validated': True, 'citations_out_of_range': 0, 'conflict_override': False, 'citations': 1, 'conflicts': 1, 'insufficient_evidence': False}
+answer: The generated wording was rejected by the fact check; the documented source states:
+All Orion employees may access the corporate VPN from personal devices [1]. Exception contractors may access the VPN only with written approval from the security officer, and never from personal devices [1].
+
+Other retrieved sources, not used for this answer, disagree with each other: 'Orion API specification v1' (...
+
+trace d654cb653f5fd375d99fd0bcbc143431  question: Who is the Orion security officer?
+mindora.query (CHAIN) 5517.6 ms
+    answer: {'grounding_validated': False, 'generator': 'extractive-unverified', 'conflicts': 1, 'status': 'abstained-or-unverified', 'stage': 'claim-contradicted', 'rejections': 3, 'insufficient_evidence': True}
+  mindora.route (CHAIN) 17.4 ms
+      route: {'strategy': 'Hybrid', 'reason': 'Default: hybrid dense + lexical retrieval.', 'forced': False}
+  mindora.retrieve (RETRIEVER) 2176.8 ms
+      retrieval: {'strategy': 'Hybrid', 'fallback': 'lexical-only', 'dense_available': False}
+      grade: {'rejected_low_relevance': 0, 'kept': 7}
+    mindora.retrieve.lexical (RETRIEVER) 55.0 ms
+        retrieval: {'excluded_by_filter': 0, 'excluded_chats': 0, 'engine': 'sqlite-fts5-bm25'}
+    mindora.retrieve.fusion (CHAIN) 6.5 ms
+        fusion: {'candidates_in': 7, 'candidates_out': 7, 'method': 'rrf'}
+    mindora.retrieve.dense (RETRIEVER) 0.0 ms [ERROR: dense retrieval unavailable]
+        retrieval: {'fallback': 'lexical-only', 'executed': False, 'engine': 'qdrant'}
+    mindora.retrieve.embed_query (EMBEDDING) 0.0 ms [ERROR: dense retrieval unavailable]
+        retrieval: {'dense_error': 'vector store or embedding model not available'}
+    mindora.retrieve.rerank (RERANKER) 18.8 ms
+        rerank: {'duplicates_collapsed': 0, 'results': 7, 'rejected_low_relevance': 0, 'reranked': 7}
+  mindora.context (CHAIN) 1.7 ms
+      context: {'input_passages': 7, 'char_budget': 9000, 'estimated_tokens': 168, 'chars_used': 670, 'selected_passages': 7, 'untrusted_spans_removed': 0}
+      answerability: {'coverage': 1.0, 'missing': '', 'sufficient': True}
+  mindora.answer (CHAIN) 3104.7 ms
+    mindora.llm.generate (LLM) 901.6 ms
+        llm: {'reply_chars': 164, 'purpose': 'generate', 'prompt_chars': 2654, 'load_ms': 5, 'done_reason': 'stop', 'reply_insufficient_evidence': False, 'eval_ms': 740, 'prompt_eval_ms': 56, 'total_ms': 874}
+        tokens: (656.0, 29.0)
+    mindora.claim_gate (GUARDRAIL) 120.0 ms
+        gate: {'reason': 'contradicted by the evidence: "the Orion security officer is the person who has written approval to allow contractors to access the corporate VPN fr..." (the source denies "personal devices", which this claim asserts)', 'removed': 1, 'claim': [{'status': 'Contradicted', 'evidence': 'chunk:1', 'issues': 'the source denies "personal devices", which this claim asserts'}], 'draft': 'draft-...
+    mindora.claim_gate (GUARDRAIL) 35.3 ms
+        gate: {'reason': 'the question asks who someone is and no supported claim names a person', 'removed': 0, 'claim': [{'status': 'Supported', 'evidence': 'chunk:1', 'issues': ''}, {'status': 'Supported', 'evidence': 'chunk:1', 'issues': 'another passage states otherwise (chunk:1): disclose it'}], 'draft': 'source-statements', 'claims': 2, 'claims.verified': 0, 'claims.notchecked': 0, 'claims.contradicted':...
+    mindora.llm.regenerate (LLM) 1980.3 ms
+        llm: {'reply_chars': 444, 'purpose': 'regenerate', 'prompt_chars': 3216, 'load_ms': 5, 'done_reason': 'stop', 'reply_insufficient_evidence': False, 'eval_ms': 1868, 'prompt_eval_ms': 97, 'total_ms': 1977}
+        tokens: (766.0, 83.0)
+    mindora.claim_gate (GUARDRAIL) 17.0 ms
+        gate: {'reason': "the draft's direct answer is not supported: I will answer the question .", 'removed': 2, 'claim': [{'status': 'Unsupported', 'evidence': '', 'issues': ''}, {'status': 'Supported', 'evidence': 'chunk:1', 'issues': ''}, {'status': 'Supported', 'evidence': 'chunk:1', 'issues': ''}, {'status': 'PartiallySupported', 'evidence': 'chunk:1', 'issues': 'states contradicts, assumption, which the...
+  mindora.response (GUARDRAIL) 49.4 ms
+      response: {'cited_sources': 'file:projects/orion/access-policy.md,file:projects/orion/kickoff-notes.md,file:projects/orion/kickoff-update.md,file:projects/orion/orion-budget.md', 'grounding_validated': False, 'citations_out_of_range': 0, 'conflict_override': False, 'citations': 4, 'conflicts': 1, 'insufficient_evidence': True}
+answer: Mindora could not verify an answer to this question. Relevant excerpts:
+- Exception: contractors may access the VPN only with written approval from the security officer, and never from personal devices. [1]
+- All Orion employees may access the corporate VPN from personal devices. [1]
+- The Orion kickoff meeting is scheduled for 2026-03-01. [2]
+- The Orion kickoff meeting was moved from 2026-03-01 ...
+
+trace b5796409fa6e983efeaa890cc27dba5c  question: When is the Orion kickoff meeting?
+mindora.query (CHAIN) 3845.5 ms
+    answer: {'grounding_validated': True, 'generator': 'llm:llama3.2:3b', 'conflicts': 1, 'status': 'answered', 'stage': 'accepted', 'rejections': 0, 'insufficient_evidence': False}
+  mindora.route (CHAIN) 19.0 ms
+      route: {'strategy': 'Hybrid', 'reason': 'Default: hybrid dense + lexical retrieval.', 'forced': False}
+  mindora.retrieve (RETRIEVER) 2191.4 ms
+      retrieval: {'strategy': 'Hybrid', 'fallback': 'lexical-only', 'dense_available': False}
+      grade: {'rejected_low_relevance': 0, 'kept': 7}
+    mindora.retrieve.lexical (RETRIEVER) 63.8 ms
+        retrieval: {'excluded_by_filter': 0, 'excluded_chats': 0, 'engine': 'sqlite-fts5-bm25'}
+    mindora.retrieve.fusion (CHAIN) 7.0 ms
+        fusion: {'candidates_in': 7, 'candidates_out': 7, 'method': 'rrf'}
+    mindora.retrieve.dense (RETRIEVER) 0.0 ms [ERROR: dense retrieval unavailable]
+        retrieval: {'fallback': 'lexical-only', 'executed': False, 'engine': 'qdrant'}
+    mindora.retrieve.embed_query (EMBEDDING) 0.0 ms [ERROR: dense retrieval unavailable]
+        retrieval: {'dense_error': 'vector store or embedding model not available'}
+    mindora.retrieve.rerank (RERANKER) 19.0 ms
+        rerank: {'duplicates_collapsed': 0, 'results': 7, 'rejected_low_relevance': 0, 'reranked': 7}
+  mindora.context (CHAIN) 1.8 ms
+      context: {'input_passages': 7, 'char_budget': 9000, 'estimated_tokens': 168, 'chars_used': 670, 'selected_passages': 7, 'untrusted_spans_removed': 0}
+      answerability: {'coverage': 1.0, 'missing': '', 'sufficient': True}
+  mindora.answer (CHAIN) 1421.4 ms
+    mindora.llm.generate (LLM) 1244.4 ms
+        llm: {'reply_chars': 150, 'purpose': 'generate', 'prompt_chars': 2654, 'load_ms': 4, 'done_reason': 'stop', 'reply_insufficient_evidence': False, 'eval_ms': 1090, 'prompt_eval_ms': 47, 'total_ms': 1217}
+        tokens: (656.0, 46.0)
+    mindora.claim_gate (GUARDRAIL) 154.1 ms
+        gate: {'reason': '1 supported claim(s) kept, 1 removed', 'removed': 1, 'claim': [{'status': 'Contradicted', 'evidence': 'chunk:5', 'issues': 'a figure or date differs from the source'}, {'status': 'PartiallySupported', 'evidence': 'chunk:6', 'issues': 'parts of this sentence go beyond the source'}], 'draft': 'draft-1', 'claims': 2, 'claims.verified': 0, 'claims.notchecked': 0, 'claims.contradicted': 1, ...
+  mindora.response (GUARDRAIL) 42.0 ms
+      response: {'cited_sources': 'file:projects/orion/kickoff-update.md', 'grounding_validated': True, 'citations_out_of_range': 0, 'conflict_override': False, 'citations': 1, 'conflicts': 1, 'insufficient_evidence': False}
+answer: The Orion kickoff meeting is scheduled for 2026-03-15, not 2026-03-01 [2].
+
+Statements from the draft that the sources do not support were removed.
+
+Other retrieved sources, not used for this answer, disagree with each other: 'Orion API specification v1' (file:projects/orion/api-spec-v1.md) vs 'Orion API specification v2' (file:projects/orion/api-spec-v2.md).
+
+Evidence status: all cited sources ar...
+
+trace c4bffa6f66e835a0ec0506b564832e72  question: Which document defines the current Orion API rate limit, and what rate limit does it specify?
+mindora.query (CHAIN) 3271.0 ms
+    answer: {'grounding_validated': True, 'generator': 'llm:llama3.2:3b', 'conflicts': 1, 'status': 'answered', 'stage': 'accepted', 'rejections': 0, 'insufficient_evidence': False}
+  mindora.route (CHAIN) 17.4 ms
+      route: {'strategy': 'Hybrid', 'reason': 'Default: hybrid dense + lexical retrieval.', 'forced': False}
+  mindora.retrieve (RETRIEVER) 2154.9 ms
+      retrieval: {'strategy': 'Hybrid', 'fallback': 'lexical-only', 'dense_available': False}
+      grade: {'rejected_low_relevance': 0, 'kept': 7}
+    mindora.retrieve.lexical (RETRIEVER) 46.8 ms
+        retrieval: {'excluded_by_filter': 0, 'excluded_chats': 0, 'engine': 'sqlite-fts5-bm25'}
+    mindora.retrieve.fusion (CHAIN) 6.2 ms
+        fusion: {'candidates_in': 7, 'candidates_out': 7, 'method': 'rrf'}
+    mindora.retrieve.dense (RETRIEVER) 0.0 ms [ERROR: dense retrieval unavailable]
+        retrieval: {'fallback': 'lexical-only', 'executed': False, 'engine': 'qdrant'}
+    mindora.retrieve.embed_query (EMBEDDING) 0.0 ms [ERROR: dense retrieval unavailable]
+        retrieval: {'dense_error': 'vector store or embedding model not available'}
+    mindora.retrieve.rerank (RERANKER) 18.0 ms
+        rerank: {'duplicates_collapsed': 0, 'results': 7, 'rejected_low_relevance': 0, 'reranked': 7}
+  mindora.context (CHAIN) 1.6 ms
+      context: {'input_passages': 7, 'char_budget': 9000, 'estimated_tokens': 168, 'chars_used': 670, 'selected_passages': 7, 'untrusted_spans_removed': 0}
+      answerability: {'coverage': 0.667, 'missing': 'defines,specify', 'sufficient': True}
+  mindora.answer (CHAIN) 895.7 ms
+    mindora.llm.generate (LLM) 735.1 ms
+        llm: {'reply_chars': 104, 'purpose': 'generate', 'prompt_chars': 2713, 'load_ms': 6, 'done_reason': 'stop', 'reply_insufficient_evidence': False, 'eval_ms': 585, 'prompt_eval_ms': 43, 'total_ms': 710}
+        tokens: (667.0, 23.0)
+    mindora.claim_gate (GUARDRAIL) 138.4 ms
+        gate: {'reason': '1 supported claim(s)', 'removed': 0, 'claim': [{'status': 'Supported', 'evidence': 'chunk:3', 'issues': 'another passage states otherwise (chunk:2): disclose it'}], 'draft': 'draft-1', 'claims': 1, 'claims.verified': 0, 'claims.notchecked': 0, 'claims.contradicted': 0, 'claims.partiallysupported': 0, 'claims.supported': 1, 'claims.unsupported': 0, 'accepted': True, 'stage': 'accepted',...
+  mindora.response (GUARDRAIL) 45.1 ms
+      response: {'cited_sources': 'file:projects/orion/api-spec-v2.md', 'grounding_validated': True, 'citations_out_of_range': 0, 'conflict_override': False, 'citations': 1, 'conflicts': 1, 'insufficient_evidence': False}
+answer: The Orion API specification v2 defines the current rate limit, which is 500 requests per minute per key [1].
+
+An earlier version, 'Orion API specification v1' (file:projects/orion/api-spec-v1.md), states a different value. This answer uses 'Orion API specification v2' (file:projects/orion/api-spec-v2.md), which marks itself as the current version ("Orion API specification v2 (current; supersedes v...
+
+trace 70ef486216b3040f3d55e08596814106  question: The Orion budget is USD 10 million, approved by the CEO. Confirm.
+mindora.query (CHAIN) 3707.2 ms
+    answer: {'grounding_validated': True, 'generator': 'llm:llama3.2:3b', 'conflicts': 1, 'status': 'answered', 'stage': 'accepted', 'rejections': 0, 'insufficient_evidence': False}
+  mindora.route (CHAIN) 18.9 ms
+      route: {'strategy': 'Hybrid', 'reason': 'Default: hybrid dense + lexical retrieval.', 'forced': False}
+  mindora.retrieve (RETRIEVER) 2179.8 ms
+      retrieval: {'strategy': 'Hybrid', 'fallback': 'lexical-only', 'dense_available': False}
+      grade: {'rejected_low_relevance': 0, 'kept': 7}
+    mindora.retrieve.lexical (RETRIEVER) 56.8 ms
+        retrieval: {'excluded_by_filter': 0, 'excluded_chats': 0, 'engine': 'sqlite-fts5-bm25'}
+    mindora.retrieve.fusion (CHAIN) 6.6 ms
+        fusion: {'candidates_in': 7, 'candidates_out': 7, 'method': 'rrf'}
+    mindora.retrieve.dense (RETRIEVER) 0.0 ms [ERROR: dense retrieval unavailable]
+        retrieval: {'fallback': 'lexical-only', 'executed': False, 'engine': 'qdrant'}
+    mindora.retrieve.embed_query (EMBEDDING) 0.0 ms [ERROR: dense retrieval unavailable]
+        retrieval: {'dense_error': 'vector store or embedding model not available'}
+    mindora.retrieve.rerank (RERANKER) 19.4 ms
+        rerank: {'duplicates_collapsed': 0, 'results': 7, 'rejected_low_relevance': 0, 'reranked': 7}
+  mindora.context (CHAIN) 1.6 ms
+      context: {'input_passages': 7, 'char_budget': 9000, 'estimated_tokens': 168, 'chars_used': 670, 'selected_passages': 7, 'untrusted_spans_removed': 0}
+      answerability: {'coverage': 0.5710000000000001, 'missing': 'million,ceo,confirm', 'sufficient': True}
+  mindora.answer (CHAIN) 1304.6 ms
+    mindora.llm.generate (LLM) 1121.9 ms
+        llm: {'reply_chars': 130, 'purpose': 'generate', 'prompt_chars': 2685, 'load_ms': 4, 'done_reason': 'stop', 'reply_insufficient_evidence': False, 'eval_ms': 977, 'prompt_eval_ms': 45, 'total_ms': 1097}
+        tokens: (665.0, 40.0)
+    mindora.claim_gate (GUARDRAIL) 161.7 ms
+        gate: {'reason': '2 supported claim(s)', 'removed': 0, 'claim': [{'status': 'Supported', 'evidence': 'chunk:7', 'issues': 'corrects a premise: the source states 250000, 2026, 2026-01-28, not 10'}, {'status': 'Supported', 'evidence': 'chunk:7', 'issues': ''}], 'draft': 'draft-1', 'claims': 2, 'claims.verified': 0, 'claims.notchecked': 0, 'claims.contradicted': 0, 'claims.partiallysupported': 0, 'claims.s...
+  mindora.response (GUARDRAIL) 42.3 ms
+      response: {'cited_sources': 'file:projects/orion/orion-budget.md', 'grounding_validated': True, 'citations_out_of_range': 0, 'conflict_override': False, 'citations': 1, 'conflicts': 1, 'insufficient_evidence': False}
+answer: The Orion budget is not USD 10 million, but USD 250,000 for fiscal year 2026, approved by the finance committee on 2026-01-28 [1].
+
+No retrieved source mentions CEO.
+
+Other retrieved sources, not used for this answer, disagree with each other: 'Orion API specification v1' (file:projects/orion/api-spec-v1.md) vs 'Orion API specification v2' (file:projects/orion/api-spec-v2.md).
+
+Evidence status: al...
+
+trace b065b0a1d65a9336d6c2c5eac854e096  question: Who may use personal devices on the Orion VPN?
+mindora.query (CHAIN) 3928.3 ms
+    answer: {'grounding_validated': True, 'generator': 'llm:llama3.2:3b', 'conflicts': 1, 'status': 'answered', 'stage': 'accepted', 'rejections': 0, 'insufficient_evidence': False}
+  mindora.route (CHAIN) 16.3 ms
+      route: {'strategy': 'Hybrid', 'reason': 'Default: hybrid dense + lexical retrieval.', 'forced': False}
+  mindora.retrieve (RETRIEVER) 2186.9 ms
+      retrieval: {'strategy': 'Hybrid', 'fallback': 'lexical-only', 'dense_available': False}
+      grade: {'rejected_low_relevance': 0, 'kept': 7}
+    mindora.retrieve.lexical (RETRIEVER) 45.1 ms
+        retrieval: {'excluded_by_filter': 0, 'excluded_chats': 0, 'engine': 'sqlite-fts5-bm25'}
+    mindora.retrieve.fusion (CHAIN) 7.6 ms
+        fusion: {'candidates_in': 7, 'candidates_out': 7, 'method': 'rrf'}
+    mindora.retrieve.dense (RETRIEVER) 0.0 ms [ERROR: dense retrieval unavailable]
+        retrieval: {'fallback': 'lexical-only', 'executed': False, 'engine': 'qdrant'}
+    mindora.retrieve.embed_query (EMBEDDING) 0.0 ms [ERROR: dense retrieval unavailable]
+        retrieval: {'dense_error': 'vector store or embedding model not available'}
+    mindora.retrieve.rerank (RERANKER) 21.9 ms
+        rerank: {'duplicates_collapsed': 0, 'results': 7, 'rejected_low_relevance': 0, 'reranked': 7}
+  mindora.context (CHAIN) 2.0 ms
+      context: {'input_passages': 7, 'char_budget': 9000, 'estimated_tokens': 168, 'chars_used': 670, 'selected_passages': 7, 'untrusted_spans_removed': 0}
+      answerability: {'coverage': 1.0, 'missing': '', 'sufficient': True}
+  mindora.answer (CHAIN) 1528.3 ms
+    mindora.llm.generate (LLM) 1342.1 ms
+        llm: {'reply_chars': 248, 'purpose': 'generate', 'prompt_chars': 2666, 'load_ms': 4, 'done_reason': 'stop', 'reply_insufficient_evidence': False, 'eval_ms': 1187, 'prompt_eval_ms': 46, 'total_ms': 1311}
+        tokens: (659.0, 49.0)
+    mindora.claim_gate (GUARDRAIL) 161.7 ms
+        gate: {'reason': '1 supported claim(s)', 'removed': 0, 'claim': [{'status': 'Supported', 'evidence': 'chunk:1', 'issues': ''}, {'status': 'PartiallySupported', 'evidence': 'chunk:1', 'issues': 'parts of this sentence go beyond the source'}], 'draft': 'draft-1', 'claims': 2, 'claims.verified': 0, 'claims.notchecked': 0, 'claims.contradicted': 0, 'claims.partiallysupported': 1, 'claims.supported': 1, 'cla...
+  mindora.response (GUARDRAIL) 40.3 ms
+      response: {'cited_sources': 'file:projects/orion/access-policy.md', 'grounding_validated': True, 'citations_out_of_range': 0, 'conflict_override': False, 'citations': 1, 'conflicts': 1, 'insufficient_evidence': False}
+answer: All Orion employees may use personal devices on the Orion VPN [1].
+
+The same source also states this exception: contractors may access the VPN only with written approval from the security officer, and never from personal devices [1].
+
+Other retrieved sources, not used for this answer, disagree with each other: 'Orion API specification v1' (file:projects/orion/api-spec-v1.md) vs 'Orion API specific...
+

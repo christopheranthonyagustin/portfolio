@@ -26,6 +26,7 @@ public sealed class MindoraOptions
     public SyncOptions Sync { get; set; } = new();
     public KnowledgeOptions Knowledge { get; set; } = new();
     public EmailOptions Email { get; set; } = new();
+    public ObservabilityOptions Observability { get; set; } = new();
 
     public string DatabasePath => Path.Combine(DataPath, "mindora.db");
     public string LogsPath => Path.Combine(DataPath, "logs");
@@ -235,6 +236,23 @@ public sealed class RetrievalOptions
     public double ContextDedupThreshold { get; set; } = 0;
     /// <summary>Context assembly: replace a selected chunk with its whole section (parent) when the budget allows.</summary>
     public bool ContextParentExpansion { get; set; } = false;
+}
+
+/// <summary>Optional OpenTelemetry tracing (Arize Phoenix, 2026-12-14). Off unless explicitly enabled; spans go only to a
+/// loopback OTLP/HTTP endpoint, exported in the background (never on the query path). Prompts, passages and answers are not
+/// exported unless CaptureContent is set, and are redacted and truncated even then.</summary>
+public sealed class ObservabilityOptions
+{
+    public bool Enabled { get; set; }
+    /// <summary>OTLP/HTTP protobuf traces endpoint. Must be http(s) on 127.0.0.1, ::1 or localhost, or tracing stays off.</summary>
+    public string OtlpEndpoint { get; set; } = "http://127.0.0.1:6006/v1/traces";
+    /// <summary>Phoenix project the spans are filed under (resource attribute openinference.project.name).</summary>
+    public string ProjectName { get; set; } = "mindora";
+    /// <summary>Export question, passage, prompt and answer text (redacted, truncated). For synthetic data only.</summary>
+    public bool CaptureContent { get; set; }
+    public int MaxContentChars { get; set; } = 1000;
+    /// <summary>Per-export HTTP timeout; an unreachable collector costs at most this, on the background export thread.</summary>
+    public int ExportTimeoutMs { get; set; } = 2000;
 }
 
 public sealed class AgenticOptions

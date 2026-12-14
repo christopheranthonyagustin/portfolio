@@ -1,5 +1,11 @@
 # Mindora Project State
 
+## Observability (2026-12-14): Arize Phoenix investigation COMPLETE
+- Optional OpenTelemetry tracing of the query pipeline (`Mindora:Observability`, **off by default**, loopback OTLP endpoint only, no content unless `CaptureContent`, redacted). Code: `src/Mindora.Core/Observability/MindoraTelemetry.cs`, `src/Mindora.App/Tracing.cs`; spans in QueryEngine, HybridRetriever, OllamaClient. Tests: `ObservabilityTests` 26/26; suite 632/632.
+- Local Phoenix 23.0.0 (ELv2) in `observability/phoenix` (own venv, SQLite in data/, telemetry and external resources off, 30-day retention). Skill: `.claude/skills/phoenix-observability/SKILL.md`. Findings: `observability/phoenix/PHOENIX_MINDORA_ASSESSMENT.md`; closure: `PHOENIX_PROJECT_COMPLETION_REPORT.md`. Portfolio copy: `Projects/AI Tools & Technologies/Arize Phoenix`.
+- Orion synthetic run: 27 traces / 363 spans; required facts 27/27 traced and untraced; build replay 1.6.1 6/9, remediation RC 8/9, final 9/9. Observed (not fixed): untraced 2.1 s dense probe when Qdrant is down; ClaimGate statuses recorded before superseding resolution (OR-04); unrelated API v1/v2 conflict note on every answer; self-referential conflict issue (OR-02); OR-07 answerability false positive costs 2 LLM calls.
+- Branch `claude/project-thread-ub4gb2` also carries the final remediation commits (0b733664, cf6d44b0 cherry-picked). Production tracing was not enabled. Recommendations are in the assessment, section 14, not implemented.
+
 ## Evaluation tools (2026-12-14): DeepEval investigation COMPLETE
 - Independent, read-only evaluator in `evaluation/deepeval/` (own venv, DeepEval 4.3.7, local Ollama judge `llama3.2:3b`, telemetry off). Skill: `.claude/skills/deepeval/SKILL.md`. Report: `evaluation/deepeval/DEEPEVAL_PROJECT_COMPLETION_REPORT.md`; findings: `DEEPEVAL_MINDORA_ASSESSMENT.md`. Portfolio copy: `Projects/AI Tools & Technologies/DeepEval`.
 - Result on the Orion synthetic benchmark (release 1.6 staged build, keyword-only retrieval): deterministic checks pass 4/9 in both the replayed Ragas answers and a fresh run. New defect: OR-03/OR-08 conflict note names superseded "API specification v1" as current. The claim gate rejected correct drafts (OR-06, OR-08 fresh run). OR-09 still incomplete.

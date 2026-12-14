@@ -1,0 +1,41 @@
+# Arize Phoenix research notes (2026-12-14)
+
+Every point below was verified in the installed package (arize-phoenix 23.0.0 from PyPI), because the hosted documentation was unreachable from the test machine (TLS errors).
+
+- **What it is.** An open-source AI observability and evaluation platform by Arize AI:
+  - it ingests OpenTelemetry traces;
+  - it understands the OpenInference semantic conventions;
+  - it offers a UI for traces, sessions, annotations, datasets, experiments, prompts and evaluations.
+- **Versions (lock):**
+  - `arize-phoenix` 23.0.0
+  - `arize-phoenix-client` 5.0.0 (REST client: `Client().spans`, `.datasets`, `.experiments`, `.projects`, `.prompts`)
+  - `arize-phoenix-otel` 0.17.3 (Python `register()` helper)
+  - `arize-phoenix-evals` 5.0.0
+  - `openinference-semantic-conventions` 0.1.48
+  - `opentelemetry-sdk` 1.46.1
+- **Server.** The `phoenix serve` entry point is `phoenix.server.main:main`. It is FastAPI with GraphQL and REST, and uses SQLite by default; PostgreSQL works through `PHOENIX_SQL_DATABASE_URL`.
+  - Health check: `GET /healthz`.
+  - Version: `GET /arize_phoenix_version`.
+  - OTLP/HTTP protobuf: `POST /v1/traces`.
+  - OTLP/gRPC: port 4317.
+- **Projects.** The resource attribute `openinference.project.name` routes spans to a project. The default project is `default`.
+- **OpenInference span kinds:** CHAIN, LLM, RETRIEVER, RERANKER, EMBEDDING, TOOL, AGENT, GUARDRAIL, EVALUATOR, plus an experimental decision kind.
+  - Key attributes: `input.value`, `output.value`, `llm.model_name`, `llm.token_count.{prompt,completion,total}`, `llm.invocation_parameters`, `retrieval.documents.N.document.{id,score,content,metadata}`, `reranker.output_documents`, `embedding.model_name`, `session.id`.
+- **Querying:** `client.spans.get_spans_dataframe(project_identifier=...)`. Custom dotted attributes arrive as one nested dict column (for example `attributes.mindora`).
+- **Annotations:** `client.spans.add_span_annotation(span_id, annotation_name, annotator_kind="HUMAN"|"LLM"|"CODE", label, score, explanation, sync=True)`.
+- **Datasets:** `client.datasets.create_dataset(name, inputs, outputs, metadata)`. Creating a dataset with an existing name replaces its examples.
+- **Experiments:** `client.experiments.run_experiment(dataset, task, evaluators, experiment_name, repetitions, dry_run)`. Task and evaluator parameters bind by name: `input`, `expected`, `metadata`, `output`.
+- **Privacy settings:**
+  - `PHOENIX_TELEMETRY_ENABLED` (default true) controls product analytics.
+  - `PHOENIX_ALLOW_EXTERNAL_RESOURCES=false` forces telemetry off and blocks external fetches.
+  - `PHOENIX_DISABLE_MODEL_COST_AUTO_UPDATE` stops price downloads.
+  - `PHOENIX_ENABLE_AUTH` enables authentication (off by default; leave Phoenix on loopback when auth is off).
+  - Retention: `PHOENIX_DEFAULT_RETENTION_POLICY_DAYS` (0 = keep forever).
+- **Bundled agent skills** (Apache-2.0) are in `phoenix/server/mcp/skills/`:
+  - phoenix-tracing
+  - phoenix-experiments
+  - phoenix-evals
+  - phoenix-error-analysis
+  - phoenix-judge-alignment
+  - phoenix-harbor
+- **License.** The server is Elastic License 2.0; the client, OTel and evals packages are Apache-2.0. See [LICENSE_AND_ATTRIBUTION.md](LICENSE_AND_ATTRIBUTION.md).

@@ -1,0 +1,24 @@
+{
+  "stamp": "20261214T025545Z",
+  "project": "baseline-off",
+  "repeats": 3,
+  "exe": "D:\\dev\\phoenix-bin\\mindora.exe",
+  "exe_sha256": "508ad11c17826ea9a5e6411a3cc3c4f3b2d3a314e64554171a29771ecfce57ae",
+  "dll_sha256": "101f70b28882da341ee24c89789027fe7c38d90cedf41f9a22fa7f0274b712a9",
+  "dataset": "orion-synthetic-v1.0.1.json",
+  "snapshot": "snapshots/orion-synthetic-20261214",
+  "isolation_env": {
+    "MINDORA__DATAPATH": "%TEMP%/mindora-phoenix/20261214T025545Z\\data",
+    "MINDORA__VAULTPATH": "%TEMP%/mindora-phoenix/20261214T025545Z\\vault",
+    "MINDORA__Qdrant__Collection": "mindora_phoenix_unused",
+    "MINDORA__Qdrant__BaseUrl": "http://127.0.0.1:9",
+    "MINDORA__Qdrant__ExecutablePath": "",
+    "MINDORA__Receiver__Port": "47873",
+    "MINDORA__Sync__WatchEnabled": "false",
+    "MINDORA__Email__Enabled": "false",
+    "MINDORA__Observability__Enabled": "false",
+    "MINDORA__Observability__OtlpEndpoint": "http://127.0.0.1:6006/v1/traces",
+    "MINDORA__Observability__ProjectName": "baseline-off",
+    "MINDORA__Observability__CaptureContent": "true"
+  }
+}

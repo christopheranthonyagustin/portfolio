@@ -1,0 +1,29 @@
+OR-01 r1 4270 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-02 r1 3837 ms source-statements grounded=true stage=accepted-source-statements overridden=claim-contradicted
+OR-03 r1 3983 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-04 r1 4381 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-05 r1 3967 ms extractive-unverified grounded=false stage=draft-abstained
+OR-06 r1 4194 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-07 r1 6014 ms extractive-unverified grounded=false stage=claim-contradicted
+OR-08 r1 3757 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-09 r1 4392 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-01 r2 4343 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-02 r2 3852 ms source-statements grounded=true stage=accepted-source-statements overridden=claim-contradicted
+OR-03 r2 3978 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-04 r2 4307 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-05 r2 3957 ms extractive-unverified grounded=false stage=draft-abstained
+OR-06 r2 4142 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-07 r2 5984 ms extractive-unverified grounded=false stage=claim-contradicted
+OR-08 r2 3747 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-09 r2 4359 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-01 r3 4214 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-02 r3 3685 ms source-statements grounded=true stage=accepted-source-statements overridden=claim-contradicted
+OR-03 r3 3638 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-04 r3 4144 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-05 r3 3813 ms extractive-unverified grounded=false stage=draft-abstained
+OR-06 r3 4135 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-07 r3 6014 ms extractive-unverified grounded=false stage=claim-contradicted
+OR-08 r3 3795 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-09 r3 4390 ms llm:llama3.2:3b grounded=true stage=accepted
+RUN 20261214T025119Z -> C:\portfolio\Projects\Mindora\observability\phoenix\runs\20261214T025119Z
+EXIT 0

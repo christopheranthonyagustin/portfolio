@@ -1,0 +1,12 @@
+{
+  "Mindora": {
+    "Observability": {
+      "Enabled": true,
+      "OtlpEndpoint": "http://127.0.0.1:6006/v1/traces",
+      "ProjectName": "mindora-orion",
+      "CaptureContent": false,
+      "MaxContentChars": 1000,
+      "ExportTimeoutMs": 2000
+    }
+  }
+}

@@ -1,0 +1,28 @@
+OR-01 r1 11110 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-02 r1 3680 ms source-statements grounded=true stage=accepted-source-statements overridden=claim-contradicted
+OR-03 r1 3538 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-04 r1 3746 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-05 r1 3661 ms extractive-unverified grounded=false stage=draft-abstained
+OR-06 r1 4257 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-07 r1 5896 ms extractive-unverified grounded=false stage=claim-contradicted
+OR-08 r1 3890 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-09 r1 4224 ms source-statements grounded=true stage=accepted-source-statements overridden=claim-contradicted
+OR-01 r2 3692 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-02 r2 3428 ms source-statements grounded=true stage=accepted-source-statements overridden=claim-contradicted
+OR-03 r2 3511 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-04 r2 3951 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-05 r2 3634 ms extractive-unverified grounded=false stage=draft-abstained
+OR-06 r2 3835 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-07 r2 6090 ms extractive-unverified grounded=false stage=claim-contradicted
+OR-08 r2 3598 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-09 r2 4123 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-01 r3 4016 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-02 r3 3681 ms source-statements grounded=true stage=accepted-source-statements overridden=claim-contradicted
+OR-03 r3 3872 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-04 r3 4064 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-05 r3 3715 ms extractive-unverified grounded=false stage=draft-abstained
+OR-06 r3 4278 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-07 r3 6065 ms extractive-unverified grounded=false stage=claim-contradicted
+OR-08 r3 3585 ms llm:llama3.2:3b grounded=true stage=accepted
+OR-09 r3 4095 ms llm:llama3.2:3b grounded=true stage=accepted
+RUN 20261214T025545Z -> C:\portfolio\Projects\Mindora\observability\phoenix\runs\20261214T025545Z

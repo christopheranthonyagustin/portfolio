@@ -1,0 +1,6 @@
+# Demo only (no Phoenix server needed for the tests). Versions match the Mindora investigation's lock.
+opentelemetry-api==1.46.1
+opentelemetry-sdk==1.46.1
+opentelemetry-exporter-otlp-proto-http==1.46.1
+pytest==9.2.0
+# To view traces, also run a local Phoenix server: arize-phoenix==23.0.0 (Elastic License 2.0)
