@@ -1,0 +1,9 @@
+# local n8n instance, mock state, spool, keys, logs
+.runtime/
+node_modules/
+*.log
+*.sqlite
+*.sqlite-*
+*.key
+.env
+credentials*.json

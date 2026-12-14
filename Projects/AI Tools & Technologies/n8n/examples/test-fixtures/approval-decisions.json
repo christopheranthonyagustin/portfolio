@@ -1,0 +1,5 @@
+[
+  { "requestId": "REQ-1001", "decision": "approve", "approver": "reviewer@example.test", "at": "2026-12-14T08:00:00Z" },
+  { "requestId": "REQ-1002", "decision": "reject", "approver": "reviewer@example.test", "at": "2026-12-14T08:01:00Z" },
+  { "requestId": "REQ-9999", "decision": "approve", "approver": "reviewer@example.test", "at": "2026-12-14T08:02:00Z" }
+]

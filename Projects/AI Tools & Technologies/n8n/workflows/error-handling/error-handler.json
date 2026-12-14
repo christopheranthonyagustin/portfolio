@@ -1,0 +1,105 @@
+{
+  "id": "PortfolioErrHndlr",
+  "name": "Portfolio - Error handler (sanitized incident record)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "On workflow error",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "n2",
+      "name": "Sanitize incident",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Only metadata leaves the failed run: no item data, which may hold personal content.\nconst e = $input.first().json;\nreturn [{ json: { at: new Date().toISOString(), workflowId: e.workflow && e.workflow.id, workflowName: e.workflow && e.workflow.name, executionId: e.execution && e.execution.id, lastNode: e.execution && e.execution.lastNodeExecuted, message: String(e.execution && e.execution.error && e.execution.error.message || '').slice(0, 300), mode: e.execution && e.execution.mode } }];"
+      }
+    },
+    {
+      "id": "n3",
+      "name": "Incident file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "operation": "toJson",
+        "mode": "each",
+        "options": {
+          "fileName": "incident.json"
+        }
+      }
+    },
+    {
+      "id": "n4",
+      "name": "Write incident",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "operation": "write",
+        "fileName": "=__SPOOL__/incidents/incident-{{ $('Sanitize incident').first().json.executionId || 'manual' }}.json",
+        "dataPropertyName": "data"
+      }
+    }
+  ],
+  "connections": {
+    "On workflow error": {
+      "main": [
+        [
+          {
+            "node": "Sanitize incident",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sanitize incident": {
+      "main": [
+        [
+          {
+            "node": "Incident file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Incident file": {
+      "main": [
+        [
+          {
+            "node": "Write incident",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}

@@ -1,0 +1,306 @@
+{
+  "id": "MindoraWF10Retry",
+  "name": "Mindora Email - 10 Retry Spool (re-deliver pending batches)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      },
+      "name": "Every 5 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ],
+      "id": "every-5-minutes"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "name": "From startup",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        300
+      ],
+      "id": "from-startup"
+    },
+    {
+      "parameters": {
+        "fileSelector": "__SPOOL__/delivered/*.json",
+        "options": {}
+      },
+      "name": "Read delivered markers",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        660,
+        300
+      ],
+      "id": "read-delivered-markers",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "fileSelector": "__SPOOL__/pending/*.json",
+        "options": {}
+      },
+      "name": "Read pending",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        880,
+        300
+      ],
+      "id": "read-pending",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const done = new Set($('Read delivered markers').all().map(i => i.binary && i.binary.data && i.binary.data.fileName).filter(Boolean));\nconst todo = $input.all().filter(i => i.binary && i.binary.data && !done.has(i.binary.data.fileName));\ntodo.sort((a, b) => a.binary.data.fileName.localeCompare(b.binary.data.fileName));   // oldest first, so the checkpoint only moves forward\nreturn todo.slice(0, 50).map(i => ({ json: { spoolName: i.binary.data.fileName }, binary: i.binary }));"
+      },
+      "name": "Undelivered",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        300
+      ],
+      "id": "undelivered"
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "binaryPropertyName": "data",
+        "options": {}
+      },
+      "name": "Parse batch",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        300
+      ],
+      "id": "parse-batch"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=__MINDORA__/v1/email/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.data.batch) }}"
+      },
+      "name": "Re-deliver",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        300
+      ],
+      "id": "re-deliver",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "__INTAKE_TOKEN_CREDENTIAL_ID__",
+          "name": "Intake API token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map((it, i) => ({ json: { spoolName: $('Undelivered').itemMatching(i).json.spoolName, deliveredAt: new Date().toISOString(), retried: true, result: { accepted: it.json.accepted, duplicates: it.json.duplicates } } }));"
+      },
+      "name": "Delivered marker",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        300
+      ],
+      "id": "delivered-marker"
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "mode": "each",
+        "options": {
+          "fileName": "={{ $json.spoolName }}"
+        }
+      },
+      "name": "Marker file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1980,
+        300
+      ],
+      "id": "marker-file"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=__SPOOL__/delivered/{{ $binary.data.fileName }}",
+        "dataPropertyName": "data"
+      },
+      "name": "Write delivered marker",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        2200,
+        300
+      ],
+      "id": "write-delivered-marker"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { stillPending: $input.all().length } }];"
+      },
+      "name": "Still pending",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        300
+      ],
+      "id": "still-pending"
+    }
+  ],
+  "connections": {
+    "Every 5 minutes": {
+      "main": [
+        [
+          {
+            "node": "Read delivered markers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "From startup": {
+      "main": [
+        [
+          {
+            "node": "Read delivered markers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read delivered markers": {
+      "main": [
+        [
+          {
+            "node": "Read pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read pending": {
+      "main": [
+        [
+          {
+            "node": "Undelivered",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Undelivered": {
+      "main": [
+        [
+          {
+            "node": "Parse batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse batch": {
+      "main": [
+        [
+          {
+            "node": "Re-deliver",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Re-deliver": {
+      "main": [
+        [
+          {
+            "node": "Delivered marker",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Still pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delivered marker": {
+      "main": [
+        [
+          {
+            "node": "Marker file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marker file": {
+      "main": [
+        [
+          {
+            "node": "Write delivered marker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}

@@ -1,0 +1,306 @@
+{
+  "id": "MindoraWF12Monit",
+  "name": "Mindora Email - 12 Monitoring (status file)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "name": "Every 15 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ],
+      "id": "every-15-minutes"
+    },
+    {
+      "parameters": {},
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        440,
+        300
+      ],
+      "id": "run-now"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=__MINDORA__/v1/email/status",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "name": "Email status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ],
+      "id": "email-status",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "__INTAKE_TOKEN_CREDENTIAL_ID__",
+          "name": "Intake API token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "fileSelector": "__SPOOL__/pending/*.json",
+        "options": {}
+      },
+      "name": "Read pending",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        880,
+        300
+      ],
+      "id": "read-pending",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "fileSelector": "__SPOOL__/delivered/*.json",
+        "options": {}
+      },
+      "name": "Read delivered markers",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        300
+      ],
+      "id": "read-delivered-markers",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst s = $('Email status').first().json;\nconst done = new Set($('Read delivered markers').all().map(i => i.binary && i.binary.data && i.binary.data.fileName).filter(Boolean));\nconst pending = $('Read pending').all().filter(i => i.binary && i.binary.data && !done.has(i.binary.data.fileName)).length;\nconst problems = [];\nif ((s.deadLetters || []).length) problems.push(s.deadLetters.length + ' message(s) in the dead-letter list');\nfor (const a of s.accounts || []) if (a.health !== 'OK' && a.health !== 'UNKNOWN') problems.push(a.account + ': ' + a.health);\nif (s.oldestUnfinished && Date.now() - Date.parse(s.oldestUnfinished) > 2 * 3600000) problems.push('oldest unfinished message waits since ' + s.oldestUnfinished);\nif (pending > 0) problems.push(pending + ' batch(es) waiting in the n8n spool');\nconst st = s.byStatus || {};\nreturn [{ json: { checkedAt: new Date().toISOString(), state: problems.length ? 'ATTENTION' : 'OK', problems, byStatus: st, spoolPending: pending, actions: s.actions || {} } }];"
+      },
+      "name": "Evaluate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        300
+      ],
+      "id": "evaluate"
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "mode": "each",
+        "options": {
+          "fileName": "email-status.json"
+        }
+      },
+      "name": "Status file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        300
+      ],
+      "id": "status-file"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=__SPOOL__/status/{{ $binary.data.fileName }}",
+        "dataPropertyName": "data"
+      },
+      "name": "Write status",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        300
+      ],
+      "id": "write-status"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { checkedAt: new Date().toISOString(), state: 'MINDORA_UNREACHABLE', problems: ['Mindora did not answer /v1/email/status'] } }];"
+      },
+      "name": "Mindora unreachable",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        300
+      ],
+      "id": "mindora-unreachable"
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "mode": "each",
+        "options": {
+          "fileName": "email-status.json"
+        }
+      },
+      "name": "Status file (down)",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2200,
+        300
+      ],
+      "id": "status-file-down-"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=__SPOOL__/status/{{ $binary.data.fileName }}",
+        "dataPropertyName": "data"
+      },
+      "name": "Write status (down)",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        2420,
+        300
+      ],
+      "id": "write-status-down-"
+    }
+  ],
+  "connections": {
+    "Every 15 minutes": {
+      "main": [
+        [
+          {
+            "node": "Email status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Email status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email status": {
+      "main": [
+        [
+          {
+            "node": "Read pending",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mindora unreachable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read pending": {
+      "main": [
+        [
+          {
+            "node": "Read delivered markers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read delivered markers": {
+      "main": [
+        [
+          {
+            "node": "Evaluate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate": {
+      "main": [
+        [
+          {
+            "node": "Status file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status file": {
+      "main": [
+        [
+          {
+            "node": "Write status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mindora unreachable": {
+      "main": [
+        [
+          {
+            "node": "Status file (down)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status file (down)": {
+      "main": [
+        [
+          {
+            "node": "Write status (down)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}

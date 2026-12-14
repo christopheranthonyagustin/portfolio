@@ -1,5 +1,40 @@
 # Mindora Project State
 
+## Email routing and n8n orchestration (2026-12-14): COMPLETE except Outlook and live calendar (both blocked on owner sign-in)
+- **Root cause of the empty `label:work`:**
+  1. Workflow 07 Gmail labels (`MindoraLbld0e1d8`) had never been activated (0 executions, 664 actions pending).
+  2. Mindora writes nested `Mindora/<Category>/<Sub>` labels, which `label:work` cannot match.
+  3. A latent defect reported unresolved labels as done.
+- **Fix:**
+  - strict label resolution, with parents created first;
+  - read-back verification before `done`;
+  - INBOX never removed;
+  - Work and Personal mirrored into the owner's existing top-level labels (`MIRROR` in "Resolve ids"; the owner's interpretation is still to be confirmed).
+- **Result (read-only verification):**
+  - 668/668 actions done, and every intended label verified on the message;
+  - 1 failed: the message no longer exists, and it was never marked done;
+  - `label:work` 16;
+  - 0 messages left the Inbox.
+- **Live workflow state:**
+  - active: 01, 02, 03, 06, 07 Gmail, 08, 10, 11 and 12 (supersedes the 13:45Z note below);
+  - inactive: 04, 05 and 07 Outlook (no Outlook credential), 13 (read-only verification, run by CLI), and the obsolete `ykB0TNJLxgFB0TlK`.
+- **Second defect, fixed live:** a Gmail per-minute quota 403 made the listing node emit an empty item, and that advanced the checkpoint. A guard was added to Stamp in 02 to 05, and in the generator `artifacts/email-intelligence/n8n/build-workflows.js`. The first monitor run after the fix synced ok.
+- **Settings:** saving successful executions is now off for 02, 03 and 06 (about 3.8 GB on day one).
+- **Backup:** `D:\tools\n8n-backups\pre-routing-fix-20261214-133527\`. Its SHA256SUMS is incomplete; regenerate it.
+- **Calendar:**
+  - `MindoraGCalIngst` is ready: read-only, uses sync tokens and `/v1/records`.
+  - Synthetic tests passed 12/12 on dev Mindora.
+  - Production is blocked: it needs a `googleOAuth2Api` credential with `calendar.readonly` and the Calendar API enabled.
+- **Local evidence and scripts:** `artifacts/n8n-orchestration/` (git-ignored). Skill: `.claude/skills/n8n-orchestration/SKILL.md`.
+- **Portfolio and reports (9 N8N_*):** `Projects/AI Tools & Technologies/n8n` (static 8/8, e2e 8/8, clean copy verified). Branch `claude/project-thread-7zlilx`; no PR.
+- **Open for the owner:**
+  1. Outlook sign-in.
+  2. Google Calendar credential.
+  3. Confirm the Work/Personal mirror.
+  4. Narrow the Gmail scope (the built-in credential includes `https://mail.google.com/`).
+  5. `GENERIC_TIMEZONE`.
+  6. Archive the obsolete workflow.
+
 ## Observability (2026-12-14): Langfuse investigation COMPLETE
 - Self-hosted Langfuse 4.97.0 (MIT core, `ee/` unused) in `observability/langfuse`: Docker Compose of 6 services, every port on 127.0.0.1, telemetry and sign-up off, no AI gateway, random secrets in git-ignored `.env`, never starts at boot. About 2.2 GB RAM and 4.3 GB of images. Skill: `.claude/skills/langfuse-observability/SKILL.md`. Findings: `observability/langfuse/LANGFUSE_MINDORA_ASSESSMENT.md`; closure: `LANGFUSE_PROJECT_COMPLETION_REPORT.md`.
 - **No Mindora code change:** the Phoenix OTel export is pointed at `/api/public/otel/v1/traces`; the auth header comes from `OTEL_EXPORTER_OTLP_HEADERS` (traced process only). `src/` is identical to the Phoenix branch.

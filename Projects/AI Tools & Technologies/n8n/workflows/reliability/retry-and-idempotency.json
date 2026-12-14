@@ -1,0 +1,235 @@
+{
+  "id": "PortfolioRelRetry",
+  "name": "Portfolio - Retry with backoff and idempotent delivery",
+  "active": false,
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "n2",
+      "name": "Make dependency flaky",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "__MOCK__/__mutate",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ op: \"chaos\", name: \"demo\", failures: 2 }) }}"
+      }
+    },
+    {
+      "id": "n3",
+      "name": "Call flaky dependency",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "__MOCK__/chaos/demo",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 1000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "n4",
+      "name": "Two deliveries of one record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// The same record twice (a retried webhook, a re-run after a crash): the idempotency key makes the second a no-op.\nconst rec = { source: 'reliability-demo', externalId: 'order-1001', title: 'Synthetic order 1001', content: 'Order 1001: 3 items, total 42.00 (synthetic).', idempotencyKey: 'reliability-demo:order-1001:v1' };\nreturn [{ json: { flaky: $json, record: rec } }, { json: { flaky: $json, record: rec } }];"
+      }
+    },
+    {
+      "id": "n5",
+      "name": "Deliver record",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "__MOCK__/mindora/v1/records",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.record) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "PortfolioMockTok",
+          "name": "Mock intake token (synthetic)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "n6",
+      "name": "Summarize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { at: new Date().toISOString(), flakyCall: $('Call flaky dependency').first().json, deliveries: $input.all().map(i => i.json.outcome || ('error: ' + JSON.stringify(i.json.error))) } }];"
+      }
+    },
+    {
+      "id": "n7",
+      "name": "Result file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        300
+      ],
+      "parameters": {
+        "operation": "toJson",
+        "mode": "each",
+        "options": {
+          "fileName": "reliability-result.json"
+        }
+      }
+    },
+    {
+      "id": "n8",
+      "name": "Write result",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        300
+      ],
+      "parameters": {
+        "operation": "write",
+        "fileName": "__SPOOL__/results/reliability-result.json",
+        "dataPropertyName": "data"
+      }
+    }
+  ],
+  "connections": {
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Make dependency flaky",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make dependency flaky": {
+      "main": [
+        [
+          {
+            "node": "Call flaky dependency",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call flaky dependency": {
+      "main": [
+        [
+          {
+            "node": "Two deliveries of one record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Two deliveries of one record": {
+      "main": [
+        [
+          {
+            "node": "Deliver record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deliver record": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize": {
+      "main": [
+        [
+          {
+            "node": "Result file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Result file": {
+      "main": [
+        [
+          {
+            "node": "Write result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}

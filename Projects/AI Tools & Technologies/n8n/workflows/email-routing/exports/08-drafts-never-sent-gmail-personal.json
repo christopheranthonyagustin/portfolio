@@ -1,0 +1,218 @@
+{
+  "id": "MindoraDftd0e1d8",
+  "name": "Mindora Email - 08 Drafts (never sent) - gmail-personal",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      },
+      "name": "Every 5 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ],
+      "id": "every-5-minutes"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=__MINDORA__/v1/email/actions?kind=draft&limit=10&account=gmail-personal",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "name": "Claim draft actions",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ],
+      "id": "claim-draft-actions",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "__INTAKE_TOKEN_CREDENTIAL_ID__",
+          "name": "Intake API token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "return ($input.first().json.actions || []).map(a => ({ json: a }));"
+      },
+      "name": "One per action",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ],
+      "id": "one-per-action"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "operation": "create",
+        "subject": "={{ $json.payload.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.payload.body }}",
+        "options": {
+          "threadId": "={{ $json.payload.threadId }}",
+          "sendTo": "={{ $json.payload.to }}"
+        }
+      },
+      "name": "Create draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        300
+      ],
+      "id": "create-draft",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "__GMAIL_OAUTH2_CREDENTIAL_ID__",
+          "name": "Gmail OAuth2"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=__MINDORA__/v1/email/actions/{{ $('One per action').itemMatching($itemIndex).json.id }}/result",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ok: true, providerResult: $json.id }) }}"
+      },
+      "name": "Report done",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        300
+      ],
+      "id": "report-done",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "__INTAKE_TOKEN_CREDENTIAL_ID__",
+          "name": "Intake API token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=__MINDORA__/v1/email/actions/{{ $('One per action').itemMatching($itemIndex).json.id }}/result",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ok: false, error: String($json.error && $json.error.message || $json.error || 'draft failed').slice(0, 300) }) }}"
+      },
+      "name": "Report failure",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        300
+      ],
+      "id": "report-failure",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "__INTAKE_TOKEN_CREDENTIAL_ID__",
+          "name": "Intake API token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "Every 5 minutes": {
+      "main": [
+        [
+          {
+            "node": "Claim draft actions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim draft actions": {
+      "main": [
+        [
+          {
+            "node": "One per action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One per action": {
+      "main": [
+        [
+          {
+            "node": "Create draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create draft": {
+      "main": [
+        [
+          {
+            "node": "Report done",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}

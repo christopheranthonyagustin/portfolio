@@ -1,0 +1,209 @@
+{
+  "id": "PortfolioRelGuard",
+  "name": "Portfolio - Errored listing never advances the checkpoint",
+  "active": false,
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "n2",
+      "name": "List messages",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "__MOCK__/chaos/listing",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "n3",
+      "name": "Stamp (guarded)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Error output of the list node carried an item: this run read nothing, so it must not move the checkpoint.\nlet failed = false;\ntry { failed = $('List messages').all(1).length > 0; } catch (e) { failed = false; }\nif (failed) return [];\nconst real = $input.all().filter(i => i.json && i.json.ok);\nreturn [{ json: { at: new Date().toISOString(), checkpointAdvanced: true, items: real.length, empty: real.length === 0 } }];"
+      }
+    },
+    {
+      "id": "n4",
+      "name": "Checkpoint file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "operation": "toJson",
+        "mode": "each",
+        "options": {
+          "fileName": "guard-checkpoint.json"
+        }
+      }
+    },
+    {
+      "id": "n5",
+      "name": "Write checkpoint",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "operation": "write",
+        "fileName": "__SPOOL__/results/guard-checkpoint.json",
+        "dataPropertyName": "data"
+      }
+    },
+    {
+      "id": "n6",
+      "name": "Sync failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { at: new Date().toISOString(), status: 'failed', error: String($json.error && $json.error.message || $json.error || 'list failed').slice(0, 200) } }];"
+      }
+    },
+    {
+      "id": "n7",
+      "name": "Failure file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        300
+      ],
+      "parameters": {
+        "operation": "toJson",
+        "mode": "each",
+        "options": {
+          "fileName": "guard-failure.json"
+        }
+      }
+    },
+    {
+      "id": "n8",
+      "name": "Write failure",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        300
+      ],
+      "parameters": {
+        "operation": "write",
+        "fileName": "__SPOOL__/results/guard-failure.json",
+        "dataPropertyName": "data"
+      }
+    }
+  ],
+  "connections": {
+    "Stamp (guarded)": {
+      "main": [
+        [
+          {
+            "node": "Checkpoint file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Checkpoint file": {
+      "main": [
+        [
+          {
+            "node": "Write checkpoint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sync failure": {
+      "main": [
+        [
+          {
+            "node": "Failure file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Failure file": {
+      "main": [
+        [
+          {
+            "node": "Write failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "List messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List messages": {
+      "main": [
+        [
+          {
+            "node": "Stamp (guarded)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sync failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}

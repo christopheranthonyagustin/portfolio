@@ -1,0 +1,285 @@
+{
+  "id": "MindoraMond0e1d8",
+  "name": "Mindora Email - 03 Gmail Monitor - gmail-personal",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      },
+      "name": "Start",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        300
+      ],
+      "id": "start"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "name": "From startup or reconciliation",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        300
+      ],
+      "id": "from-startup-or-reconciliation"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=__MINDORA__/v1/email/checkpoint?account=gmail-personal",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "name": "Checkpoint",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        300
+      ],
+      "id": "checkpoint",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "__INTAKE_TOKEN_CREDENTIAL_ID__",
+          "name": "Intake API token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// Listing window: from Mindora's checkpoint minus the overlap (missed mail while the PC was off), or the last N days.\nconst cp = $input.first().json;\nconst startedAt = new Date().toISOString();\nlet wd = null; try { wd = $('From startup or reconciliation').first().json.windowDays || null; } catch (e) { wd = null; }\nconst days = (wd || 30);\nconst fixed = !!wd;\nconst since = !fixed && cp.listSince ? cp.listSince : new Date(Date.now() - days * 86400000).toISOString();\nif (cp.enabled === false) return [];\nreturn [{ json: { since, checkpointAt: startedAt } }];\n"
+      },
+      "name": "Window",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        300
+      ],
+      "id": "window"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "getAll",
+        "returnAll": true,
+        "simple": false,
+        "filters": {
+          "receivedAfter": "={{ $json.since }}",
+          "includeSpamTrash": false
+        },
+        "options": {
+          "downloadAttachments": false
+        }
+      },
+      "name": "List Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        220,
+        300
+      ],
+      "id": "list-gmail",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "__GMAIL_OAUTH2_CREDENTIAL_ID__",
+          "name": "Gmail OAuth2"
+        }
+      },
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 10000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst w = $('Window').first().json;\nconst meta = { provider: 'gmail', accountId: 'gmail-personal', checkpointAt: w.checkpointAt };\n// Guard: with alwaysOutputData + continueErrorOutput a failed listing ALSO sends an empty item here. If the list node's\n// error output (branch 1) carried anything, this run read nothing: stop, so the checkpoint does not move.\nlet listFailed = false;\ntry { listFailed = $('List Gmail').all(1).length > 0; } catch (e) { listFailed = false; }\nif (listFailed) return [];\nconst real = $input.all().filter(i => i.json && i.json.id);\nif (real.length === 0) return [{ json: { _mindora: { ...meta, empty: true } } }];   // no new mail: still advance the checkpoint\nreturn real.map(i => ({ json: { ...i.json, _mindora: meta } }));\n"
+      },
+      "name": "Stamp",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        300
+      ],
+      "id": "stamp"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "MindoraWF06Pipex",
+          "mode": "id"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "name": "Shared pipeline",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1540,
+        300
+      ],
+      "id": "shared-pipeline"
+    },
+    {
+      "parameters": {
+        "jsCode": "const e = $input.first().json; const msg = String(e.error && e.error.message || e.message || e.error || 'list failed');\nconst status = /401|403|invalid_grant|unauthori|consent|token/i.test(msg) ? 'auth_required' : /429|rate/i.test(msg) ? 'rate_limited' : 'failed';\nreturn [{ json: { accountId: 'gmail-personal', provider: 'gmail', status, error: msg.slice(0, 300) } }];"
+      },
+      "name": "Sync failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        300
+      ],
+      "id": "sync-failure"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=__MINDORA__/v1/email/sync-result",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}"
+      },
+      "name": "Report sync failure",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        300
+      ],
+      "id": "report-sync-failure",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "__INTAKE_TOKEN_CREDENTIAL_ID__",
+          "name": "Intake API token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Checkpoint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Checkpoint": {
+      "main": [
+        [
+          {
+            "node": "Window",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window": {
+      "main": [
+        [
+          {
+            "node": "List Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Gmail": {
+      "main": [
+        [
+          {
+            "node": "Stamp",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sync failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stamp": {
+      "main": [
+        [
+          {
+            "node": "Shared pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sync failure": {
+      "main": [
+        [
+          {
+            "node": "Report sync failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "From startup or reconciliation": {
+      "main": [
+        [
+          {
+            "node": "Checkpoint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "none",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}

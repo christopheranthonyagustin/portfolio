@@ -1,0 +1,53 @@
+{
+  "id": "PortfolioOrchChld",
+  "name": "Portfolio - Orchestration worker (sub-workflow)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "Called by parent",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "n2",
+      "name": "Do the work",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// A unit of work: keeps the caller's correlation id on every item so results can be matched end to end.\nreturn $input.all().map(i => ({ json: { correlationId: i.json.correlationId, jobId: i.json.jobId, result: String(i.json.payload).toUpperCase(), processedBy: $workflow.id, childExecution: $execution.id } }));"
+      }
+    }
+  ],
+  "connections": {
+    "Called by parent": {
+      "main": [
+        [
+          {
+            "node": "Do the work",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}

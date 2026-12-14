@@ -1,0 +1,390 @@
+{
+  "id": "MindoraWF13Verfy",
+  "name": "Mindora Email - 13 Label Verification (read-only) - gmail-personal",
+  "active": false,
+  "nodes": [
+    {
+      "id": "fix-1",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "fix-2",
+      "name": "Read request",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "fileSelector": "__SPOOL__/verify/request.json",
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "fix-3",
+      "name": "Parse request",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "operation": "fromJson",
+        "binaryPropertyName": "data",
+        "options": {}
+      }
+    },
+    {
+      "id": "fix-4",
+      "name": "List labels",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/labels",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "__GMAIL_OAUTH2_CREDENTIAL_ID__",
+          "name": "Gmail OAuth2"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "executeOnce": true
+    },
+    {
+      "id": "fix-5",
+      "name": "Label rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return ($input.first().json.labels || []).map(l => ({ json: { id: l.id } }));"
+      }
+    },
+    {
+      "id": "fix-6",
+      "name": "Label detail",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://gmail.googleapis.com/gmail/v1/users/me/labels/{{ $json.id }}?fields=id,name,type,messagesTotal,threadsTotal",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "__GMAIL_OAUTH2_CREDENTIAL_ID__",
+          "name": "Gmail OAuth2"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "fix-7",
+      "name": "Messages to check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const ids = ($('Parse request').first().json.data.messageIds || []);\nreturn ids.length ? ids.map(id => ({ json: { id } })) : [{ json: { id: null } }];"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "fix-8",
+      "name": "Get message",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://gmail.googleapis.com/gmail/v1/users/me/messages/{{ $json.id || 'none' }}?format=minimal&fields=id,threadId,labelIds",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "__GMAIL_OAUTH2_CREDENTIAL_ID__",
+          "name": "Gmail OAuth2"
+        }
+      },
+      "retryOnFail": false,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "fix-9",
+      "name": "Queries",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const q = ($('Parse request').first().json.data.queries || []);\nreturn (q.length ? q : ['in:inbox']).map(q => ({ json: { q } }));"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "fix-10",
+      "name": "Search",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2200,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=500&fields=messages/id,resultSizeEstimate,nextPageToken&q={{ encodeURIComponent($json.q) }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "__GMAIL_OAUTH2_CREDENTIAL_ID__",
+          "name": "Gmail OAuth2"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "fix-11",
+      "name": "Compose",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const labels = $('Label detail').all().map(i => i.json).sort((a, b) => a.name.localeCompare(b.name));\nconst messages = $('Get message').all().map((it, i) => ({ requested: $('Messages to check').all()[i].json.id, id: it.json.id || null, threadId: it.json.threadId || null, labelIds: it.json.labelIds || [], error: it.json.error ? String(it.json.error.message || it.json.error).slice(0, 200) : undefined })).filter(m => m.requested);\nconst searches = $('Search').all().map((it, i) => ({ q: $('Queries').all()[i].json.q, count: (it.json.messages || []).length, more: !!it.json.nextPageToken, ids: (it.json.messages || []).map(m => m.id) }));\nreturn [{ json: { at: new Date().toISOString(), tag: $('Parse request').first().json.data.tag || null, labels, messages, searches } }];"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "fix-12",
+      "name": "Result file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2640,
+        300
+      ],
+      "parameters": {
+        "operation": "toJson",
+        "mode": "once",
+        "options": {
+          "fileName": "result.json"
+        }
+      }
+    },
+    {
+      "id": "fix-13",
+      "name": "Write result",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        2860,
+        300
+      ],
+      "parameters": {
+        "operation": "write",
+        "fileName": "=__SPOOL__/verify/result-{{ $('Parse request').first().json.data.tag || 'latest' }}.json",
+        "dataPropertyName": "data"
+      }
+    }
+  ],
+  "connections": {
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Read request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read request": {
+      "main": [
+        [
+          {
+            "node": "Parse request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse request": {
+      "main": [
+        [
+          {
+            "node": "List labels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List labels": {
+      "main": [
+        [
+          {
+            "node": "Label rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label rows": {
+      "main": [
+        [
+          {
+            "node": "Label detail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label detail": {
+      "main": [
+        [
+          {
+            "node": "Messages to check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Messages to check": {
+      "main": [
+        [
+          {
+            "node": "Get message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get message": {
+      "main": [
+        [
+          {
+            "node": "Queries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Queries": {
+      "main": [
+        [
+          {
+            "node": "Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search": {
+      "main": [
+        [
+          {
+            "node": "Compose",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose": {
+      "main": [
+        [
+          {
+            "node": "Result file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Result file": {
+      "main": [
+        [
+          {
+            "node": "Write result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}

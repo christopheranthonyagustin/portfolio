@@ -1,0 +1,479 @@
+{
+  "id": "MindoraLbld0e1d8",
+  "name": "Mindora Email - 07 Labels and Categories - gmail-personal",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 2
+            }
+          ]
+        }
+      },
+      "name": "Every 2 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        300
+      ],
+      "id": "every-2-minutes"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=__MINDORA__/v1/email/actions?kind=label&limit=20&account=gmail-personal",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "name": "Claim label actions",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        300
+      ],
+      "id": "claim-label-actions",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "__INTAKE_TOKEN_CREDENTIAL_ID__",
+          "name": "Intake API token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "return ($input.first().json.actions || []).map(a => ({ json: a }));"
+      },
+      "name": "One per action",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ],
+      "id": "one-per-action"
+    },
+    {
+      "parameters": {
+        "resource": "label",
+        "operation": "getAll",
+        "returnAll": true
+      },
+      "name": "Gmail labels",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        300
+      ],
+      "id": "gmail-labels",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "__GMAIL_OAUTH2_CREDENTIAL_ID__",
+          "name": "Gmail OAuth2"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const have = new Set($input.all().map(l => l.json.name));\nconst want = new Set();\nfor (const a of $('One per action').all()) for (const n of (a.json.payload.add || [])) { const p = n.split('/'); for (let i = 1; i <= p.length; i++) want.add(p.slice(0, i).join('/')); }\nconst missing = [...want].filter(n => n.startsWith('Mindora') && !have.has(n)).sort((a, b) => a.split('/').length - b.split('/').length || a.localeCompare(b));\nreturn missing.length ? missing.map(name => ({ json: { name } })) : [{ json: { name: null } }];"
+      },
+      "name": "Missing labels",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        300
+      ],
+      "id": "missing-labels"
+    },
+    {
+      "parameters": {
+        "resource": "label",
+        "operation": "create",
+        "name": "={{ $json.name }}",
+        "options": {}
+      },
+      "name": "Create label",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1320,
+        300
+      ],
+      "id": "create-label",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "__GMAIL_OAUTH2_CREDENTIAL_ID__",
+          "name": "Gmail OAuth2"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "label",
+        "operation": "getAll",
+        "returnAll": true
+      },
+      "name": "Gmail labels again",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1540,
+        300
+      ],
+      "id": "gmail-labels-again",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "__GMAIL_OAUTH2_CREDENTIAL_ID__",
+          "name": "Gmail OAuth2"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const ids = Object.fromEntries($('Gmail labels again').all().map(l => [l.json.name, l.json.id]));\n// Mirror: when Mindora's category has the same name as one of the owner's EXISTING top-level labels (Work, Personal),\n// that label is added too. Never created here, never removed; set MIRROR = [] to turn this off.\nconst MIRROR = ['Work', 'Personal'];\nreturn $('One per action').all().map(a => {\n  const want = a.json.payload.add || [];\n  const missing = want.filter(n => !ids[n]);\n  const cat = String(want[0] || '').split('/')[1] || '';\n  const mirror = MIRROR.includes(cat) && ids[cat] ? [cat] : [];\n  return { json: { actionId: a.json.id, messageId: a.json.payload.messageId, want, mirror, labelIds: [...want, ...mirror].map(n => ids[n]).filter(Boolean), unresolved: missing } };\n});"
+      },
+      "name": "Resolve ids",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        300
+      ],
+      "id": "resolve-ids"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "addLabels",
+        "messageId": "={{ $json.messageId }}",
+        "labelIds": "={{ $json.labelIds }}"
+      },
+      "name": "Add labels",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1980,
+        300
+      ],
+      "id": "add-labels",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "__GMAIL_OAUTH2_CREDENTIAL_ID__",
+          "name": "Gmail OAuth2"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "fix-6",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        660,
+        500
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "fix-1",
+      "name": "All labels resolved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1870,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "resolved",
+              "leftValue": "={{ $json.unresolved.length === 0 && $json.labelIds.length > 0 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "fix-2",
+      "name": "Unresolved labels",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { actionId: i.json.actionId, ok: false, error: 'label id not resolved: ' + i.json.unresolved.join(', ') } }));"
+      }
+    },
+    {
+      "id": "fix-3",
+      "name": "Verify applied",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().map((it, i) => {\n  const r = $('All labels resolved?').itemMatching(i).json;\n  const now = it.json.labelIds || [];\n  const absent = r.labelIds.filter(id => !now.includes(id));\n  return { json: absent.length === 0\n    ? { actionId: r.actionId, ok: true, providerResult: 'gmail ' + it.json.id + ' labels ' + r.labelIds.join(',') + (now.includes('INBOX') ? ' inbox-kept' : ' not-in-inbox') }\n    : { actionId: r.actionId, ok: false, error: 'label not present after modify: ' + absent.join(',') } };\n});"
+      }
+    },
+    {
+      "id": "fix-4",
+      "name": "Apply failed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().map((it, i) => ({ json: { actionId: $('All labels resolved?').itemMatching(i).json.actionId, ok: false, error: String(it.json.error && it.json.error.message || it.json.error || 'label failed').slice(0, 300) } }));"
+      }
+    },
+    {
+      "id": "fix-5",
+      "name": "Report result",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=__MINDORA__/v1/email/actions/{{ $json.actionId }}/result",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ok: $json.ok, providerResult: $json.providerResult, error: $json.error }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "__INTAKE_TOKEN_CREDENTIAL_ID__",
+          "name": "Intake API token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "Every 2 minutes": {
+      "main": [
+        [
+          {
+            "node": "Claim label actions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim label actions": {
+      "main": [
+        [
+          {
+            "node": "One per action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One per action": {
+      "main": [
+        [
+          {
+            "node": "Gmail labels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail labels": {
+      "main": [
+        [
+          {
+            "node": "Missing labels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Missing labels": {
+      "main": [
+        [
+          {
+            "node": "Create label",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create label": {
+      "main": [
+        [
+          {
+            "node": "Gmail labels again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail labels again": {
+      "main": [
+        [
+          {
+            "node": "Resolve ids",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve ids": {
+      "main": [
+        [
+          {
+            "node": "All labels resolved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add labels": {
+      "main": [
+        [
+          {
+            "node": "Verify applied",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Apply failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Claim label actions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All labels resolved?": {
+      "main": [
+        [
+          {
+            "node": "Add labels",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unresolved labels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unresolved labels": {
+      "main": [
+        [
+          {
+            "node": "Report result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify applied": {
+      "main": [
+        [
+          {
+            "node": "Report result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply failed": {
+      "main": [
+        [
+          {
+            "node": "Report result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}

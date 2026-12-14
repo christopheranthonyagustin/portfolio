@@ -1,0 +1,160 @@
+{
+  "id": "PortfolioOrchPrnt",
+  "name": "Portfolio - Orchestrator (parent, fan-out with correlation ids)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "n2",
+      "name": "Plan jobs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const run = 'run-' + $execution.id;\nreturn ['alpha', 'beta', 'gamma', 'delta', 'epsilon'].map((p, i) => ({ json: { correlationId: run + '-' + i, jobId: i, payload: p } }));"
+      }
+    },
+    {
+      "id": "n3",
+      "name": "Run worker",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "PortfolioOrchChld",
+          "mode": "id"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "n4",
+      "name": "Check correlation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const sent = $('Plan jobs').all().map(i => i.json.correlationId).sort();\nconst got = $input.all().map(i => i.json.correlationId).sort();\nreturn [{ json: { at: new Date().toISOString(), parentExecution: $execution.id, jobs: sent.length, results: got.length, allMatched: JSON.stringify(sent) === JSON.stringify(got), sample: $input.first().json } }];"
+      }
+    },
+    {
+      "id": "n5",
+      "name": "Result file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "operation": "toJson",
+        "mode": "each",
+        "options": {
+          "fileName": "orchestration-result.json"
+        }
+      }
+    },
+    {
+      "id": "n6",
+      "name": "Write result",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        300
+      ],
+      "parameters": {
+        "operation": "write",
+        "fileName": "__SPOOL__/results/orchestration-result.json",
+        "dataPropertyName": "data"
+      }
+    }
+  ],
+  "connections": {
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Plan jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan jobs": {
+      "main": [
+        [
+          {
+            "node": "Run worker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run worker": {
+      "main": [
+        [
+          {
+            "node": "Check correlation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check correlation": {
+      "main": [
+        [
+          {
+            "node": "Result file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Result file": {
+      "main": [
+        [
+          {
+            "node": "Write result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}

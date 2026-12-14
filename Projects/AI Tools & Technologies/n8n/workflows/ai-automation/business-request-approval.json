@@ -1,0 +1,294 @@
+{
+  "id": "PortfolioAiApprov",
+  "name": "Portfolio - AI request approval (human decision, simulated action, audit)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "n2",
+      "name": "Read queue",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "fileSelector": "__SPOOL__/ai/pending-approvals.json",
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "n3",
+      "name": "Parse queue",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "operation": "fromJson",
+        "binaryPropertyName": "data",
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "n4",
+      "name": "Read decisions",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "fileSelector": "__SPOOL__/ai/decisions.json",
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "n5",
+      "name": "Parse decisions",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "operation": "fromJson",
+        "binaryPropertyName": "data",
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "n6",
+      "name": "Apply human decisions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Only a recorded human decision releases an action. No decision: the item stays pending. A decision for an unknown id is ignored.\nlet q = $('Parse queue').first().json.data; if (Array.isArray(q)) q = q[0];\nlet d = []; try { d = $('Parse decisions').first().json.data || []; } catch (e) { d = []; }\nconst byId = Object.fromEntries((Array.isArray(d) ? d : []).map(x => [x.requestId, x]));\nreturn q.items.map(it => { const h = byId[it.requestId];\n  const status = !h ? 'pending' : h.decision === 'approve' ? 'approved' : 'rejected';\n  return { json: { ...it, approval: status, approver: h ? h.approver : null, decidedAt: h ? h.at : null, act: status === 'approved' && it.recommendation === 'approve' } }; });"
+      }
+    },
+    {
+      "id": "n7",
+      "name": "Audit record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// The audit is written before any action: who decided what, for which recommendation from which provider.\nreturn [{ json: { event: 'approval', at: new Date().toISOString(), execution: $execution.id, items: $input.all().map(i => ({ requestId: i.json.requestId, recommendation: i.json.recommendation, provider: i.json.provider, approval: i.json.approval, approver: i.json.approver, willAct: i.json.act })) } }];"
+      }
+    },
+    {
+      "id": "n8",
+      "name": "Audit file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        300
+      ],
+      "parameters": {
+        "operation": "toJson",
+        "mode": "each",
+        "options": {
+          "fileName": "audit-approval.json"
+        }
+      }
+    },
+    {
+      "id": "n9",
+      "name": "Write audit",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        300
+      ],
+      "parameters": {
+        "operation": "write",
+        "fileName": "=__SPOOL__/ai/audit/approval-{{ $execution.id }}.json",
+        "dataPropertyName": "data"
+      }
+    },
+    {
+      "id": "n10",
+      "name": "Approved only",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return $('Apply human decisions').all().filter(i => i.json.act).map(i => ({ json: i.json }));"
+      }
+    },
+    {
+      "id": "n11",
+      "name": "Simulated action",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2420,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "__MOCK__/actions/simulate",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ requestId: $json.requestId, action: $json.category + \":\" + $json.recommendation, approver: $json.approver }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Read queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read queue": {
+      "main": [
+        [
+          {
+            "node": "Parse queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse queue": {
+      "main": [
+        [
+          {
+            "node": "Read decisions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read decisions": {
+      "main": [
+        [
+          {
+            "node": "Parse decisions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse decisions": {
+      "main": [
+        [
+          {
+            "node": "Apply human decisions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply human decisions": {
+      "main": [
+        [
+          {
+            "node": "Audit record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audit record": {
+      "main": [
+        [
+          {
+            "node": "Audit file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audit file": {
+      "main": [
+        [
+          {
+            "node": "Write audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write audit": {
+      "main": [
+        [
+          {
+            "node": "Approved only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved only": {
+      "main": [
+        [
+          {
+            "node": "Simulated action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}

@@ -1,0 +1,248 @@
+{
+  "id": "MindoraWF06Pipex",
+  "name": "Mindora Email - 06 Shared Pipeline (normalize, spool, deliver)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "name": "From monitor",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        300
+      ],
+      "id": "from-monitor"
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// Normalizes Gmail (simple=false) or Outlook (raw Graph) messages to Mindora's EmailMessage, in batches of <= 100.\n// The message is data: nothing is executed or followed. The spool file is written BEFORE delivery.\nconst items = $input.all();\nconst meta = items.length ? items[0].json._mindora : null;\nif (!meta) throw new Error('WF-06 needs _mindora {provider, accountId, checkpointAt} on its input');\nconst strip = (h) => (h || '').replace(/<style[\\s\\S]*?<\\/style>/gi, '').replace(/<script[\\s\\S]*?<\\/script>/gi, '').replace(/<br\\s*\\/?>/gi, '\\n')\n  .replace(/<\\/p>/gi, '\\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\\n{3,}/g, '\\n\\n').trim();\nconst links = (h) => { const r = []; const re = /<a\\s[^>]*href=[\"']([^\"']+)[\"'][^>]*>([\\s\\S]*?)<\\/a>/gi; let m;\n  while ((m = re.exec(h || '')) && r.length < 50) if (/^https?:/i.test(m[1])) r.push({ text: strip(m[2]).slice(0, 200), href: m[1] }); return r; };\nconst addr = (v) => (v && v.value ? v.value : []).map(a => ({ address: (a.address || '').toLowerCase(), name: a.name || null }));\nconst gaddr = (e) => e && e.emailAddress ? { address: (e.emailAddress.address || '').toLowerCase(), name: e.emailAddress.name || null } : null;\nconst messages = [];\nfor (const it of items) {\n  const j = it.json;\n  if (j._mindora && j._mindora.empty) continue;\n  if (meta.provider === 'outlook') {\n    const html = j.body && j.body.contentType === 'html' ? j.body.content : null;\n    const hdr = (n) => ((j.internetMessageHeaders || []).find(h => h.name.toLowerCase() === n) || {}).value || null;\n    messages.push({ provider: 'outlook', accountId: meta.accountId, messageId: j.id, threadId: j.conversationId || null, receivedAt: j.receivedDateTime || null,\n      from: gaddr(j.from), to: (j.toRecipients || []).map(gaddr).filter(Boolean), cc: (j.ccRecipients || []).map(gaddr).filter(Boolean),\n      subject: j.subject || '', text: html ? strip(html) : ((j.body && j.body.content) || j.bodyPreview || ''), labels: j.categories || [],\n      listUnsubscribe: hdr('list-unsubscribe'), authResults: hdr('authentication-results'), links: links(html), attachments: [] });\n  } else {\n    const h = j.headers || {};\n    const from = addr(j.from)[0] || null;\n    messages.push({ provider: meta.provider, accountId: meta.accountId, messageId: j.id, threadId: j.threadId || null,\n      receivedAt: j.date ? new Date(j.date).toISOString() : null, from, to: addr(j.to), cc: addr(j.cc), subject: j.subject || '',\n      text: j.text || strip(j.html || j.textAsHtml || ''), labels: j.labelIds || [], listUnsubscribe: h['list-unsubscribe'] || null,\n      authResults: h['authentication-results'] || null, links: links(j.html),\n      attachments: (j.attachments || []).map(a => ({ name: a.filename || a.name || 'attachment', mimeType: a.contentType || a.mimeType || null, size: a.size || null })) });\n  }\n}\nconst run = new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 17);\nconst batches = [];\nfor (let i = 0; i < Math.max(1, messages.length); i += 100) batches.push(messages.slice(i, i + 100));\nreturn batches.map((b, i) => ({ json: {\n  spoolName: meta.provider + '-' + meta.accountId.replace(/[^A-Za-z0-9-]/g, '_') + '-' + run + '-' + String(i).padStart(4, '0') + '.json',\n  batch: { accountId: meta.accountId, provider: meta.provider, checkpointAt: i === batches.length - 1 ? meta.checkpointAt : null, cursor: null, messages: b } } }));\n"
+      },
+      "name": "Normalize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ],
+      "id": "normalize"
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "mode": "each",
+        "options": {
+          "fileName": "={{ $json.spoolName }}"
+        }
+      },
+      "name": "Spool file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        300
+      ],
+      "id": "spool-file"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=__SPOOL__/pending/{{ $binary.data.fileName }}",
+        "dataPropertyName": "data"
+      },
+      "name": "Write pending",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        880,
+        300
+      ],
+      "id": "write-pending"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=__MINDORA__/v1/email/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Normalize').item.json.batch) }}"
+      },
+      "name": "Deliver to Mindora",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        300
+      ],
+      "id": "deliver-to-mindora",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "__INTAKE_TOKEN_CREDENTIAL_ID__",
+          "name": "Intake API token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map((it, i) => ({ json: { spoolName: $('Normalize').itemMatching(i).json.spoolName, deliveredAt: new Date().toISOString(), result: { accepted: it.json.accepted, duplicates: it.json.duplicates, rejected: it.json.rejected, checkpointAdvanced: it.json.checkpointAdvanced } } }));"
+      },
+      "name": "Delivered marker",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        300
+      ],
+      "id": "delivered-marker"
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "mode": "each",
+        "options": {
+          "fileName": "={{ $json.spoolName }}"
+        }
+      },
+      "name": "Marker file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        300
+      ],
+      "id": "marker-file"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=__SPOOL__/delivered/{{ $binary.data.fileName }}",
+        "dataPropertyName": "data"
+      },
+      "name": "Write delivered marker",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        300
+      ],
+      "id": "write-delivered-marker"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mindora unreachable or refused: the batch stays in spool/pending; WF-10 retries it.\nreturn $input.all().map(it => ({ json: { pending: true, error: it.json.error || it.json.message || 'delivery failed' } }));"
+      },
+      "name": "Left in spool",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        300
+      ],
+      "id": "left-in-spool"
+    }
+  ],
+  "connections": {
+    "From monitor": {
+      "main": [
+        [
+          {
+            "node": "Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize": {
+      "main": [
+        [
+          {
+            "node": "Spool file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Spool file": {
+      "main": [
+        [
+          {
+            "node": "Write pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write pending": {
+      "main": [
+        [
+          {
+            "node": "Deliver to Mindora",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deliver to Mindora": {
+      "main": [
+        [
+          {
+            "node": "Delivered marker",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Left in spool",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delivered marker": {
+      "main": [
+        [
+          {
+            "node": "Marker file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marker file": {
+      "main": [
+        [
+          {
+            "node": "Write delivered marker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "none",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}

@@ -1,0 +1,224 @@
+{
+  "id": "MindoraWF01Start",
+  "name": "Mindora Email - 01 Startup and Recovery",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "events": [
+          "init"
+        ]
+      },
+      "name": "n8n started",
+      "type": "n8n-nodes-base.n8nTrigger",
+      "typeVersion": 1,
+      "position": [
+        440,
+        300
+      ],
+      "id": "n8n-started"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      },
+      "name": "Every 10 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        300
+      ],
+      "id": "every-10-minutes"
+    },
+    {
+      "parameters": {},
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        880,
+        300
+      ],
+      "id": "run-now"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "__MINDORA__/v1/health",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "name": "Mindora alive?",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        300
+      ],
+      "id": "mindora-alive-",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "MindoraWF10Retry",
+          "mode": "id"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "name": "Flush spool",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1320,
+        300
+      ],
+      "id": "flush-spool",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: {} }];"
+      },
+      "name": "Catch up",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        300
+      ],
+      "id": "catch-up"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "MindoraMond0e1d8",
+          "mode": "id"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "name": "Catch up gmail-personal",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ],
+      "id": "catch-up-gmail-personal",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Nothing is lost: mail stays at the provider and spooled batches stay on disk until Mindora answers.\nreturn [{ json: { mindora: 'down', at: new Date().toISOString() } }];"
+      },
+      "name": "Mindora down",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        300
+      ],
+      "id": "mindora-down"
+    }
+  ],
+  "connections": {
+    "n8n started": {
+      "main": [
+        [
+          {
+            "node": "Mindora alive?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 10 minutes": {
+      "main": [
+        [
+          {
+            "node": "Mindora alive?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Mindora alive?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mindora alive?": {
+      "main": [
+        [
+          {
+            "node": "Flush spool",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mindora down",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flush spool": {
+      "main": [
+        [
+          {
+            "node": "Catch up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Catch up": {
+      "main": [
+        [
+          {
+            "node": "Catch up gmail-personal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}

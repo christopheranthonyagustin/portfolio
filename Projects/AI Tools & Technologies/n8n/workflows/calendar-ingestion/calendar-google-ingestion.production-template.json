@@ -1,0 +1,505 @@
+{
+  "id": "CalendarGoogleIng",
+  "name": "Calendar - Google Calendar ingestion - <account>",
+  "active": false,
+  "nodes": [
+    {
+      "id": "gcal-2",
+      "name": "Every 15 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "gcal-3",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "gcal-4",
+      "name": "Config",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: {\n \"accountId\": \"gcal-personal\",\n \"source\": \"gcal-personal\",\n \"calendars\": [\n  \"primary\"\n ],\n \"excludeCalendars\": [],\n \"excludeEventIds\": [],\n \"excludeMarker\": \"#no-mindora\",\n \"historyDays\": 30,\n \"futureDays\": 180,\n \"maxPagesPerRun\": 40,\n \"privateEvents\": \"redact\",\n \"includeDescriptions\": true,\n \"includeAttendeeEmails\": false,\n \"apiBase\": \"https://www.googleapis.com/calendar/v3\"\n} }];"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "gcal-5",
+      "name": "Read checkpoint",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "fileSelector": "__SPOOL__/calendar/checkpoint-gcal-personal.json",
+        "options": {}
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "executeOnce": true
+    },
+    {
+      "id": "gcal-6",
+      "name": "Parse checkpoint",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        300
+      ],
+      "parameters": {
+        "operation": "fromJson",
+        "binaryPropertyName": "data",
+        "options": {}
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "executeOnce": true
+    },
+    {
+      "id": "gcal-7",
+      "name": "Plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// One request plan per authorized calendar: incremental with its sync token, otherwise a bounded full window.\nconst cfg = $('Config').first().json;\nlet cp = {}; try { cp = $('Parse checkpoint').first().json.data || {}; if (Array.isArray(cp)) cp = cp[0] || {}; } catch (e) { cp = {}; }\nconst cals = cfg.calendars.filter(c => !cfg.excludeCalendars.includes(c));\nconst now = Date.now();\nreturn cals.map(calendarId => {\n  const prev = (cp.calendars || {})[calendarId] || {};\n  const base = `${cfg.apiBase}/calendars/${encodeURIComponent(calendarId)}/events?maxResults=250&showDeleted=true&singleEvents=false`;\n  if (prev.syncToken) return { json: { calendarId, mode: 'incremental', url: `${base}&syncToken=${encodeURIComponent(prev.syncToken)}` } };\n  const timeMin = new Date(now - cfg.historyDays * 86400000).toISOString(), timeMax = new Date(now + cfg.futureDays * 86400000).toISOString();\n  const mode = prev.lastSuccessAt ? 'resync' : 'full';   // resync: seen before (checkpoint lost or token expired), so cancellations matter\n  return { json: { calendarId, mode, timeMin, timeMax, url: `${base}&timeMin=${encodeURIComponent(timeMin)}&timeMax=${encodeURIComponent(timeMax)}` } };\n});"
+      }
+    },
+    {
+      "id": "gcal-1",
+      "name": "Fetch events",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "options": {
+          "timeout": 30000,
+          "pagination": {
+            "pagination": {
+              "paginationMode": "updateAParameterInEachRequest",
+              "parameters": {
+                "parameters": [
+                  {
+                    "type": "qs",
+                    "name": "pageToken",
+                    "value": "={{ $response.body.nextPageToken }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ !$response.body.nextPageToken }}",
+              "limitPagesFetched": true,
+              "maxRequests": 40,
+              "requestInterval": 250
+            }
+          }
+        }
+      },
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "__GOOGLE_OAUTH2_CREDENTIAL_ID__",
+          "name": "Google OAuth2 (calendar.readonly)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "gcal-8",
+      "name": "Normalize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        300
+      ],
+      "parameters": {
+        "jsCode": "\n// Turns Google Calendar pages into Mindora external records. Runs once for all pages.\nconst cfg = $('Config').first().json;\nconst cals = {};                       // per calendar: mode, pages, nextSyncToken, error\nconst out = [];\nconst iso = t => (t && (t.dateTime || (t.date ? t.date + 'T00:00:00Z' : null))) || null;\nconst clean = s => String(s || '').replace(/\\r\\n/g, '\\n').replace(/<[^>]+>/g, ' ').replace(/[ \\t]+/g, ' ').trim();\n$input.all().forEach((page, i) => {\n  const plan = $('Plan').itemMatching(i).json;\n  const cal = cals[plan.calendarId] ||= { calendarId: plan.calendarId, mode: plan.mode, pages: 0, events: 0, skipped: 0, nextSyncToken: null, error: null, gone: false };\n  const p = page.json;\n  if (p.error || (!p.items && !p.nextSyncToken && !p.kind)) {\n    const raw = JSON.stringify(p.error || p);\n    const pick = v => typeof v === 'string' ? v : (v && typeof v === 'object' ? (pick(v.message) || pick(v.description) || '') : '');\n    const msg = pick(p.error) || pick(p) || raw.slice(0, 200);\n    const status = String((p.error && (p.error.httpCode || p.error.status)) || '');\n    cal.gone = /\\b410\\b|fullSyncRequired|no longer valid|sync token/i.test(raw + ' ' + status);\n    cal.error = msg.slice(0, 200);\n    return;\n  }\n  cal.pages++;\n  if (p.nextSyncToken) cal.nextSyncToken = p.nextSyncToken;\n  for (const e of (p.items || [])) {\n    cal.events++;\n    const desc = clean(e.description);\n    if (cfg.excludeEventIds.includes(e.id) || (cfg.excludeMarker && desc.includes(cfg.excludeMarker))) { cal.skipped++; continue; }\n    if (plan.mode === 'full' && e.status === 'cancelled') { cal.skipped++; continue; }   // never seen before: nothing to supersede\n    const priv = ['private', 'confidential'].includes(e.visibility);\n    if (priv && cfg.privateEvents === 'skip') { cal.skipped++; continue; }\n    const redact = priv && cfg.privateEvents === 'redact';\n    const allDay = !!(e.start && e.start.date);\n    const start = iso(e.start), end = iso(e.end);\n    const tz = (e.start && e.start.timeZone) || p.timeZone || null;\n    const cancelled = e.status === 'cancelled';\n    const title = redact ? 'Private event' : (e.summary ? clean(e.summary) : (cancelled ? 'Cancelled event' : '(no title)'));\n    const attendees = (e.attendees || []).filter(a => !a.resource);\n    const lines = [\n      'Calendar event: ' + title,\n      'Status: ' + (cancelled ? 'CANCELLED - this event no longer takes place; it is not an upcoming event.' : (e.status || 'confirmed')),\n      'When: ' + (allDay ? (e.start.date + ' (all day)' + (e.end && e.end.date ? ' to ' + e.end.date + ' (exclusive)' : '')) : ((start || '?') + ' to ' + (end || '?'))) + (tz ? ' [' + tz + ']' : ''),\n    ];\n    if (e.recurrence) lines.push('Repeats: ' + e.recurrence.join('; '));\n    if (e.recurringEventId) lines.push('Occurrence of recurring event ' + e.recurringEventId + (e.originalStartTime ? ' originally at ' + iso(e.originalStartTime) : '') + (cancelled ? ' (this occurrence was cancelled)' : ' (changed occurrence)'));\n    if (!redact && e.location) lines.push('Location: ' + clean(e.location));\n    if (e.organizer && !redact) lines.push('Organizer: ' + (e.organizer.displayName || e.organizer.email || '') + (e.organizer.self ? ' (me)' : ''));\n    if (attendees.length && !redact) {\n      const self = attendees.find(a => a.self);\n      lines.push('Attendees: ' + attendees.length + (self ? '; my response: ' + self.responseStatus : ''));\n      if (cfg.includeAttendeeEmails) lines.push('Attendee list: ' + attendees.map(a => a.email).join(', '));\n    }\n    if (!redact && cfg.includeDescriptions && desc) lines.push('', 'Description:', desc.slice(0, 20000));\n    if (redact) lines.push('Details withheld: the event is marked private in Google Calendar.');\n    const externalId = (plan.calendarId + ':' + e.id).slice(0, 200);\n    const version = e.updated || e.etag || e.sequence || 'v0';\n    out.push({ json: { calendarId: plan.calendarId, record: {\n      source: cfg.source, externalId, title: (cancelled ? '[Cancelled] ' : '') + title,\n      content: lines.join('\\n'), timestamp: start, url: redact ? null : (e.htmlLink || null),\n      idempotencyKey: (cfg.source + ':' + externalId + ':' + version).slice(0, 200),\n      metadata: {\n        provider: 'google-calendar', accountId: cfg.accountId, calendarId: plan.calendarId, eventId: e.id, iCalUID: e.iCalUID || null,\n        status: e.status || 'confirmed', start, end, timeZone: tz, allDay, recurrence: e.recurrence || null,\n        recurringEventId: e.recurringEventId || null, originalStartTime: iso(e.originalStartTime), sequence: e.sequence ?? null,\n        created: e.created || null, updated: e.updated || null, visibility: e.visibility || 'default',\n        organizer: redact ? null : ((e.organizer && e.organizer.email) || null), attendeeCount: attendees.length,\n        syncMode: plan.mode, ingestedAt: new Date().toISOString(),\n        provenance: 'Google Calendar API v3 events.list (read-only) via n8n workflow ' + $workflow.id,\n      } } } });\n  }\n});\nconst summary = Object.values(cals);\nreturn out.length ? out.map(o => ({ json: { ...o.json, _cals: summary } })) : [{ json: { record: null, _cals: summary } }];\n"
+      }
+    },
+    {
+      "id": "gcal-9",
+      "name": "Has records?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1980,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "has",
+              "leftValue": "={{ !!$json.record }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "gcal-10",
+      "name": "Deliver to Mindora",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2200,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:47821/v1/records",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.record) }}",
+        "options": {
+          "timeout": 60000,
+          "batching": {
+            "batch": {
+              "batchSize": 5,
+              "batchInterval": 250
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "__INTAKE_TOKEN_CREDENTIAL_ID__",
+          "name": "Knowledge intake token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "gcal-11",
+      "name": "Summarize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        300
+      ],
+      "parameters": {
+        "jsCode": "\n// Counts Mindora's answers and moves each calendar's checkpoint only when all of its events were accepted.\nconst cfg = $('Config').first().json;\nlet prev = {}; try { prev = $('Parse checkpoint').first().json.data || {}; if (Array.isArray(prev)) prev = prev[0] || {}; } catch (e) { prev = {}; }\nconst norm = $('Normalize').all();\nconst cals = (norm[0] && norm[0].json._cals) || [];\nlet delivered = []; try { delivered = $('Deliver to Mindora').all(); } catch (e) { delivered = []; }\nconst outcome = {}; const failedCals = new Set(); const errors = [];\ndelivered.forEach((d, i) => {\n  const src = $('Has records?').itemMatching(i).json;\n  const o = d.json.error ? 'failed' : (d.json.outcome || 'unknown');\n  outcome[o] = (outcome[o] || 0) + 1;\n  if (o === 'failed' || o === 'unknown' || o === 'rejected') { failedCals.add(src.calendarId); errors.push({ externalId: src.record.externalId, error: String(d.json.error && (d.json.error.message || d.json.error) || o).slice(0, 160) }); }\n});\nconst next = { accountId: cfg.accountId, updatedAt: new Date().toISOString(), calendars: { ...(prev.calendars || {}) } };\nconst perCal = cals.map(c => {\n  const p = next.calendars[c.calendarId] || {};\n  let action;\n  if (c.gone) { delete p.syncToken; action = 'sync token expired: next run does a full bounded resync'; }\n  else if (c.error) action = 'fetch failed: checkpoint kept';\n  else if (failedCals.has(c.calendarId)) action = 'delivery failed: checkpoint kept, events are fetched again next run';\n  else if (c.nextSyncToken) { p.syncToken = c.nextSyncToken; p.lastSuccessAt = next.updatedAt; if (c.mode !== 'incremental') p.lastFullSyncAt = next.updatedAt; action = 'checkpoint advanced'; }\n  else { p.lastSuccessAt = next.updatedAt; action = 'no sync token returned: next run repeats the bounded window'; }\n  next.calendars[c.calendarId] = p;\n  return { calendarId: c.calendarId, mode: c.mode, pages: c.pages, events: c.events, skipped: c.skipped, error: c.error, action };\n});\nconst bad = perCal.some(c => c.error) || failedCals.size > 0;\nconst status = { at: next.updatedAt, accountId: cfg.accountId, state: bad ? 'ATTENTION' : 'OK', outcomes: outcome, calendars: perCal, errors: errors.slice(0, 20) };\nreturn [{ json: { ...next, status } }];\n"
+      }
+    },
+    {
+      "id": "gcal-12",
+      "name": "Checkpoint file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2640,
+        300
+      ],
+      "parameters": {
+        "operation": "toJson",
+        "mode": "each",
+        "options": {
+          "fileName": "checkpoint-gcal-personal.json"
+        }
+      }
+    },
+    {
+      "id": "gcal-13",
+      "name": "Write checkpoint",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        2860,
+        300
+      ],
+      "parameters": {
+        "operation": "write",
+        "fileName": "__SPOOL__/calendar/checkpoint-gcal-personal.json",
+        "dataPropertyName": "data"
+      }
+    },
+    {
+      "id": "gcal-14",
+      "name": "Status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3080,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: $('Summarize').first().json.status }];"
+      }
+    },
+    {
+      "id": "gcal-15",
+      "name": "Status file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        3300,
+        300
+      ],
+      "parameters": {
+        "operation": "toJson",
+        "mode": "each",
+        "options": {
+          "fileName": "calendar-status-gcal-personal.json"
+        }
+      }
+    },
+    {
+      "id": "gcal-16",
+      "name": "Write status",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        3520,
+        300
+      ],
+      "parameters": {
+        "operation": "write",
+        "fileName": "__SPOOL__/status/calendar-status-gcal-personal.json",
+        "dataPropertyName": "data"
+      }
+    }
+  ],
+  "connections": {
+    "Every 15 minutes": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Read checkpoint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read checkpoint": {
+      "main": [
+        [
+          {
+            "node": "Parse checkpoint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse checkpoint": {
+      "main": [
+        [
+          {
+            "node": "Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan": {
+      "main": [
+        [
+          {
+            "node": "Fetch events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch events": {
+      "main": [
+        [
+          {
+            "node": "Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize": {
+      "main": [
+        [
+          {
+            "node": "Has records?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has records?": {
+      "main": [
+        [
+          {
+            "node": "Deliver to Mindora",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deliver to Mindora": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize": {
+      "main": [
+        [
+          {
+            "node": "Checkpoint file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Checkpoint file": {
+      "main": [
+        [
+          {
+            "node": "Write checkpoint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write checkpoint": {
+      "main": [
+        [
+          {
+            "node": "Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status": {
+      "main": [
+        [
+          {
+            "node": "Status file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status file": {
+      "main": [
+        [
+          {
+            "node": "Write status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "callerPolicy": "workflowsFromSameOwner"
+  }
+}
