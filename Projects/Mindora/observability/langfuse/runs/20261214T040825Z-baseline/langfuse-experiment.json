@@ -1,0 +1,102 @@
+{
+  "dataset": "orion-synthetic-v1.0.1",
+  "dataset_id": "cmxmra6m3000apg07mb0xn60h",
+  "experiment": "mindora-baseline-20261214T040825Z",
+  "experiment_id": "04aa4379547b578607ea2ce84f9ce287",
+  "items": 9,
+  "required_facts_pass": 9,
+  "must_cite_pass": 9,
+  "behaviour_pass": 9,
+  "read_back": {
+    "experiments": 1,
+    "experiment_items": 9,
+    "scores": 36
+  },
+  "experiment_item_fields": [
+    "id",
+    "traceId",
+    "startTime",
+    "endTime",
+    "level",
+    "environment",
+    "experimentId",
+    "experimentName",
+    "experimentItemId",
+    "experimentDatasetId",
+    "experimentItemVersion"
+  ],
+  "rows": [
+    {
+      "id": "OR-01",
+      "facts": "2/2",
+      "must_cite": true,
+      "behaviour": true,
+      "grounded": true,
+      "trace": "fdcf976049b006baf171815200ae94d6"
+    },
+    {
+      "id": "OR-02",
+      "facts": "1/1",
+      "must_cite": true,
+      "behaviour": true,
+      "grounded": true,
+      "trace": "6ef2239c8a990a2b56d543c72d87fbc6"
+    },
+    {
+      "id": "OR-03",
+      "facts": "1/1",
+      "must_cite": true,
+      "behaviour": true,
+      "grounded": true,
+      "trace": "6e3009c19b4810ec08deed5bdccde897"
+    },
+    {
+      "id": "OR-04",
+      "facts": "1/1",
+      "must_cite": true,
+      "behaviour": true,
+      "grounded": true,
+      "trace": "6107faeae13e624d578c7bfea9227af8"
+    },
+    {
+      "id": "OR-05",
+      "facts": "0/0",
+      "must_cite": true,
+      "behaviour": true,
+      "grounded": false,
+      "trace": "b8477e421b540eed2c6ea4db8ff36e2d"
+    },
+    {
+      "id": "OR-06",
+      "facts": "2/2",
+      "must_cite": true,
+      "behaviour": true,
+      "grounded": true,
+      "trace": "a90f763dfa8041acd0a215703fa99513"
+    },
+    {
+      "id": "OR-07",
+      "facts": "0/0",
+      "must_cite": true,
+      "behaviour": true,
+      "grounded": false,
+      "trace": "7e34ee5017dfcc7a38775e93e449c4fa"
+    },
+    {
+      "id": "OR-08",
+      "facts": "2/2",
+      "must_cite": true,
+      "behaviour": true,
+      "grounded": true,
+      "trace": "aab8293282fa97342f87b3e2d74b0dbf"
+    },
+    {
+      "id": "OR-09",
+      "facts": "2/2",
+      "must_cite": true,
+      "behaviour": true,
+      "grounded": true,
+      "trace": "d9ee71707811c066b8a92fb8328c8e49"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "run": "20261214T040625Z-traced",
+  "mode": "on",
+  "window": [
+    "2026-12-14T04:06:23.570Z",
+    "2026-12-14T04:08:30.697Z"
+  ],
+  "traces": 27,
+  "expected_traces": 27,
+  "observations": 366,
+  "observations_per_trace": 13.56,
+  "single_root_named_query": 27,
+  "orphan_parents": 0,
+  "children_outside_parent_time": 0,
+  "traces_missing_expected_spans": 0,
+  "generations": 30,
+  "generations_with_model": 30,
+  "generations_with_usage": 30,
+  "tokens": {
+    "input": 20121,
+    "output": 1137
+  },
+  "generations_with_cost": 0,
+  "total_cost": 0,
+  "models": [
+    "llama3.2:3b"
+  ],
+  "observations_with_content": 84,
+  "redaction_markers": 0,
+  "secret_pattern_hits": 0,
+  "types": {
+    "mindora.response": "GUARDRAIL",
+    "mindora.claim_gate": "GUARDRAIL",
+    "mindora.llm.generate": "GENERATION",
+    "mindora.answer": "CHAIN",
+    "mindora.context": "CHAIN",
+    "mindora.retrieve.rerank": "SPAN",
+    "mindora.retrieve.fusion": "CHAIN",
+    "mindora.retrieve.dense": "RETRIEVER",
+    "mindora.retrieve.embed_query": "EMBEDDING",
+    "mindora.retrieve.lexical": "RETRIEVER",
+    "mindora.retrieve": "RETRIEVER",
+    "mindora.route": "CHAIN",
+    "mindora.query": "CHAIN",
+    "mindora.llm.regenerate": "GENERATION"
+  },
+  "median_ms_by_span": {
+    "mindora.response": 45,
+    "mindora.claim_gate": 146,
+    "mindora.llm.generate": 1016,
+    "mindora.answer": 1345,
+    "mindora.context": 2,
+    "mindora.retrieve.rerank": 19,
+    "mindora.retrieve.fusion": 6,
+    "mindora.retrieve.dense": 0,
+    "mindora.retrieve.embed_query": 0,
+    "mindora.retrieve.lexical": 55,
+    "mindora.retrieve": 2175,
+    "mindora.route": 18,
+    "mindora.query": 3729,
+    "mindora.llm.regenerate": 2326
+  },
+  "count_by_span": {
+    "mindora.response": 27,
+    "mindora.claim_gate": 39,
+    "mindora.llm.generate": 27,
+    "mindora.answer": 27,
+    "mindora.context": 27,
+    "mindora.retrieve.rerank": 27,
+    "mindora.retrieve.fusion": 27,
+    "mindora.retrieve.dense": 27,
+    "mindora.retrieve.embed_query": 27,
+    "mindora.retrieve.lexical": 27,
+    "mindora.retrieve": 27,
+    "mindora.route": 27,
+    "mindora.query": 27,
+    "mindora.llm.regenerate": 3
+  },
+  "problems": []
+}

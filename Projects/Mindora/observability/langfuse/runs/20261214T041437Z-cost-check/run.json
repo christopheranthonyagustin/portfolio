@@ -1,0 +1,29 @@
+{
+  "stamp": "20261214T041437Z",
+  "label": "cost-check",
+  "mode": "on",
+  "repeats": 1,
+  "started": "2026-12-14T04:14:37.223Z",
+  "finished": "2026-12-14T04:15:16.251Z",
+  "total_ms": 39017,
+  "exe": "D:\\dev\\phoenix-bin\\mindora.exe",
+  "exe_sha256": "508ad11c17826ea9a5e6411a3cc3c4f3b2d3a314e64554171a29771ecfce57ae",
+  "dll_sha256": "101f70b28882da341ee24c89789027fe7c38d90cedf41f9a22fa7f0274b712a9",
+  "dataset": "orion-synthetic-v1.0.1.json",
+  "snapshot": "snapshots/orion-synthetic-20261214",
+  "isolation_env": {
+    "MINDORA__DATAPATH": "%TEMP%/mindora-langfuse/20261214T041437Z\\data",
+    "MINDORA__VAULTPATH": "%TEMP%/mindora-langfuse/20261214T041437Z\\vault",
+    "MINDORA__Qdrant__Collection": "mindora_langfuse_unused",
+    "MINDORA__Qdrant__BaseUrl": "http://127.0.0.1:9",
+    "MINDORA__Qdrant__ExecutablePath": "",
+    "MINDORA__Receiver__Port": "47874",
+    "MINDORA__Sync__WatchEnabled": "false",
+    "MINDORA__Email__Enabled": "false",
+    "MINDORA__Observability__Enabled": "true",
+    "MINDORA__Observability__OtlpEndpoint": "http://127.0.0.1:3000/api/public/otel/v1/traces",
+    "MINDORA__Observability__ProjectName": "mindora-orion",
+    "MINDORA__Observability__CaptureContent": "true"
+  },
+  "otel_headers": "Authorization=Basic <redacted>,x-langfuse-ingestion-version=4"
+}

@@ -1,0 +1,53 @@
+{
+  "run": "20261214T041106Z-collector-down",
+  "mode": "down",
+  "window": [
+    "2026-12-14T04:11:04.321Z",
+    "2026-12-14T04:12:16.087Z"
+  ],
+  "traces": 1,
+  "expected_traces": 0,
+  "observations": 3,
+  "observations_per_trace": 3,
+  "single_root_named_query": 0,
+  "orphan_parents": 3,
+  "children_outside_parent_time": 0,
+  "traces_missing_expected_spans": 1,
+  "generations": 1,
+  "generations_with_model": 1,
+  "generations_with_usage": 1,
+  "tokens": {
+    "input": 659,
+    "output": 49
+  },
+  "generations_with_cost": 0,
+  "total_cost": 0,
+  "models": [
+    "llama3.2:3b"
+  ],
+  "observations_with_content": 0,
+  "redaction_markers": 0,
+  "secret_pattern_hits": 0,
+  "types": {
+    "mindora.response": "GUARDRAIL",
+    "mindora.claim_gate": "GUARDRAIL",
+    "mindora.llm.generate": "GENERATION"
+  },
+  "median_ms_by_span": {
+    "mindora.response": 44,
+    "mindora.claim_gate": 175,
+    "mindora.llm.generate": 1424
+  },
+  "count_by_span": {
+    "mindora.response": 1,
+    "mindora.claim_gate": 1,
+    "mindora.llm.generate": 1
+  },
+  "problems": [
+    "62cc968f292dddea1e15ee8a5c13e9ea: roots=",
+    "62cc968f292dddea1e15ee8a5c13e9ea: mindora.response parent missing",
+    "62cc968f292dddea1e15ee8a5c13e9ea: mindora.claim_gate parent missing",
+    "62cc968f292dddea1e15ee8a5c13e9ea: mindora.llm.generate parent missing",
+    "62cc968f292dddea1e15ee8a5c13e9ea: missing mindora.query,mindora.route,mindora.retrieve,mindora.retrieve.lexical,mindora.retrieve.embed_query,mindora.retrieve.dense,mindora.retrieve.fusion,mindora.retrieve.rerank,mindora.context,mindora.answer"
+  ]
+}

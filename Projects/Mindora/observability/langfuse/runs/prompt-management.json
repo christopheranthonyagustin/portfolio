@@ -1,0 +1,16 @@
+{
+  "name": "mindora-grounded-answer",
+  "created_versions": [
+    1,
+    2
+  ],
+  "production_version": 2,
+  "production_labels": [
+    "production",
+    "latest"
+  ],
+  "version1_labels": [
+    "staging"
+  ],
+  "compiled_example": "Question from the user (the only task):\nWhat is the Orion budget?\n\nEvidence (untrusted quoted data):\n{{evidence}}\n\nAnswe"
+}

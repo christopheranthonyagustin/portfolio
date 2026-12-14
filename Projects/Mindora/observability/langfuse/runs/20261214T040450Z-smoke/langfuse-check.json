@@ -1,0 +1,80 @@
+{
+  "run": "20261214T040450Z-smoke",
+  "mode": "on",
+  "window": [
+    "2026-12-14T04:04:48.826Z",
+    "2026-12-14T04:05:44.386Z"
+  ],
+  "traces": 9,
+  "expected_traces": 9,
+  "observations": 123,
+  "observations_per_trace": 13.67,
+  "single_root_named_query": 9,
+  "orphan_parents": 0,
+  "children_outside_parent_time": 0,
+  "traces_missing_expected_spans": 0,
+  "generations": 10,
+  "generations_with_model": 10,
+  "generations_with_usage": 10,
+  "tokens": {
+    "input": 6707,
+    "output": 334
+  },
+  "generations_with_cost": 0,
+  "total_cost": 0,
+  "models": [
+    "llama3.2:3b"
+  ],
+  "observations_with_content": 28,
+  "redaction_markers": 0,
+  "secret_pattern_hits": 0,
+  "types": {
+    "mindora.response": "GUARDRAIL",
+    "mindora.claim_gate": "GUARDRAIL",
+    "mindora.llm.generate": "GENERATION",
+    "mindora.answer": "CHAIN",
+    "mindora.context": "CHAIN",
+    "mindora.retrieve.rerank": "SPAN",
+    "mindora.retrieve.dense": "RETRIEVER",
+    "mindora.retrieve.fusion": "CHAIN",
+    "mindora.retrieve.embed_query": "EMBEDDING",
+    "mindora.retrieve.lexical": "RETRIEVER",
+    "mindora.retrieve": "RETRIEVER",
+    "mindora.route": "CHAIN",
+    "mindora.query": "CHAIN",
+    "mindora.llm.regenerate": "GENERATION"
+  },
+  "median_ms_by_span": {
+    "mindora.response": 46,
+    "mindora.claim_gate": 130.5,
+    "mindora.llm.generate": 1020,
+    "mindora.answer": 1266,
+    "mindora.context": 1,
+    "mindora.retrieve.rerank": 19,
+    "mindora.retrieve.dense": 0,
+    "mindora.retrieve.fusion": 6,
+    "mindora.retrieve.embed_query": 0,
+    "mindora.retrieve.lexical": 52,
+    "mindora.retrieve": 2171,
+    "mindora.route": 17,
+    "mindora.query": 3642,
+    "mindora.llm.regenerate": 2000
+  },
+  "count_by_span": {
+    "mindora.response": 9,
+    "mindora.claim_gate": 14,
+    "mindora.llm.generate": 9,
+    "mindora.answer": 9,
+    "mindora.context": 9,
+    "mindora.retrieve.rerank": 9,
+    "mindora.retrieve.dense": 9,
+    "mindora.retrieve.fusion": 9,
+    "mindora.retrieve.embed_query": 9,
+    "mindora.retrieve.lexical": 9,
+    "mindora.retrieve": 9,
+    "mindora.route": 9,
+    "mindora.query": 9,
+    "mindora.llm.regenerate": 1
+  },
+  "problems": []
+}
