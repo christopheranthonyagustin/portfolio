@@ -169,8 +169,13 @@ public class QueryEngineTests
         var chat = new FakeChat((sys, p) => "The backup schedule runs nightly at 04:30 using the mindora backup command [1].");
         var engine = new QueryEngine(new ScriptedRetriever(_ => [Ev(1, "The backup schedule runs nightly at 02:00 using the mindora backup command.")]), chat, new RetrievalOptions(), new AgenticOptions());
         var a = await engine.AskAsync("How did I configure the backup schedule?", default);
-        Assert.Equal("extractive-unverified", a.Generator);
-        Assert.Equal("claim-contradicted", a.Diagnostics.Stage);
+        // Final remediation 2026-12-14 (P1): the contradicted draft is still rejected and recorded; the answer is now the
+        // contradicting source sentence itself, checked by the same gate, instead of excerpts only. The wrong time never appears.
+        Assert.Equal("source-statements", a.Generator);
+        Assert.Equal("claim-contradicted", a.Diagnostics.OverriddenStage);
+        Assert.Contains(a.Diagnostics.Rejections, r => r.Contains("claim-contradicted"));
+        Assert.DoesNotContain("04:30", a.Text);
+        Assert.Contains("02:00", a.Text);
         Assert.Contains("04:30", a.Diagnostics.Draft);
         Assert.Contains(a.Diagnostics.ClaimChecks, c => c.Contains("Contradicted"));
     }
@@ -246,9 +251,12 @@ public class QueryEngineTests
 
         var answer = await engine.AskAsync("When does the backup schedule run?", default);
 
-        Assert.True(answer.InsufficientEvidence);
-        Assert.False(answer.GroundingValidated);
-        Assert.Equal("extractive-unverified", answer.Generator);
+        // Final remediation 2026-12-14 (P1): the unsupported time is still never accepted; the answer is the source's own
+        // sentence (02:00), which passed the same claim gate.
+        Assert.DoesNotContain("03:15", answer.Text);
+        Assert.Contains("02:00 [1]", answer.Text);
+        Assert.Equal("source-statements", answer.Generator);
+        Assert.Equal("claim-contradicted", answer.Diagnostics.OverriddenStage);
     }
 
     [Fact]

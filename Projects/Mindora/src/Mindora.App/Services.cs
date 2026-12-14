@@ -42,27 +42,58 @@ public sealed class HealthService(MindoraOptions o, Store store, IEmbeddingProvi
         return new(dbOk && Directory.Exists(o.VaultPath) && free >= o.Storage.MinFreeDiskMb, degraded, checks);
     }
 
-    /// <summary>The health check as an evidence passage for live operational questions (remediation 2026-12-14, P7B). It names
-    /// the configured models and their state, the vector store and its vector count, the receiver and the index counts.</summary>
+    /// <summary>The live state as an evidence passage for live operational questions (remediation 2026-12-14, P7B). It names
+    /// the configured models and their state, the vector store and its vector count, the receiver and the index counts.
+    /// Final remediation (P4): the first live question took about 9 s because it ran the full health check: a full SQLite
+    /// <c>PRAGMA integrity_check</c> over the whole database, the index counts twice and every service probe one after
+    /// another. The live reading now probes the services in parallel, each bounded by <see cref="LiveProbeTimeout"/>, reads the
+    /// counts once and replaces the full integrity check by a reachability read. Nothing is cached: every reading is taken
+    /// from the running services at the time of the question, and a probe that does not answer in time is reported as such,
+    /// never as its last known state.</summary>
     public async Task<Mindora.Core.Model.RetrievedChunk?> LiveEvidenceAsync(CancellationToken ct)
     {
-        var h = await CheckAsync(ct);
-        string V(string key) => h.Checks.TryGetValue(key, out var v) ? Convert.ToString(v, System.Globalization.CultureInfo.InvariantCulture) ?? "" : "not reported";
-        var stats = store.Stats();
-        long S(string k) => stats.TryGetValue(k, out var n) ? Convert.ToInt64(n, System.Globalization.CultureInfo.InvariantCulture) : 0;
+        static async Task<T?> Bounded<T>(Func<CancellationToken, Task<T>> probe, CancellationToken ct)
+        {
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            cts.CancelAfter(LiveProbeTimeout);
+            try { return await probe(cts.Token).WaitAsync(cts.Token); }
+            catch (Exception) when (!ct.IsCancellationRequested) { return default; }
+        }
+        var embedTask = Bounded<bool?>(async t => await embedder.IsAvailableAsync(t), ct);
+        var chatTask = string.IsNullOrWhiteSpace(o.Ollama.ChatModel) ? Task.FromResult<bool?>(false) : Bounded<bool?>(async t => await chat.IsAvailableAsync(t), ct);
+        var vectorTask = Bounded<long?>(async t => await vectors.IsAvailableAsync(t) ? await vectors.CountAsync(t) : -1, ct);
+        var ocrTask = Bounded<bool?>(async t => await ocr.IsAvailableAsync(t), ct);
+        var receiverTask = Task.Run(() => PortOpen(o.Receiver.Port), ct);
+        Dictionary<string, long>? stats = null;
+        string database;
+        try { stats = store.Stats(); database = $"reachable ({o.DatabasePath}); the full integrity check runs with 'mindora health', not for a live answer"; }
+        catch (Exception e) { database = "NOT reachable: " + e.GetType().Name; }
+        await Task.WhenAll(embedTask, chatTask, vectorTask, ocrTask, receiverTask);
+        var timeout = $"no answer within {LiveProbeTimeout.TotalSeconds:0} s";
+        var embed = embedTask.Result is { } e1 ? e1 ? $"ok (ollama {embedder.Model})" : $"unavailable (ollama model '{embedder.Model}' not found or Ollama not running) -> lexical-only retrieval" : timeout;
+        var chatState = string.IsNullOrWhiteSpace(o.Ollama.ChatModel) ? "not configured" : chatTask.Result is { } c1 ? c1 ? $"ok (ollama {chat.Model})" : "unavailable -> extractive answers" : timeout;
+        var vector = vectorTask.Result is { } v1 ? v1 >= 0 ? $"ok ({o.Qdrant.BaseUrl}, {v1} vectors)" : $"unreachable ({o.Qdrant.BaseUrl}) -> lexical-only retrieval" : timeout;
+        var ocrState = ocrTask.Result is { } o1 ? o1 ? $"ok ({ocr.Name})" : "unavailable (no Windows OCR language)" : timeout;
+        var degraded = embedTask.Result != true || vectorTask.Result is not >= 0 || chatTask.Result != true || !transcriber.IsAvailable;
+        var free = FreeDiskMb(o.DataPath);
+        var healthy = stats is not null && Directory.Exists(o.VaultPath) && free >= o.Storage.MinFreeDiskMb;
+        long S(string k) => stats is not null && stats.TryGetValue(k, out var n) ? n : 0;
         var lines = new List<string>
         {
-            $"Overall: {(h.Healthy ? "healthy" : "NOT healthy")}{(h.Degraded ? ", degraded (an optional service is unavailable)" : "")}",
-            $"Embedding model (configured): {o.Ollama.EmbeddingModel} via Ollama at {o.Ollama.BaseUrl}; state: {V("embeddings")}",
-            $"Local chat model (configured): {(string.IsNullOrWhiteSpace(o.Ollama.ChatModel) ? "none" : o.Ollama.ChatModel)} via Ollama; state: {V("local_llm")}",
-            $"Vector store (Qdrant), collection {o.Qdrant.Collection}: {V("vector_store")}",
-            $"SQLite database: {V("database")}",
-            $"Receiver: {V("receiver")}",
-            $"OCR: {V("ocr")}; transcription: {V("transcription")}",
+            $"Overall: {(healthy ? "healthy" : "NOT healthy")}{(degraded ? ", degraded (an optional service is unavailable)" : "")}",
+            $"Embedding model (configured): {o.Ollama.EmbeddingModel} via Ollama at {o.Ollama.BaseUrl}; state: {embed}",
+            $"Local chat model (configured): {(string.IsNullOrWhiteSpace(o.Ollama.ChatModel) ? "none" : o.Ollama.ChatModel)} via Ollama; state: {chatState}",
+            $"Vector store (Qdrant), collection {o.Qdrant.Collection}: {vector}",
+            $"SQLite database: {database}",
+            $"Receiver: {(receiverTask.Result ? $"listening on 127.0.0.1:{o.Receiver.Port}" : "not running")}",
+            $"OCR: {ocrState}; transcription: {(transcriber.IsAvailable ? $"ok ({transcriber.Name})" : "not configured")}",
             $"Index counts: {S("sources")} sources, {S("chunks")} chunks, {S("vectors_synced")} vectors synced",
         };
         return Mindora.Core.Retrieval.RuntimeStatus.Passage(lines, DateTimeOffset.UtcNow);
     }
+
+    /// <summary>Upper bound for one service probe of a live reading.</summary>
+    public static readonly TimeSpan LiveProbeTimeout = TimeSpan.FromSeconds(3);
 
     public static long FreeDiskMb(string path)
     {

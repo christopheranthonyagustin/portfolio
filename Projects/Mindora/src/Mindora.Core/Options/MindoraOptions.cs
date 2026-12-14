@@ -180,6 +180,13 @@ public sealed class OllamaOptions
     public string ChatModel { get; set; } = "llama3.2:3b";
     public int EmbeddingBatchSize { get; set; } = 16;
     public int TimeoutSeconds { get; set; } = 120;
+    /// <summary>Sampling temperature for answer generation (unchanged from earlier releases). Final remediation 2026-12-14: 0 (greedy)
+    /// was tried and made llama3.2:3b write long padded drafts that the claim gate rejected (P1 end-to-end refused), so the
+    /// determinism comes from <see cref="ChatSeed"/> instead.</summary>
+    public double ChatTemperature { get; set; } = 0.1;
+    /// <summary>Fixed sampling seed so identical prompts give identical drafts where the Ollama runtime allows it (P2: OR-09 passed in
+    /// 2 of 3 identical runs without a seed).</summary>
+    public int ChatSeed { get; set; } = 42;
 }
 
 public sealed class QdrantOptions

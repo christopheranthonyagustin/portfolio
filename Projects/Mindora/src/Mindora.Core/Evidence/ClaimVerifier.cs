@@ -328,6 +328,12 @@ public static partial class ClaimVerifier
     /// devices on the VPN"), so neither the lead-in nor a bare noun phrase is checked alone (OR-09).</item>
     /// </list>
     /// </summary>
+    /// <summary>Longest list item (in words) that is composed with its lead-in. Final remediation 2026-12-14 (P2, OR-09): at 6,
+    /// "Contractors with written approval from the security officer" (8 words) under "the following individuals may use personal
+    /// devices on the Orion VPN:" was checked alone as a bare noun phrase and accepted, although the source says contractors may
+    /// never use personal devices. Composed, the item states what the list asserts and the denial in the source contradicts it.</summary>
+    internal const int ListItemWords = 14;
+
     internal static List<string> AnswerSentences(string answer)
     {
         // "(Source 1)" and "[Source 2]" are the model's own spelling of a citation (remediation 2026-12-14, DeepEval OR-09).
@@ -350,7 +356,7 @@ public static partial class ClaimVerifier
                     items.Add(ListPrefix().Replace(l, "").Trim());
                 }
                 var words = items.Select(it => WordToken().Matches(Citation().Replace(it, " ")).Count).ToList();
-                if (items.Count > 0 && words.All(w => w is > 0 and <= 6))
+                if (items.Count > 0 && words.All(w => w is > 0 and <= ListItemWords))
                 {
                     var stem = line.TrimEnd(':').Trim();
                     foreach (var it in items)

@@ -233,12 +233,19 @@ public sealed partial class QueryEngine(IRetriever retriever, IChatModel? chat, 
             var declaresCurrent = cited.Where(u => context.Any(c => c.SourceUri == u && SupersedesCue().IsMatch(c.Title + " " + c.Section + " " + c.Text))
                                                    && !context.Any(c => c.SourceUri == u && SupersededCue().IsMatch(c.Title + " " + c.Section + " " + c.Text))).ToHashSet();
             var relevant = conflicts.Where(c => cited.Any(u => c.Contains("(" + u + ")", StringComparison.Ordinal) && !declaresCurrent.Contains(u))).ToList();
+            // Final remediation 2026-12-14 (P3): a conflict between a cited original document (an ADR, the architecture guide) and
+            // a captured chat note that the answer does not cite is a historical conversational record disagreeing with the
+            // documentation, not two documents of equal standing. The answer stays grounded in the document; the chat note is kept
+            // (never deleted or rewritten) and disclosed with its kind, and the disagreement is stated as unresolved. A conflict
+            // between two original sources, or one in which the answer cites the chat note, still overrides the answer as before.
+            var historical = relevant.Where(c => HistoricalNoteConflict(c, cited, context)).ToList();
+            if (historical.Count > 0) { trace.Add($"{historical.Count} conflict(s) are between a cited document and an uncited chat note; the document is used and the notes are disclosed"); relevant = relevant.Except(historical).ToList(); }
             if (valid && relevant.Count == 0)
             {
                 // Disclosed by source only: repeating a superseded or unrelated value inside an accepted answer would put it
                 // next to the answer as if it were a candidate (synthetic Y03: "limit is 100" quoted under the v2 answer).
                 trace.Add($"{conflicts.Count} conflict(s) not affecting the cited claims; disclosed, answer kept");
-                var superseded = conflicts.Where(c => cited.Any(u => c.Contains("(" + u + ")", StringComparison.Ordinal))).ToList();
+                var superseded = conflicts.Where(c => cited.Any(u => c.Contains("(" + u + ")", StringComparison.Ordinal))).Except(historical).ToList();
                 var others = conflicts.Except(superseded).ToList();
                 // Remediation 2026-12-14 (P5, DeepEval OR-03/OR-08): the old wording listed the OLDER source right after "the cited
                 // source declares itself current:", so answers read as if "Orion API specification v1" were current. Each role is
@@ -249,6 +256,13 @@ public sealed partial class QueryEngine(IRetriever retriever, IChatModel? chat, 
                     var current = declaresCurrent.Select(u => context.First(c => c.SourceUri == u)).Select(c => $"'{c.Title}' ({c.SourceUri})" + (CurrencyMark(c) is { } m ? $", which marks itself as the current version (\"{m}\")" : "")).ToList();
                     text += "\n\n" + (older.Count == 1 ? "An earlier version, " + older[0] + ", states a different value." : "Earlier versions state different values: " + string.Join("; ", older) + ".")
                             + " This answer uses " + string.Join(" and ", current) + ".";
+                }
+                if (historical.Count > 0)
+                {
+                    var notes = historical.SelectMany(c => ConflictSources(c)).Where(x => !cited.Any(u => x.Contains("(" + u + ")", StringComparison.Ordinal))).Distinct().Take(3).ToList();
+                    text += "\n\nUnresolved disagreement: captured chat notes, " + string.Join("; ", notes) + ", state something different from the documentation this answer uses ("
+                            + string.Join("; ", historical.Take(3)) + "). They are historical conversation records, not documentation; they are kept and disclosed, and Mindora has not resolved the disagreement.";
+                    others = others.Except(historical).ToList();
                 }
                 if (others.Count > 0)
                     text += "\n\nOther retrieved sources, not used for this answer, disagree with each other: " + string.Join("; ", others.Take(3).Select(c => string.Join(" vs ", ConflictSources(c)))) + ".";
@@ -447,6 +461,22 @@ public sealed partial class QueryEngine(IRetriever retriever, IChatModel? chat, 
         return null;
     }
 
+    /// <summary>The conflict is between a source the answer cites, which is an original document, and an uncited source that is a
+    /// weak historical record (a captured chat, a generated note, a backup copy or a source marked outdated, disputed or
+    /// incorrect). Final remediation 2026-12-14 (P3).</summary>
+    internal static bool HistoricalNoteConflict(string conflict, IReadOnlyCollection<string> cited, IReadOnlyList<RetrievedChunk> context)
+    {
+        var uris = Regex.Matches(conflict, @"'[^']{1,120}' \(([^)\s]{1,300})\) states").Select(m => m.Groups[1].Value).Distinct().ToList();
+        if (uris.Count != 2) return false;
+        var citedSide = uris.Where(cited.Contains).ToList();
+        var otherSide = uris.Except(citedSide).ToList();
+        if (citedSide.Count != 1 || otherSide.Count != 1) return false;
+        var citedChunks = context.Where(x => x.SourceUri == citedSide[0]).ToList();
+        var otherChunks = context.Where(x => x.SourceUri == otherSide[0]).ToList();
+        return citedChunks.Count > 0 && otherChunks.Count > 0
+               && citedChunks.All(x => ClaimGate.WeakSource(x) is null) && otherChunks.All(x => ClaimGate.WeakSource(x) is not null);
+    }
+
     private static IEnumerable<string> ConflictSources(string conflict) =>
         Regex.Matches(conflict, @"'([^']{1,120})' \(([^)\s]{1,300})\) states").Select(m => $"'{m.Groups[1].Value}' ({m.Groups[2].Value})");
 
@@ -557,7 +587,7 @@ public sealed partial class QueryEngine(IRetriever retriever, IChatModel? chat, 
                 // Small models sometimes echo an evidence header ("[1] (CV.pdf, p.6)") instead of answering. An echo is not an
                 // answer; when nothing else is left, the empty-answer check below sends it to the extractive fallback. A header
                 // echoed in front of a sentence is removed too; the sentence then gets its citation from the evidence it matches.
-                answer = EvidenceHeaderEcho().Replace(Regex.Replace(answer, @"<<<[^<>\r\n]{0,80}>>>", ""), "").Replace("[n]", "", StringComparison.OrdinalIgnoreCase).Trim();
+                answer = TrailingHeaderEcho().Replace(EvidenceHeaderEcho().Replace(Regex.Replace(answer, @"<<<[^<>\r\n]{0,80}>>>", ""), ""), "").Replace("[n]", "", StringComparison.OrdinalIgnoreCase).Trim();
                 diag.Draft = AnswerDiagnostics.Cap(answer);
                 // Remediation 2026-12-14 (P6): a draft that answers with cited sentences and then appends INSUFFICIENT EVIDENCE for
                 // some other part is not an abstention: the marker line is dropped and the rest goes through the same claim gate.
@@ -602,6 +632,13 @@ public sealed partial class QueryEngine(IRetriever retriever, IChatModel? chat, 
                 trace.Add($"claim gate rejected the draft ({gate.Stage}): {gate.Reason}");
                 diag.Set(gate.Stage, gate.Reason);
                 diag.Rejections.Add($"draft 1 rejected ({gate.Stage}): {AnswerDiagnostics.Cap(gate.Reason, 300)}");
+                // Final remediation 2026-12-14 (P1, OR-02): a draft the evidence contradicts is answered from the contradicting source's
+                // own sentences about the question before the model is asked again. llama3.2:3b wrote the same wrong claim on
+                // regeneration ("contractors can access ... from personal devices only with written approval"), so the regenerated
+                // draft was rejected and a documented, answerable policy was refused. The source sentences go through the same claim
+                // gate, unchanged; the answer is labelled as the source's own statements, not as a model inference.
+                if (gate.Stage == "claim-contradicted" && !DecisionQuestion().IsMatch(query) && SourceStatementAnswer(query, context, gate, trace, diag) is { } stated1)
+                    return (stated1, "source-statements", true, false);
                 // Remediation 2026-12-14 (P6): one bounded regeneration. The rejection reason goes back to the model, which writes
                 // the answer again from the same evidence; the new draft passes the same gate, unchanged. A draft that contradicts the
                 // evidence is never accepted by retrying: only a new draft that passes the gate is. Every rejection and the regenerated
@@ -616,7 +653,7 @@ public sealed partial class QueryEngine(IRetriever retriever, IChatModel? chat, 
                         $"Your previous answer was rejected by a fact check: {gate.Reason}\nWrite the answer again. Use only statements the evidence makes, " +
                         "keep its figures, names and conditions exactly (including any exception, 'only' or 'never'), cite each sentence with [n], and if the " +
                         "question assumes something the evidence contradicts, say so and give what the evidence states.", ct, 600);
-                    retry = EvidenceHeaderEcho().Replace(Regex.Replace(retry, @"<<<[^<>\r\n]{0,80}>>>", ""), "").Replace("[n]", "", StringComparison.OrdinalIgnoreCase).Trim();
+                    retry = TrailingHeaderEcho().Replace(EvidenceHeaderEcho().Replace(Regex.Replace(retry, @"<<<[^<>\r\n]{0,80}>>>", ""), ""), "").Replace("[n]", "", StringComparison.OrdinalIgnoreCase).Trim();
                     if (!retry.Contains("INSUFFICIENT EVIDENCE", StringComparison.OrdinalIgnoreCase))
                     {
                         var (retryCited, retryAttached) = AttachCitations(retry, context);
@@ -635,6 +672,8 @@ public sealed partial class QueryEngine(IRetriever retriever, IChatModel? chat, 
                         }
                         trace.Add($"claim gate rejected the regenerated draft ({gate2.Stage}): {gate2.Reason}");
                         diag.Rejections.Add($"draft 2 rejected ({gate2.Stage}): {AnswerDiagnostics.Cap(gate2.Reason, 300)}");
+                        if (gate2.Stage == "claim-contradicted" && SourceStatementAnswer(query, context, gate2, trace, diag) is { } stated2)
+                            return (stated2, "source-statements", true, false);
                     }
                     else diag.Rejections.Add("draft 2: the model answered INSUFFICIENT EVIDENCE");
                 }
@@ -649,6 +688,55 @@ public sealed partial class QueryEngine(IRetriever retriever, IChatModel? chat, 
         }
         if (diag.Stage.Length == 0) diag.Set("extractive-no-model", chatAvailable ? "generation budget exhausted" : "chat model unavailable");
         return (Extractive(query, context, null), "extractive", true, false);
+    }
+
+    /// <summary>Lead-in of an answer built from the source's own sentences (final remediation 2026-12-14, P1).</summary>
+    public const string SourceStatementLeadIn = "The generated wording was rejected by the fact check; the documented source states:";
+
+    /// <summary>
+    /// Final remediation 2026-12-14 (P1, OR-02; P2, OR-09). The draft was rejected because a passage contradicts it. When that
+    /// passage is an original source (not a chat, generated note, backup copy or a source marked outdated, disputed or incorrect),
+    /// its sentences that are about the question (at least half of the question's content words) are the answer, in source order,
+    /// verbatim, each cited. They are checked by the same claim gate as any draft and returned only when the gate accepts them;
+    /// nothing is inferred or rephrased, so the distinction between what the document states and what the question assumes is
+    /// kept. Returns null when there is no such passage or the gate rejects the sentences.
+    /// </summary>
+    internal static string? SourceStatementAnswer(string query, IReadOnlyList<RetrievedChunk> context, ClaimGateResult rejected, List<string> trace, AnswerDiagnostics diag)
+    {
+        var ids = rejected.Claims.Where(c => c.Status == ClaimStatus.Contradicted && c.EvidenceChunkId is not null).Select(c => c.EvidenceChunkId!.Value).Distinct().Take(2).ToList();
+        var qTerms = Fusion.QueryTerms(query).Where(t => t.Length >= 3 && !Answerability.IsGeneric(t)).Distinct().ToList();
+        var sentences = new List<string>();
+        foreach (var id in ids)
+        {
+            var index = -1;
+            for (var i = 0; i < context.Count; i++) if (context[i].ChunkId == id) { index = i; break; }
+            if (index < 0 || ClaimGate.WeakSource(context[index]) is not null) continue;
+            foreach (var ps in Regex.Split(context[index].Text, @"(?<=[.!?])\s+|\n+").Select(x => x.Trim()).Where(x => x.Length > 0))
+            {
+                if (ps.StartsWith('#') || ps.StartsWith('|') || ps.EndsWith(':') || ps.EndsWith('?')) continue;
+                // About the question: the sentence states at least half of the question's content words (inflections and equivalents
+                // count). Sharing two words is not enough: the P7A end-to-end run answered "If the vector search service is down ..."
+                // with "Mindora's vector database is Qdrant ...", which shares only "Mindora" and "vector".
+                var psNorm = Equivalents.Expand(Fingerprints.Normalize(ps));
+                if (qTerms.Count > 0 && qTerms.Count(t => Inflection.ContainsWord(psNorm, t)) * 2 >= qTerms.Count && Fusion.QueryTerms(ps).Count >= 4)
+                    sentences.Add(ps.TrimEnd('.', ' ') + " [" + (index + 1) + "].");
+            }
+        }
+        if (sentences.Count is 0 or > 4) return null;
+        var gate = ClaimGate.Decide(query, string.Join(" ", sentences), context);
+        diag.ClaimChecks = [.. diag.ClaimChecks, .. gate.Claims.Select(c => $"source {c.Id} {c.Status}{(c.EvidenceChunkId is { } cid ? " chunk:" + cid : "")}: {AnswerDiagnostics.Cap(c.Text, 160)}")];
+        if (!gate.Accepted)
+        {
+            trace.Add($"the contradicting source's own sentences did not pass the claim gate ({gate.Stage}): {gate.Reason}");
+            diag.Rejections.Add($"source statements rejected ({gate.Stage}): {AnswerDiagnostics.Cap(gate.Reason, 300)}");
+            return null;
+        }
+        trace.Add($"answered from the contradicting source's own sentences ({sentences.Count}); they passed claim-level grounding validation: {gate.Reason}");
+        diag.OverriddenStage = diag.Stage;
+        diag.ClaimsKept = gate.Kept;
+        diag.ClaimsRemoved = gate.Dropped;
+        diag.Set("accepted-source-statements", gate.Reason);
+        return SourceStatementLeadIn + "\n" + gate.Text;
     }
 
     [GeneratedRegex(@"\b(approve|approved|approval|authori[sz]e|authori[sz]ed|authori[sz]ation|decision|decided)\b", RegexOptions.IgnoreCase)]
@@ -920,6 +1008,10 @@ public sealed partial class QueryEngine(IRetriever retriever, IChatModel? chat, 
     [GeneratedRegex(@"^\s*(\[\d+\]\s*)+$")] private static partial Regex CitationOnly();
     [GeneratedRegex(@"\[(\d+)\]")] private static partial Regex CitationRef();
     [GeneratedRegex(@"^[ \t]*(\[\d+\][ \t]*)+\([^)\n]*\)[ \t]*", RegexOptions.Multiline)] private static partial Regex EvidenceHeaderEcho();
+    // Final remediation 2026-12-14 (P7A end-to-end): an evidence header echoed after the sentence it cites ("... retrieval [1]. [2]
+    // (ADR 0009: Degraded mode ... § ...)") was checked as a claim "(ADR 0009" and rejected the draft for a figure. A label with the
+    // evidence fence's section mark (§) after a finished sentence is the header, not a claim.
+    [GeneratedRegex(@"(?<=[.!?])[ \t]+(\[\d+\][ \t]*)+\((?:[^()\n]|\([^()\n]*\))*\u00a7(?:[^()\n]|\([^()\n]*\))*\)[ \t]*$", RegexOptions.Multiline)] private static partial Regex TrailingHeaderEcho();
     [GeneratedRegex(@"^\s*(\d+[.)]|[-*•])\s*")] private static partial Regex ListPrefix();
     [GeneratedRegex(@"\?\s+|;\s+|\band also\b|\. ")] private static partial Regex DecomposeSplit();
     [GeneratedRegex(@"(?:compare|between)\s+(?<a>.+?)\s+(?:and|with|vs\.?|versus)\s+(?<b>[^?.,]+)", RegexOptions.IgnoreCase)] private static partial Regex CompareRegex();

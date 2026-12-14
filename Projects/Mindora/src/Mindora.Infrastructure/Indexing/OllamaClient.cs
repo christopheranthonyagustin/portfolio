@@ -59,7 +59,7 @@ public sealed class OllamaChatModel(HttpClient http, OllamaOptions options) : IC
         {
             model = Model, stream = false,
             messages = new object[] { new { role = "system", content = system }, new { role = "user", content = prompt } },
-            options = new { temperature = 0.1, num_predict = maxTokens }
+            options = new { temperature = options.ChatTemperature, seed = options.ChatSeed, num_predict = maxTokens }
         };
         using var resp = await http.PostAsJsonAsync(options.BaseUrl.TrimEnd('/') + "/api/chat", body, ct);
         resp.EnsureSuccessStatusCode();
@@ -73,7 +73,7 @@ public sealed class OllamaChatModel(HttpClient http, OllamaOptions options) : IC
         {
             model = string.IsNullOrWhiteSpace(model) ? Model : model, stream = false, format = "json",
             messages = new object[] { new { role = "system", content = system }, new { role = "user", content = prompt } },
-            options = new { temperature = 0.0, num_predict = maxTokens, num_ctx = 8192 }
+            options = new { temperature = 0.0, seed = options.ChatSeed, num_predict = maxTokens, num_ctx = 8192 }
         };
         using var resp = await http.PostAsJsonAsync(options.BaseUrl.TrimEnd('/') + "/api/chat", body, ct);
         resp.EnsureSuccessStatusCode();
