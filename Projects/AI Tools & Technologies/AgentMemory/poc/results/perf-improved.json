@@ -1,0 +1,169 @@
+{
+ "variant": "improved",
+ "memories": 1000,
+ "startMs": 5046,
+ "idle": [
+  {
+   "id": 12196,
+   "name": "iii.exe",
+   "mb": 21.7,
+   "cpu": 0.19
+  },
+  {
+   "id": 15120,
+   "name": "iii.exe",
+   "mb": 81.5,
+   "cpu": 0.17
+  },
+  {
+   "id": 2548,
+   "name": "conhost.exe",
+   "mb": 7.6,
+   "cpu": 0.02
+  },
+  {
+   "id": 8160,
+   "name": "http.exe",
+   "mb": 19.1,
+   "cpu": 0.02
+  },
+  {
+   "id": 45752,
+   "name": "conhost.exe",
+   "mb": 7.6,
+   "cpu": 0
+  },
+  {
+   "id": 35776,
+   "name": "state.exe",
+   "mb": 19.8,
+   "cpu": 0.08
+  },
+  {
+   "id": 8288,
+   "name": "conhost.exe",
+   "mb": 7.6,
+   "cpu": 0.03
+  },
+  {
+   "id": 39764,
+   "name": "cmd.exe",
+   "mb": 7.9,
+   "cpu": 0
+  },
+  {
+   "id": 13980,
+   "name": "conhost.exe",
+   "mb": 7.8,
+   "cpu": 0.02
+  },
+  {
+   "id": 45364,
+   "name": "node.exe",
+   "mb": 98,
+   "cpu": 0.83
+  }
+ ],
+ "write": {
+  "seconds": 8.2,
+  "p50ms": 47.3,
+  "p95ms": 67.2,
+  "failedOrMerged": 11
+ },
+ "storage": {
+  "bytesPerMemory": 692,
+  "totalMB": 0.7
+ },
+ "query": {
+  "p50ms": 46.9,
+  "p95ms": 56.4,
+  "exactFirst": "198/200"
+ },
+ "loaded": [
+  {
+   "id": 12196,
+   "name": "iii.exe",
+   "mb": 22,
+   "cpu": 7.45
+  },
+  {
+   "id": 15120,
+   "name": "iii.exe",
+   "mb": 92.2,
+   "cpu": 24.3
+  },
+  {
+   "id": 2548,
+   "name": "conhost.exe",
+   "mb": 7.6,
+   "cpu": 0.02
+  },
+  {
+   "id": 8160,
+   "name": "http.exe",
+   "mb": 21.2,
+   "cpu": 3.36
+  },
+  {
+   "id": 45752,
+   "name": "conhost.exe",
+   "mb": 7.6,
+   "cpu": 0
+  },
+  {
+   "id": 35776,
+   "name": "state.exe",
+   "mb": 29.1,
+   "cpu": 17.97
+  },
+  {
+   "id": 8288,
+   "name": "conhost.exe",
+   "mb": 7.6,
+   "cpu": 0.03
+  },
+  {
+   "id": 39764,
+   "name": "cmd.exe",
+   "mb": 7.9,
+   "cpu": 0
+  },
+  {
+   "id": 13980,
+   "name": "conhost.exe",
+   "mb": 7.8,
+   "cpu": 0.02
+  },
+  {
+   "id": 45364,
+   "name": "node.exe",
+   "mb": 280.9,
+   "cpu": 14.02
+  }
+ ],
+ "cpuSecondsPer200Queries": 35.83,
+ "totalMB": {
+  "idle": 279,
+  "loaded": 484
+ },
+ "correctionByAgent": {
+  "sameAgent": {
+   "replaced": true,
+   "hint": null
+  },
+  "otherAgent": {
+   "replaced": false,
+   "hint": null
+  }
+ },
+ "killAtOnce": {
+  "restartMs": 3443,
+  "survived": "20/20",
+  "older": 1000
+ },
+ "killAfter3s": {
+  "restartMs": 3512,
+  "survived": "20/20",
+  "older": 1000
+ }
+}

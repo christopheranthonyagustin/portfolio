@@ -1,0 +1,29 @@
+{
+ "supersession": [
+  "mem_mxvodzim_40a488048adb"
+ ],
+ "evolved memory, current version forgotten": {
+  "word": "quokkaone",
+  "disk": [],
+  "export": false,
+  "search": false
+ },
+ "superseded memory, current version forgotten": {
+  "word": "quokkatwo",
+  "disk": [],
+  "export": false,
+  "search": false
+ },
+ "one event forgotten": {
+  "word": "quokkathree",
+  "disk": [],
+  "export": false,
+  "search": false
+ },
+ "session forgotten": {
+  "word": "quokkafour",
+  "disk": [],
+  "export": false,
+  "search": false
+ }
+}

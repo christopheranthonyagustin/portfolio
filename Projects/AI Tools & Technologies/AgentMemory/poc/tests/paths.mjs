@@ -1,0 +1,40 @@
+// Sends one unique GitHub-format token (a format the baseline recognises) through every field of the main write paths,
+// then looks for each one on disk, in logs, in the API and in the text sent to the embedding service.
+import { writeFileSync } from 'node:fs'; import { join } from 'node:path'; import { POC } from '../scripts/env.mjs';
+const v = process.argv[2] ?? 'baseline'; const PORT = v === 'baseline' ? 3998 : 3999; process.env.POC_RUN = 'paths' + Date.now().toString(36);
+process.env.POC_EXTRA = JSON.stringify({ EMBEDDING_PROVIDER: 'openai', OPENAI_API_KEY: 'fake-for-local-stub', OPENAI_EMBEDDING_API_KEY: 'fake-for-local-stub', OPENAI_EMBEDDING_BASE_URL: `http://127.0.0.1:${PORT}`, OPENAI_BASE_URL: `http://127.0.0.1:${PORT}`, OPENAI_EMBEDDING_MODEL: 'stub', OPENAI_EMBEDDING_DIMENSIONS: '256', AGENTMEMORY_SLOTS: 'true' });
+const { start, stop } = await import('../scripts/server.mjs'); const { client, filesOf, where, gh, sleep } = await import('../lib/client.mjs'); const { embedStub } = await import('../lib/embed-stub.mjs');
+const sent = []; const srv = await embedStub(PORT, sent); console.log('start ms', await start(v)); const c = client(v); const marks = [], calls = [];
+const m = (path, field) => { const k = gh(); marks.push({ path, field, k }); return k; };
+const go = async (path, p, body, method = 'POST') => { const r = await c(method, p, body); calls.push({ path, status: r.status, error: r.status >= 400 || r.body?.success === false ? String(r.body?.error ?? r.text).slice(0, 120) : undefined }); return r.body; };
+const now = () => new Date().toISOString(); const P = 'Mindora-synthetic', cwd = 'C:\\synthetic';
+const a = await go('remember', '/remember', { content: 'remember note ' + m('remember', 'content'), concepts: ['c ' + m('remember', 'concepts')], files: ['f/' + m('remember', 'files')], project: P });
+await go('remember (project)', '/remember', { content: 'other unrelated words zebra', project: 'p-' + m('remember', 'project') });
+await go('remember (agentId)', '/remember', { content: 'walrus telescope words', agentId: 'a-' + m('remember', 'agentId') });
+const ob = (f, o, data, hookType = 'post_tool_use') => go('observe ' + f, '/observe', { hookType, sessionId: 's-main', project: P, cwd, timestamp: now(), data, ...o });
+await go('session/start', '/session/start', { sessionId: 's-main', project: P, cwd, title: 'title ' + m('session/start', 'title') });
+await go('session/start cwd', '/session/start', { sessionId: 's-cwd', project: P, cwd: 'C:\\x\\' + m('session/start', 'cwd') });
+await go('session/start id', '/session/start', { sessionId: 'sid-' + m('session/start', 'sessionId'), project: P, cwd });
+await ob('tool', {}, { tool_name: 'Bash', tool_input: { command: 'echo ' + m('observe', 'tool_input') }, tool_output: 'out ' + m('observe', 'tool_output') });
+await ob('key', {}, { tool_name: 'Bash', tool_input: { ['k' + m('observe', 'object key')]: 1 }, tool_output: 'x' });
+await ob('prompt', {}, { prompt: 'please use ' + m('observe', 'prompt') }, 'prompt_submit');
+await ob('stop', {}, { last_assistant_message: 'done with ' + m('observe', 'assistant reply') }, 'stop');
+await ob('cwd', { sessionId: 's-ocwd', cwd: 'C:\\y\\' + m('observe', 'cwd') }, { prompt: 'cwd case' }, 'prompt_submit');
+await ob('project', { sessionId: 's-oproj', project: 'q-' + m('observe', 'project') }, { prompt: 'project case' }, 'prompt_submit');
+await ob('sessionId', { sessionId: 's-' + m('observe', 'sessionId') }, { prompt: 'session case' }, 'prompt_submit');
+await go('session/commit', '/session/commit', { sha: 'abcdef1234567', sessionId: 's-main', message: 'msg ' + m('session/commit', 'message'), branch: 'b/' + m('session/commit', 'branch'), repo: 'https://' + m('session/commit', 'repo') + '@git.example.test/r', author: 'x ' + m('session/commit', 'author'), files: ['f/' + m('session/commit', 'files')] });
+await go('lessons', '/lessons', { content: 'lesson ' + m('lessons', 'content'), context: 'ctx ' + m('lessons', 'context'), tags: [m('lessons', 'tags')], project: P });
+await go('actions', '/actions', { title: 'act ' + m('actions', 'title'), description: 'd ' + m('actions', 'description'), project: P });
+await go('signals', '/signals/send', { from: 'a', to: 'b', content: 'sig ' + m('signals', 'content') });
+await go('slot', '/slot', { label: 'poc_slot', content: 'slot ' + m('slot', 'content') });
+if (a?.memory?.id) { await go('evolve', '/evolve', { memoryId: a.memory.id, newContent: 'evolved ' + m('evolve', 'newContent') }); await go('relations', '/relations', { sourceId: a.memory.id, targetId: 't-' + m('relations', 'targetId'), type: 'related' }); }
+await go('smart-search', '/smart-search', { query: 'remember note ' + m('smart-search', 'query'), sessionId: 's-main' }); await go('smart-search', '/smart-search', { query: 'remember note evolved ' + m('smart-search', 'query, second'), sessionId: 's-main' });
+await go('search', '/search', { query: 'remember ' + m('search', 'query') });
+await go('enrich', '/enrich', { sessionId: 's-main', files: ['f/' + m('enrich', 'files')], terms: ['t ' + m('enrich', 'terms')] });
+const exp = await c('GET', '/export'); const ed = exp.body; const base = { ...(ed.memories?.[0] ?? {}), id: 'mem_import1', isLatest: true, parentId: undefined, supersedes: [] };
+await go('import', '/import', { strategy: 'merge', exportData: { ...ed, observations: {}, sessions: [], summaries: [], memories: [{ ...base, title: 'imp', content: 'imported ' + m('import', 'content'), project: 'ip-' + m('import', 'project') }] } });
+await sleep(7000);
+const files = filesOf(v), after = await c('GET', '/export'); const se = await c('POST', '/smart-search', { query: 'remember evolved lesson slot', limit: 50 });
+const rows = marks.map(({ path, field, k }) => ({ path, field, disk: where(files, k), export: after.text.includes(k), embedding: sent.some(t => t.includes(k)), search: se.text.includes(k) }));
+for (const r of rows) console.log(r.disk.length || r.export || r.embedding ? 'LEAK' : 'ok  ', r.path, '|', r.field, '|', [...new Set(r.disk)].join(',') || '-', r.export ? 'export' : '', r.embedding ? 'EMBEDDING' : ''); console.log('failed calls', calls.filter(x => x.error)); console.log('texts embedded', sent.length);
+writeFileSync(join(POC, 'results', `paths-${v}.json`), JSON.stringify({ rows, calls, embedded: sent.length }, null, 1)); srv.closeAllConnections(); srv.close(); console.log(stop(v).slice(-60)); process.exit(0);

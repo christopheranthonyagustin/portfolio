@@ -10,7 +10,7 @@ Index of the technology investigations in this portfolio. One tool at a time; ea
 | [Langfuse](Langfuse/README.md) | RAG tracing | Investigated 2026-12-14 | Optional, off by default |
 | [n8n](n8n/README.md) | Email and calendar workflows | In production | In use |
 | [Context7](Context7/README.md) | Library documentation for coding agents | Installed 2026-12-20. Works in Claude Code; in Codex it connects, but the current model gateway hides its tools from the model | In use, Codex partly blocked |
-| [AgentMemory](AgentMemory/README.md) | Coding-session memory | Phase 1 assessment 2026-12-20, nothing installed | Separate proof of concept, waiting for approval |
+| [AgentMemory](AgentMemory/README.md) | Coding-session memory | Isolated proof of concept finished 2026-12-20, synthetic data only | Continue research. Not for real sessions |
 | [LangGraph](LangGraph/README.md) | Agent orchestration | Investigated 2026-12-20, nothing integrated | Defer |
 
 Not started: Temporal, RAGFlow, Dify, OpenTofu, Checkov, Microsoft Semantic Kernel.

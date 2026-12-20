@@ -1,31 +1,38 @@
 # Mindora integration plan
 
-**Status: proposal. Nothing here is implemented or approved.**
+**Documentation only. Nothing here is implemented or approved.** Mindora was not read, called or changed for this plan. It uses the Phase 1 review and the test results.
 
-## Principle
-Keep two systems and connect them at the edges. Mindora's database, Qdrant collection, router and ingestion stay as they are.
+## Roles
+| Mindora | AgentMemory |
+|---|---|
+| Personal knowledge, vault, portfolio, general search, existing ingestion, SQLite FTS5 and Qdrant | Coding decisions, debugging history, attempts, verified resolutions, development workflows |
 
 ```text
-Claude Code / Codex ── save and recall ──> AgentMemory (own store)
-        │                                        │
-        │ existing MCP                           │ reviewed conclusions only
-        v                                        v
-     Mindora <── POST /v1/records ── promotion adapter (new, small)
+Claude Code / Codex ──> AgentMemory ──> Memory Retrieval Adapter ──> Mindora Query Router
+                             │
+                             └── person approves one memory ──> Mindora records endpoint ──> new note
 ```
 
-## Step A: let the agent combine results
-The agent calls both MCP servers and shows the two sets of evidence separately. This needs **no change in Mindora**, and it tests whether combined retrieval is useful before any code is written.
+## Assessment
+| Topic | Evidence | What an adapter must do |
+|---|---|---|
+| REST | Tested. Search, save, forget and export worked over HTTP with a key | Use REST with a short timeout |
+| MCP | Exists, not tested. Hidden from Codex by the current gateway | Do not depend on it |
+| Project identity | Names are free text and case-sensitive. The default name would be `portfolio` for three projects | Keep one fixed list of project names |
+| Isolation | Clean only when the project is given | Refuse any request without a project. Use a separate store for sensitive projects |
+| Content | Search returns an 80-character title, not the text | Fetch the full text by id in a second call, with the project |
+| Provenance | Agent, project, time and file are kept; the session is not | Put the session reference in the text or file field |
+| Relevance | The top score is always 1.0 | Apply its own relevance check, and say "nothing found" |
+| Superseded decisions | Not reliable between agents | Correct with the `evolve` call; show dates; never present two current decisions as one |
+| Duplicates | Same text merges; reworded text does not | Compare before export |
+| Secrets | Redaction is not dependable | Check again in the adapter, and let a person approve |
+| Selective export to the vault | Nothing automatic | One approved memory creates one new note and never overwrites |
+| Ingestion | Phase 1 found that the existing records endpoint can take a new note | No change to the ingestion pipeline |
+| Failure recovery | Confirmed memories survived two forced kills | If it is down, Mindora answers as it does today |
 
-## Step B: a retrieval adapter, only if A shows a measured gain
-- A read-only client in Mindora's query path that calls AgentMemory's search, off by default, with a short timeout.
-- Used only for questions about coding history, and always with a project filter.
-- Results keep their origin label, time, session and project. They are treated as untrusted text and pass through Mindora's existing trust boundary.
-- Merge by rank, not by score.
-- If AgentMemory is down, Mindora answers as it does today.
+## Order, if ever approved
+1. Let an agent query both systems and show two separate lists. No change to Mindora.
+2. Add a read-only adapter, off by default, only if step 1 shows a measured gain.
+3. Add export of single approved memories.
 
-## Step C: promotion into the vault
-- A person picks a memory. Nothing is exported automatically.
-- The adapter redacts, then sends it to Mindora's existing `/v1/records`, which creates a new note and never overwrites one.
-- Adding to an existing project note stays a manual edit, or a Mindora proposal the owner approves.
-
-Details are in the [ingestion assessment](Mindora-Ingestion-Compatibility-Assessment.md).
+Each step needs its own approval and a security review. Today the results do not support step 1 with real data.

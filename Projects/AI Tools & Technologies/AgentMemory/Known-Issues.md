@@ -1,26 +1,29 @@
 # Known issues
 
-## Found in this review
-| Issue | Effect here |
+## Confirmed by test (0.9.38, synthetic data)
+| Issue | Effect |
 |---|---|
-| Redaction misses short passwords, connection strings and some token types; no personal-data filter | Blocks automatic capture |
-| Project is named after the git repository | Mindora, CareerOps and AI-Assistant would mix |
-| Supersession by word overlap above 0.7 | Can replace a different fact, or miss a reworded correction |
-| A memory without a project is compared with all projects | Can replace another project's memory |
-| Export writes Markdown to its own folder, and no check for edited files was seen | Do not use the export |
-| The short-term duplicate window is in memory | Lost on restart; event ids are needed |
+| Redaction is a short list of known formats | 70 of 85 credentials and all personal data were stored |
+| Session, project and commit details are not checked | A recognised token reached disk from 11 of 37 fields |
+| Search text is stored and sent for embedding unredacted | A secret in a question can leave the computer if a cloud embedding service is used |
+| Deletion does not follow copies | Older versions, session text, commits, lessons and audit entries remain, while the call reports success |
+| Replacement works only within one agent | A Codex correction does not replace a Claude Code decision |
+| Replacement by word overlap | Two different facts in similar words: the first one disappears from search |
+| The top result always scores 1.0 | A caller cannot tell that nothing relevant was found |
+| Search without a project returns all projects | Isolation depends on every caller passing the right name |
+| Reworded questions mostly fail with keyword search | 1 of 5 |
+| Memories carry no link to the session they came from | Provenance stops at agent, project and time |
+| The engine writes to the real user folder | Small status files in `.iii\run` at every start |
+| After a forced kill, engine processes can stay running | They must be stopped by hand |
+
+The improved copy addresses the first four, the first only in part. The others are unchanged.
+
+## Read in the code, not tested
+- Projects are named after the git repository, so Mindora, CareerOps and AI-Assistant would all be `portfolio`.
+- The published package and the main branch differ. The main branch already has a broader import rule and removes session text on deletion.
 
 ## Open in the project's tracker (read 2026-12-20, not reproduced)
-| Issue | Subject |
-|---|---|
-| [1331](https://github.com/rohitg00/agentmemory/issues/1331) | Windows: the settings file is not loaded when `HOME` is unset |
-| [1108](https://github.com/rohitg00/agentmemory/issues/1108) | "Project" memory slots are shared by all projects |
-| [969](https://github.com/rohitg00/agentmemory/issues/969) | Import and live capture can hang on multibyte text |
-| [1321](https://github.com/rohitg00/agentmemory/issues/1321) | A Codex prompt can be returned by its own recall |
-| [1166](https://github.com/rohitg00/agentmemory/issues/1166) | Diagnostics pass on an empty store, so data loss is not visible |
-| [1823](https://github.com/rohitg00/agentmemory/issues/1823) | Request for custom redaction patterns |
-
-The changelog also records that stopping on Windows takes about 60 seconds and that starting opens empty console windows.
+[1331](https://github.com/rohitg00/agentmemory/issues/1331) Windows settings file · [1108](https://github.com/rohitg00/agentmemory/issues/1108) memory slots shared by all projects · [969](https://github.com/rohitg00/agentmemory/issues/969) hang on multibyte text · [1321](https://github.com/rohitg00/agentmemory/issues/1321) Codex prompt returned by its own recall · [1166](https://github.com/rohitg00/agentmemory/issues/1166) diagnostics pass on an empty store · [1823](https://github.com/rohitg00/agentmemory/issues/1823) request for custom redaction patterns
 
 ## On our side
-Codex through FreeLLMAPI does not show MCP tools to the model. Until that is fixed, Codex could record through hooks but not recall through MCP.
+Codex through FreeLLMAPI does not show MCP tools to the model. Codex could not use AgentMemory through MCP until that is solved.

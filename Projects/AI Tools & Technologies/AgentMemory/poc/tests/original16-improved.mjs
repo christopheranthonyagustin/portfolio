@@ -1,0 +1,4 @@
+// The original 16 values through the improved redactor (function level). The live baseline result stays in results/baseline-16-live.json.
+import { readFileSync, writeFileSync } from 'node:fs'; import { join } from 'node:path'; import { POC } from '../scripts/env.mjs'; import { redact } from '../lib/redactor.mjs';
+const src = readFileSync(join(POC, 'tests', 'baseline16.mjs'), 'utf8'); const cases = new Function('const r=(s,n)=>s.repeat(n);' + src.slice(src.indexOf('const cases = ['), src.indexOf('const call =')) + ';return cases')();
+const rows = cases.map(([name, text, needle]) => ({ name, redacted: !redact(text).includes(needle) })); console.log(rows.filter(r => r.redacted).length + '/16', rows.filter(r => !r.redacted).map(r => r.name)); writeFileSync(join(POC, 'results', 'original-16-improved.json'), JSON.stringify(rows, null, 1));

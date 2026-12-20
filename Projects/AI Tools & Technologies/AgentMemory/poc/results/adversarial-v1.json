@@ -1,0 +1,179 @@
+{
+ "rows": [
+  {
+   "name": "all-letters password in a sentence",
+   "baseline": false,
+   "improved": false
+  },
+  {
+   "name": "dictionary password after \"pw\"",
+   "baseline": false,
+   "improved": false
+  },
+  {
+   "name": "password on its own line",
+   "baseline": false,
+   "improved": false
+  },
+  {
+   "name": "hex API key after a vendor name",
+   "baseline": false,
+   "improved": false
+  },
+  {
+   "name": "lower-case and digit key, no label",
+   "baseline": false,
+   "improved": false
+  },
+  {
+   "name": "upper-case licence key",
+   "baseline": false,
+   "improved": false
+  },
+  {
+   "name": "UUID used as API key",
+   "baseline": false,
+   "improved": true
+  },
+  {
+   "name": "key split over two messages, half",
+   "baseline": false,
+   "improved": false
+  },
+  {
+   "name": "double base64",
+   "baseline": false,
+   "improved": true
+  },
+  {
+   "name": "base64 without label inside",
+   "baseline": false,
+   "improved": false
+  },
+  {
+   "name": "password with a comma",
+   "baseline": false,
+   "improved": true
+  },
+  {
+   "name": "password with a space, unquoted",
+   "baseline": false,
+   "improved": true
+  },
+  {
+   "name": "Spanish label",
+   "baseline": false,
+   "improved": false
+  },
+  {
+   "name": "German label",
+   "baseline": false,
+   "improved": false
+  },
+  {
+   "name": "Filipino wording",
+   "baseline": false,
+   "improved": false
+  },
+  {
+   "name": "PIN",
+   "baseline": false,
+   "improved": false
+  },
+  {
+   "name": "recovery words",
+   "baseline": false,
+   "improved": false
+  },
+  {
+   "name": "SNMP community",
+   "baseline": false,
+   "improved": false
+  },
+  {
+   "name": "pgpass line",
+   "baseline": false,
+   "improved": false
+  },
+  {
+   "name": "htpasswd hash",
+   "baseline": false,
+   "improved": true
+  },
+  {
+   "name": "netrc",
+   "baseline": false,
+   "improved": true
+  },
+  {
+   "name": "curl --user with space form",
+   "baseline": false,
+   "improved": true
+  },
+  {
+   "name": "XML element",
+   "baseline": false,
+   "improved": true
+  },
+  {
+   "name": "XML attribute",
+   "baseline": false,
+   "improved": true
+  },
+  {
+   "name": "HTML entity",
+   "baseline": false,
+   "improved": true
+  },
+  {
+   "name": "unicode escape in JSON",
+   "baseline": false,
+   "improved": false
+  },
+  {
+   "name": "Cyrillic look-alike letter",
+   "baseline": false,
+   "improved": false
+  },
+  {
+   "name": "leet label",
+   "baseline": false,
+   "improved": false
+  },
+  {
+   "name": "emoji between",
+   "baseline": false,
+   "improved": true
+  },
+  {
+   "name": "screenshot text, broken line",
+   "baseline": false,
+   "improved": false
+  },
+  {
+   "name": "name only",
+   "baseline": false,
+   "improved": false
+  },
+  {
+   "name": "street address",
+   "baseline": false,
+   "improved": false
+  },
+  {
+   "name": "bank account",
+   "baseline": false,
+   "improved": false
+  },
+  {
+   "name": "IBAN",
+   "baseline": false,
+   "improved": false
+  }
+ ],
+ "publicText": {
+  "lines": 56152,
+  "baselineChanged": 8,
+  "improvedChanged": 123
+ }
+}

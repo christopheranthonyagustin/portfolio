@@ -1,5 +1,21 @@
 # Architecture assessment
 
+## Confirmed by the proof of concept (2026-12-20)
+| Phase 1 finding | Test result on 0.9.38 |
+|---|---|
+| Runs as an independent local service | Confirmed, on 127.0.0.1 only |
+| Own file store, separate from SQLite and Qdrant | Confirmed |
+| Project filter is not an access boundary | Confirmed: 0 foreign results with a project, 29 without |
+| Replacement when word overlap is above 0.7 | Confirmed, but **only between memories of the same agent** |
+| Old versions leave search but stay stored | Confirmed, and they also survive deletion |
+| Session link stored with memories | **Not confirmed:** empty for all 17 memories saved directly |
+| A broader redaction rule for imports | **Not in the published package**, only in the main branch |
+| Ollama with `bge-m3` | Still not tested |
+
+A setup for tests needs its own user folder, data folder and ports. `poc/scripts/server.mjs` does this. The engine still writes status files to the real user folder.
+
+The rest of this page is the Phase 1 text.
+
 Based on the source at commit `67424cb` (2026-12-20). File names refer to that repository.
 
 ## Components

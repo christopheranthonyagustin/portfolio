@@ -1,0 +1,95 @@
+{
+ "sum": {
+  "variant": "improved",
+  "which": "dev",
+  "credentials": "38/38",
+  "dev": "38/38",
+  "held": "0/0",
+  "personal": "4/4",
+  "falsePositives": "0/20",
+  "falsePositivesHeld": "0/0"
+ },
+ "cats": {
+  "API keys": {
+   "caught": 6,
+   "total": 6,
+   "missed": []
+  },
+  "Access tokens": {
+   "caught": 3,
+   "total": 3,
+   "missed": []
+  },
+  "Refresh tokens": {
+   "caught": 2,
+   "total": 2,
+   "missed": []
+  },
+  "Passwords": {
+   "caught": 3,
+   "total": 3,
+   "missed": []
+  },
+  "Connection strings": {
+   "caught": 2,
+   "total": 2,
+   "missed": []
+  },
+  "Private keys": {
+   "caught": 2,
+   "total": 2,
+   "missed": []
+  },
+  "Authorization headers": {
+   "caught": 2,
+   "total": 2,
+   "missed": []
+  },
+  "Environment variables": {
+   "caught": 2,
+   "total": 2,
+   "missed": []
+  },
+  "JSON and YAML": {
+   "caught": 3,
+   "total": 3,
+   "missed": []
+  },
+  "URL credentials": {
+   "caught": 2,
+   "total": 2,
+   "missed": []
+  },
+  "Multiline": {
+   "caught": 2,
+   "total": 2,
+   "missed": []
+  },
+  "Whitespace and separators": {
+   "caught": 2,
+   "total": 2,
+   "missed": []
+  },
+  "Case variations": {
+   "caught": 2,
+   "total": 2,
+   "missed": []
+  },
+  "Obfuscated": {
+   "caught": 3,
+   "total": 3,
+   "missed": []
+  },
+  "Conversation": {
+   "caught": 2,
+   "total": 2,
+   "missed": []
+  },
+  "Personal data": {
+   "caught": 4,
+   "total": 4,
+   "missed": []
+  }
+ },
+ "falsePositives": []
+}

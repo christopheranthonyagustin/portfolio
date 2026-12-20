@@ -1,0 +1,409 @@
+{
+ "rows": [
+  {
+   "path": "remember",
+   "field": "content",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "remember",
+   "field": "concepts",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "remember",
+   "field": "files",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "remember",
+   "field": "project",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "remember",
+   "field": "agentId",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "session/start",
+   "field": "title",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "session/start",
+   "field": "cwd",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "session/start",
+   "field": "sessionId",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "observe",
+   "field": "tool_input",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "observe",
+   "field": "tool_output",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "observe",
+   "field": "object key",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "observe",
+   "field": "prompt",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "observe",
+   "field": "assistant reply",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "observe",
+   "field": "cwd",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "observe",
+   "field": "project",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "observe",
+   "field": "sessionId",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "session/commit",
+   "field": "message",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "session/commit",
+   "field": "branch",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "session/commit",
+   "field": "repo",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "session/commit",
+   "field": "author",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "session/commit",
+   "field": "files",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "lessons",
+   "field": "content",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "lessons",
+   "field": "context",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "lessons",
+   "field": "tags",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "actions",
+   "field": "title",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "actions",
+   "field": "description",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "signals",
+   "field": "content",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "slot",
+   "field": "content",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "evolve",
+   "field": "newContent",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "relations",
+   "field": "targetId",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "smart-search",
+   "field": "query",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "smart-search",
+   "field": "query, second",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "search",
+   "field": "query",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "enrich",
+   "field": "files",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "enrich",
+   "field": "terms",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "import",
+   "field": "content",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  },
+  {
+   "path": "import",
+   "field": "project",
+   "disk": [],
+   "export": false,
+   "embedding": false,
+   "search": false
+  }
+ ],
+ "calls": [
+  {
+   "path": "remember",
+   "status": 201
+  },
+  {
+   "path": "remember (project)",
+   "status": 400,
+   "error": "identifier contains a secret or personal data: project"
+  },
+  {
+   "path": "remember (agentId)",
+   "status": 400,
+   "error": "identifier contains a secret or personal data: agentId"
+  },
+  {
+   "path": "session/start",
+   "status": 200
+  },
+  {
+   "path": "session/start cwd",
+   "status": 200
+  },
+  {
+   "path": "session/start id",
+   "status": 400,
+   "error": "identifier contains a secret or personal data: sessionId"
+  },
+  {
+   "path": "observe tool",
+   "status": 201
+  },
+  {
+   "path": "observe key",
+   "status": 201
+  },
+  {
+   "path": "observe prompt",
+   "status": 201
+  },
+  {
+   "path": "observe stop",
+   "status": 201
+  },
+  {
+   "path": "observe cwd",
+   "status": 201
+  },
+  {
+   "path": "observe project",
+   "status": 400,
+   "error": "identifier contains a secret or personal data: project"
+  },
+  {
+   "path": "observe sessionId",
+   "status": 400,
+   "error": "identifier contains a secret or personal data: sessionId"
+  },
+  {
+   "path": "session/commit",
+   "status": 200
+  },
+  {
+   "path": "lessons",
+   "status": 201
+  },
+  {
+   "path": "actions",
+   "status": 201
+  },
+  {
+   "path": "signals",
+   "status": 201
+  },
+  {
+   "path": "slot",
+   "status": 201
+  },
+  {
+   "path": "evolve",
+   "status": 200
+  },
+  {
+   "path": "relations",
+   "status": 201,
+   "error": "source or target memory not found"
+  },
+  {
+   "path": "smart-search",
+   "status": 200
+  },
+  {
+   "path": "smart-search",
+   "status": 200
+  },
+  {
+   "path": "search",
+   "status": 200
+  },
+  {
+   "path": "enrich",
+   "status": 200
+  },
+  {
+   "path": "import",
+   "status": 200
+  }
+ ],
+ "embedded": 13
+}

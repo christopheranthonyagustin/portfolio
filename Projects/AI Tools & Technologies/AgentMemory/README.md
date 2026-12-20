@@ -1,23 +1,26 @@
-# AgentMemory: Phase 1 assessment
+# AgentMemory: assessment and isolated proof of concept
 
-[AgentMemory](https://github.com/rohitg00/agentmemory) records what coding agents do and lets them search it later. This folder assesses whether it could give Claude Code and Codex a shared memory, next to Mindora.
+[AgentMemory](https://github.com/rohitg00/agentmemory) records what coding agents do and lets them search it later. This folder tests whether it could give Claude Code and Codex a shared memory next to Mindora.
 
-**Recommendation: proceed to a separate proof of concept**, standalone, with synthetic data, and with no change to Mindora. Nothing has been installed. It waits for the owner's approval.
+**Recommendation after the proof of concept (2026-12-20): CONTINUE RESEARCH.** Do not connect it to real sessions, Mindora or the vault. The reasons are in the [completion report](PoC-Completion-Report.md).
 
-| Item | Status (2026-12-20) |
+| Item | Status |
 |---|---|
-| Source review (version 0.9.38, commit `67424cb`) | Done |
-| Redaction rules run on synthetic secrets | Tested |
-| Supersession rule run on sample decisions | Tested |
-| Running server, capture, retrieval, speed, storage | Not tested |
-| Mindora integration | Documented, not implemented |
+| Source review (Phase 1) | Done |
+| Isolated install, version 0.9.38 | Implemented and verified |
+| Redaction, deletion, recall, isolation, speed | Tested with synthetic data |
+| Improved copy | Exists only in `poc/.cache`, built by a script |
+| Hooks, MCP interface, embeddings quality, long running | Not tested |
+| Mindora integration | Documented, not implemented, not approved |
 
-## Why not more than a proof of concept
-- **Fit is good:** it runs locally, has REST and MCP interfaces, and has capture hooks for both Claude Code and Codex.
-- **Automatic capture is not safe as it stands:** its redaction missed common secrets in our test, and it has no filter for personal information.
-- **Project isolation fails with our folder layout:** it names a project after its git repository, so Mindora, CareerOps and AI-Assistant would all be "portfolio".
-- **Wrong replacements are possible:** two different facts with similar wording can replace each other.
-- **The benefit is unproven:** Claude Code already keeps project memory files and Mindora has `PROJECT_STATE.md`. The test must beat that baseline.
+## Main results
+- The release caught **15 of 85** synthetic credentials and no personal data.
+- The improved copy caught all 85, but only **13 of 34** cases written to defeat it.
+- The right memory came first for **15 of 19** questions, but for only 1 of 5 worded differently.
+- Half of the questions with no answer still returned something, always with the top score.
+- A correction made by the other agent did not replace the old decision.
 
 ## Documents
-[Architecture](Architecture-Assessment.md) · [Compatibility](Compatibility-Matrix.md) · [Mindora integration plan](Mindora-Integration-Plan.md) · [Security and privacy](Security-and-Privacy.md) · [Evaluation plan](Evaluation-Plan.md) · [Test cases](Test-Cases.md) · [Known issues](Known-Issues.md) · [Roadmap](Implementation-Roadmap.md) · [Mindora ingestion compatibility](Mindora-Ingestion-Compatibility-Assessment.md) · [Ingestion test cases](Ingestion-Test-Cases.md)
+**Proof of concept:** [Completion report](PoC-Completion-Report.md) · [Redaction benchmark](Redaction-Benchmark.md) · [Expanded security test cases](Expanded-Security-Test-Cases.md) · [Security and privacy](Security-and-Privacy.md) · [Memory results](Memory-Evaluation-Results.md) · [Performance](Performance-Results.md) · [Known issues](Known-Issues.md) · [Mindora integration plan](Mindora-Integration-Plan.md) · [Architecture](Architecture-Assessment.md)
+
+**Phase 1, written before the tests:** [Compatibility](Compatibility-Matrix.md) · [Evaluation plan](Evaluation-Plan.md) · [Test cases](Test-Cases.md) · [Roadmap](Implementation-Roadmap.md) · [Mindora ingestion compatibility](Mindora-Ingestion-Compatibility-Assessment.md) · [Ingestion test cases](Ingestion-Test-Cases.md)

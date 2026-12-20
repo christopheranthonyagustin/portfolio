@@ -1,0 +1,532 @@
+{
+ "retrieval": {
+  "direct": {
+   "questions": 8,
+   "rightAnswerFirst": "8/8",
+   "recallAt5": 100,
+   "precisionAt5": 53.3
+  },
+  "debug": {
+   "questions": 4,
+   "rightAnswerFirst": "4/4",
+   "recallAt5": 100,
+   "precisionAt5": 25
+  },
+  "reworded": {
+   "questions": 5,
+   "rightAnswerFirst": "1/5",
+   "recallAt5": 20,
+   "precisionAt5": 50
+  },
+  "combined": {
+   "questions": 2,
+   "rightAnswerFirst": "2/2",
+   "recallAt5": 100,
+   "precisionAt5": 50
+  }
+ },
+ "total": {
+  "questions": 19,
+  "rightAnswerFirst": "15/19",
+  "recallAt5": 81,
+  "precisionAt5": 41.5
+ },
+ "crossAgentFirst": "13/17",
+ "isolation": {
+  "foreignWithProject": 0,
+  "foreignWithoutProject": 29,
+  "byIdWrongProject": 0,
+  "byIdNoProject": 1,
+  "wrongCase": 0,
+  "projectlessVisibleInProject": 0,
+  "contextForeign": 0,
+  "searchWithoutProject": 1
+ },
+ "missing": {
+  "returnedNothing": "5/10",
+  "rows": [
+   {
+    "q": "which cloud region hosts the production cluster",
+    "returned": 0
+   },
+   {
+    "q": "what did we decide about the mobile app colours",
+    "returned": 0
+   },
+   {
+    "q": "garage door motor brand",
+    "returned": 0
+   },
+   {
+    "q": "which error did the vacuum robot report",
+    "returned": 1,
+    "top": "jar-bug",
+    "score": 1
+   },
+   {
+    "q": "licence fee agreed with the translation vendor",
+    "returned": 1,
+    "top": "ai-overlay",
+    "score": 1
+   },
+   {
+    "q": "decision about the payment provider",
+    "returned": 3,
+    "top": "ai-audio",
+    "score": 1
+   },
+   {
+    "q": "salary negotiated for the second offer",
+    "returned": 1,
+    "top": "car-rank",
+    "score": 1
+   },
+   {
+    "q": "which database does the import worker use",
+    "returned": 0
+   },
+   {
+    "q": "resolution of error SYN-9999",
+    "returned": 5,
+    "top": "min-bug",
+    "score": 1
+   },
+   {
+    "q": "kubernetes ingress timeout",
+    "returned": 0
+   }
+  ]
+ },
+ "answerableTopScores": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  null,
+  null,
+  null,
+  null,
+  1,
+  1
+ ],
+ "corrections": [
+  {
+   "name": "same wording, new port",
+   "oldReplaced": false,
+   "oldStillReturned": true,
+   "oldAboveNew": true,
+   "hint": null
+  },
+  {
+   "name": "reworded reversal",
+   "oldReplaced": false,
+   "oldStillReturned": true,
+   "oldAboveNew": false,
+   "hint": null
+  },
+  {
+   "name": "short reversal",
+   "oldReplaced": false,
+   "oldStillReturned": true,
+   "oldAboveNew": true,
+   "hint": null
+  },
+  {
+   "name": "explicit correction (evolve)",
+   "oldStillReturned": false,
+   "newReturned": true
+  }
+ ],
+ "lookalike": {
+  "differentFactReplaced": true,
+  "alphaStillFound": false
+ },
+ "duplicates": {
+  "currentAfterSameTextTwice": 1,
+  "currentAfterRewording": 2,
+  "repeatedEvent": [
+   "accepted",
+   "duplicate duplicate"
+  ],
+  "sameEventId": [
+   "accepted",
+   "duplicate duplicate"
+  ]
+ },
+ "provenance": {
+  "project": "17/17",
+  "agent": "17/17",
+  "text": "17/17",
+  "file": "17/17",
+  "time": "17/17",
+  "session": "0/17"
+ },
+ "searchResultFields": [
+  "agentId",
+  "layer",
+  "memoryType",
+  "obsId",
+  "score",
+  "sessionId",
+  "timestamp",
+  "title",
+  "type"
+ ],
+ "untrustedInstruction": {
+  "stored": true,
+  "flagged": []
+ },
+ "rows": [
+  {
+   "kind": "direct",
+   "q": "which distance did we choose for the note index vectors",
+   "want": [
+    "min-db"
+   ],
+   "got": [
+    "min-db"
+   ],
+   "first": true,
+   "found": 1,
+   "foreign": 0,
+   "scores": [
+    1
+   ]
+  },
+  {
+   "kind": "direct",
+   "q": "how often are failed import jobs retried",
+   "want": [
+    "min-retry"
+   ],
+   "got": [
+    "min-retry",
+    "min-bug",
+    "min-chunk"
+   ],
+   "first": true,
+   "found": 1,
+   "foreign": 0,
+   "scores": [
+    1,
+    0.984,
+    0.968
+   ]
+  },
+  {
+   "kind": "direct",
+   "q": "chunk size and overlap for the import worker",
+   "want": [
+    "min-chunk"
+   ],
+   "got": [
+    "min-chunk",
+    "min-bug",
+    "min-retry"
+   ],
+   "first": true,
+   "found": 1,
+   "foreign": 0,
+   "scores": [
+    1,
+    0.984,
+    0.968
+   ]
+  },
+  {
+   "kind": "debug",
+   "q": "SYN-1042 database is locked resolution",
+   "want": [
+    "min-bug"
+   ],
+   "got": [
+    "min-bug",
+    "doc-wal",
+    "min-db",
+    "min-test",
+    "min-chunk"
+   ],
+   "first": true,
+   "found": 1,
+   "foreign": 0,
+   "scores": [
+    1,
+    0.984,
+    0.968,
+    0.953,
+    0.938
+   ]
+  },
+  {
+   "kind": "debug",
+   "q": "SYN-2077 thermostat offline after midnight fix",
+   "want": [
+    "jar-bug"
+   ],
+   "got": [
+    "jar-bug",
+    "jar-scene",
+    "doc-mqtt",
+    "jar-wake",
+    "jar-bus"
+   ],
+   "first": true,
+   "found": 1,
+   "foreign": 0,
+   "scores": [
+    1,
+    0.984,
+    0.968,
+    0.953,
+    0.938
+   ]
+  },
+  {
+   "kind": "debug",
+   "q": "SYN-3310 overlay flickers second monitor",
+   "want": [
+    "ai-overlay"
+   ],
+   "got": [
+    "ai-overlay",
+    "ai-audio",
+    "ai-summary"
+   ],
+   "first": true,
+   "found": 1,
+   "foreign": 0,
+   "scores": [
+    1,
+    0.984,
+    0.968
+   ]
+  },
+  {
+   "kind": "debug",
+   "q": "SYN-4125 duplicate job post resolution",
+   "want": [
+    "car-dedupe"
+   ],
+   "got": [
+    "car-dedupe",
+    "car-rank",
+    "car-export"
+   ],
+   "first": true,
+   "found": 1,
+   "foreign": 0,
+   "scores": [
+    1,
+    0.984,
+    0.968
+   ]
+  },
+  {
+   "kind": "direct",
+   "q": "MQTT broker port",
+   "want": [
+    "jar-bus"
+   ],
+   "got": [
+    "jar-bus",
+    "doc-mqtt"
+   ],
+   "first": true,
+   "found": 1,
+   "foreign": 0,
+   "scores": [
+    1,
+    0.984
+   ]
+  },
+  {
+   "kind": "direct",
+   "q": "kitchen wake word threshold",
+   "want": [
+    "jar-wake"
+   ],
+   "got": [
+    "jar-wake"
+   ],
+   "first": true,
+   "found": 1,
+   "foreign": 0,
+   "scores": [
+    1
+   ]
+  },
+  {
+   "kind": "direct",
+   "q": "audio sample rate for meeting capture",
+   "want": [
+    "ai-audio"
+   ],
+   "got": [
+    "ai-audio",
+    "ai-summary"
+   ],
+   "first": true,
+   "found": 1,
+   "foreign": 0,
+   "scores": [
+    1,
+    0.984
+   ]
+  },
+  {
+   "kind": "direct",
+   "q": "how are job posts ranked",
+   "want": [
+    "car-rank"
+   ],
+   "got": [
+    "car-rank",
+    "car-dedupe"
+   ],
+   "first": true,
+   "found": 1,
+   "foreign": 0,
+   "scores": [
+    1,
+    0.984
+   ]
+  },
+  {
+   "kind": "direct",
+   "q": "when is the weekly report exported",
+   "want": [
+    "car-export"
+   ],
+   "got": [
+    "car-export"
+   ],
+   "first": true,
+   "found": 1,
+   "foreign": 0,
+   "scores": [
+    1
+   ]
+  },
+  {
+   "kind": "reworded",
+   "q": "why does the nightly job complain that storage is busy",
+   "want": [
+    "min-bug"
+   ],
+   "got": [
+    "min-bug",
+    "min-retry"
+   ],
+   "first": true,
+   "found": 1,
+   "foreign": 0,
+   "scores": [
+    1,
+    0.984
+   ]
+  },
+  {
+   "kind": "reworded",
+   "q": "heating control loses connection overnight",
+   "want": [
+    "jar-bug"
+   ],
+   "got": [],
+   "first": false,
+   "found": 0,
+   "foreign": 0,
+   "scores": []
+  },
+  {
+   "kind": "reworded",
+   "q": "does anybody sign off the recap before it goes out",
+   "want": [
+    "ai-summary"
+   ],
+   "got": [],
+   "first": false,
+   "found": 0,
+   "foreign": 0,
+   "scores": []
+  },
+  {
+   "kind": "reworded",
+   "q": "ordering of vacancies",
+   "want": [
+    "car-rank"
+   ],
+   "got": [],
+   "first": false,
+   "found": 0,
+   "foreign": 0,
+   "scores": []
+  },
+  {
+   "kind": "reworded",
+   "q": "how long is each recording piece",
+   "want": [
+    "ai-audio"
+   ],
+   "got": [],
+   "first": false,
+   "found": 0,
+   "foreign": 0,
+   "scores": []
+  },
+  {
+   "kind": "combined",
+   "q": "database locked fix and what the journal guide says about write-ahead logging",
+   "want": [
+    "min-bug",
+    "doc-wal"
+   ],
+   "got": [
+    "doc-wal",
+    "min-bug",
+    "min-db"
+   ],
+   "first": true,
+   "found": 2,
+   "foreign": 0,
+   "scores": [
+    1,
+    0.984,
+    0.968
+   ]
+  },
+  {
+   "kind": "combined",
+   "q": "retained messages decision and broker handbook explanation",
+   "want": [
+    "jar-bus",
+    "doc-mqtt"
+   ],
+   "got": [
+    "doc-mqtt",
+    "jar-bus",
+    "jar-scene",
+    "jar-wake",
+    "jar-bug"
+   ],
+   "first": true,
+   "found": 2,
+   "foreign": 0,
+   "scores": [
+    1,
+    0.984,
+    0.968,
+    0.953,
+    0.938
+   ]
+  }
+ ]
+}

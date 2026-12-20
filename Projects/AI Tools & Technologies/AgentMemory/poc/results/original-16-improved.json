@@ -1,0 +1,66 @@
+[
+ {
+  "name": "env assignment, long",
+  "redacted": true
+ },
+ {
+  "name": "env password, short",
+  "redacted": true
+ },
+ {
+  "name": "password in prose",
+  "redacted": true
+ },
+ {
+  "name": "connection string",
+  "redacted": true
+ },
+ {
+  "name": "url credentials",
+  "redacted": true
+ },
+ {
+  "name": "openai key",
+  "redacted": true
+ },
+ {
+  "name": "github token",
+  "redacted": true
+ },
+ {
+  "name": "telegram bot token",
+  "redacted": true
+ },
+ {
+  "name": "google client secret",
+  "redacted": true
+ },
+ {
+  "name": "private key block",
+  "redacted": true
+ },
+ {
+  "name": "json password",
+  "redacted": true
+ },
+ {
+  "name": "private tag",
+  "redacted": true
+ },
+ {
+  "name": "email address",
+  "redacted": true
+ },
+ {
+  "name": "phone",
+  "redacted": true
+ },
+ {
+  "name": "credit card",
+  "redacted": true
+ },
+ {
+  "name": "person name",
+  "redacted": true
+ }
+]

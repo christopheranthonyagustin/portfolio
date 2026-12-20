@@ -1,0 +1,40 @@
+{
+ "supersession": [
+  "mem_mxvnyzcp_4543fe5a0fc5"
+ ],
+ "evolved memory, current version forgotten": {
+  "word": "quokkaone",
+  "disk": [
+   "mem:memories.bin"
+  ],
+  "export": true,
+  "search": false
+ },
+ "superseded memory, current version forgotten": {
+  "word": "quokkatwo",
+  "disk": [
+   "mem:memories.bin"
+  ],
+  "export": true,
+  "search": false
+ },
+ "one event forgotten": {
+  "word": "quokkathree",
+  "disk": [
+   "mem:sessions.bin"
+  ],
+  "export": true,
+  "search": false
+ },
+ "session forgotten": {
+  "word": "quokkafour",
+  "disk": [
+   "mem:audit:2026-12.bin",
+   "mem:commits.bin",
+   "mem:lessons.bin",
+   "mem:recent-searches.bin"
+  ],
+  "export": true,
+  "search": false
+ }
+}

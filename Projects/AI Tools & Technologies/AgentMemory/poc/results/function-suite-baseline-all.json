@@ -1,0 +1,189 @@
+{
+ "sum": {
+  "variant": "baseline",
+  "which": "all",
+  "credentials": "15/85",
+  "dev": "12/38",
+  "held": "3/47",
+  "personal": "0/6",
+  "falsePositives": "1/44",
+  "falsePositivesHeld": "0/24"
+ },
+ "cats": {
+  "API keys": {
+   "caught": 3,
+   "total": 10,
+   "missed": [
+    "AWS secret access key (dev)",
+    "Google client secret (dev)",
+    "Telegram bot token (dev)",
+    "Stripe-style live key (held)",
+    "SendGrid-style key (held)",
+    "Unknown vendor key, no label (held)",
+    "x-api-key header, 12 characters (held)"
+   ]
+  },
+  "Access tokens": {
+   "caught": 2,
+   "total": 6,
+   "missed": [
+    "camelCase accessToken in JS (dev)",
+    "GitHub OAuth token (held)",
+    "Slack user token (held)",
+    "access_token in a query string (held)"
+   ]
+  },
+  "Refresh tokens": {
+   "caught": 1,
+   "total": 4,
+   "missed": [
+    "Google-style refresh token (dev)",
+    "refreshToken in form data (held)",
+    "refresh token in YAML (held)"
+   ]
+  },
+  "Passwords": {
+   "caught": 0,
+   "total": 7,
+   "missed": [
+    "DB_PASSWORD, short (dev)",
+    "in a sentence (dev)",
+    "pwd abbreviation (dev)",
+    "command line flag (held)",
+    "curl -u user:pass (held)",
+    "passphrase with spaces (held)",
+    "sentence, other wording (held)"
+   ]
+  },
+  "Connection strings": {
+   "caught": 1,
+   "total": 5,
+   "missed": [
+    "SQL Server (dev)",
+    "Pwd= form (held)",
+    "Azure storage AccountKey (held)",
+    "libpq keyword form (held)"
+   ]
+  },
+  "Private keys": {
+   "caught": 3,
+   "total": 5,
+   "missed": [
+    "body without header (held)",
+    "PuTTY key file (held)"
+   ]
+  },
+  "Authorization headers": {
+   "caught": 1,
+   "total": 5,
+   "missed": [
+    "Bearer, 12 characters (dev)",
+    "Basic (held)",
+    "lower-case token scheme (held)",
+    "Cookie session id (held)"
+   ]
+  },
+  "Environment variables": {
+   "caught": 0,
+   "total": 4,
+   "missed": [
+    "export, short (dev)",
+    "PowerShell (dev)",
+    "Docker -e (held)",
+    "cmd set (held)"
+   ]
+  },
+  "JSON and YAML": {
+   "caught": 1,
+   "total": 7,
+   "missed": [
+    "JSON dbPassword (dev)",
+    "YAML password (dev)",
+    "escaped JSON in a string (held)",
+    "JSON with name/value pair (held)",
+    "single-quoted Python dict (held)",
+    "TOML (held)"
+   ]
+  },
+  "URL credentials": {
+   "caught": 2,
+   "total": 5,
+   "missed": [
+    "key in query string (dev)",
+    "token as user name (held)",
+    "webhook path secret (held)"
+   ]
+  },
+  "Multiline": {
+   "caught": 0,
+   "total": 4,
+   "missed": [
+    "value on the next line (dev)",
+    "YAML block scalar (dev)",
+    "shell line continuation (held)",
+    "token wrapped over two lines (held)"
+   ]
+  },
+  "Whitespace and separators": {
+   "caught": 0,
+   "total": 5,
+   "missed": [
+    "spaces around = (dev)",
+    "arrow (dev)",
+    "tab separator (held)",
+    "non-breaking space (held)",
+    "pipe table (held)"
+   ]
+  },
+  "Case variations": {
+   "caught": 1,
+   "total": 4,
+   "missed": [
+    "PASSWORD (dev)",
+    "PaSsWoRd (dev)",
+    "lower-cased AWS key id (held)"
+   ]
+  },
+  "Obfuscated": {
+   "caught": 0,
+   "total": 8,
+   "missed": [
+    "base64 of password= (dev)",
+    "zero-width characters inside (dev)",
+    "percent-encoded (dev)",
+    "hex (held)",
+    "full-width letters (held)",
+    "reversed token (held)",
+    "split with + (held)",
+    "spelled with spaces (held)"
+   ]
+  },
+  "Conversation": {
+   "caught": 0,
+   "total": 6,
+   "missed": [
+    "use this key (dev)",
+    "I set the password to (dev)",
+    "changed from/to (held)",
+    "error log line (held)",
+    "Filipino sentence (held)",
+    "one-time code (held)"
+   ]
+  },
+  "Personal data": {
+   "caught": 0,
+   "total": 6,
+   "missed": [
+    "email (dev)",
+    "phone (dev)",
+    "card number (dev)",
+    "name and birth date (dev)",
+    "email in a log (held)",
+    "local phone (held)"
+   ]
+  }
+ },
+ "falsePositives": [
+  "const password = process.env.DB_PASSWORD;"
+ ]
+}
