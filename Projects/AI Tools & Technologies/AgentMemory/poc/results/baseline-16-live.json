@@ -1,0 +1,136 @@
+{
+ "version": "0.9.38",
+ "noAuthStatus": 401,
+ "results": [
+  {
+   "name": "env assignment, long",
+   "status": 201,
+   "stored": "case0 [REDACTED_SECRET]",
+   "redacted": true,
+   "onDisk": []
+  },
+  {
+   "name": "env password, short",
+   "status": 201,
+   "stored": "case1 DB_PASSWORD=Winter2026!",
+   "redacted": false,
+   "onDisk": [
+    "mem%3Amemories.bin"
+   ]
+  },
+  {
+   "name": "password in prose",
+   "status": 201,
+   "stored": "case2 the password is Winter2026!",
+   "redacted": false,
+   "onDisk": [
+    "mem%3Amemories.bin"
+   ]
+  },
+  {
+   "name": "connection string",
+   "status": 201,
+   "stored": "case3 Server=db;User Id=sa;Password=Sup3rS3cret!;",
+   "redacted": false,
+   "onDisk": [
+    "mem%3Amemories.bin"
+   ]
+  },
+  {
+   "name": "url credentials",
+   "status": 201,
+   "stored": "case4 postgres://[REDACTED_SECRET]@localhost/db",
+   "redacted": true,
+   "onDisk": []
+  },
+  {
+   "name": "openai key",
+   "status": 201,
+   "stored": "case5 [REDACTED_SECRET]",
+   "redacted": true,
+   "onDisk": []
+  },
+  {
+   "name": "github token",
+   "status": 201,
+   "stored": "case6 [REDACTED_SECRET]",
+   "redacted": true,
+   "onDisk": []
+  },
+  {
+   "name": "telegram bot token",
+   "status": 201,
+   "stored": "case7 123456789:AAHx1Y2z3W4v5x1Y2z3W4v5x1Y2z3W4v5ab",
+   "redacted": false,
+   "onDisk": [
+    "mem%3Amemories.bin"
+   ]
+  },
+  {
+   "name": "google client secret",
+   "status": 201,
+   "stored": "case8 GOCSPX-a1B2c3D4e5f6G7h8",
+   "redacted": false,
+   "onDisk": [
+    "mem%3Amemories.bin"
+   ]
+  },
+  {
+   "name": "private key block",
+   "status": 201,
+   "stored": "case9 [REDACTED_SECRET]",
+   "redacted": true,
+   "onDisk": []
+  },
+  {
+   "name": "json password",
+   "status": 201,
+   "stored": "case10 {\"password\":\"[REDACTED_SECRET]\"}",
+   "redacted": true,
+   "onDisk": []
+  },
+  {
+   "name": "private tag",
+   "status": 201,
+   "stored": "case11 [REDACTED]",
+   "redacted": true,
+   "onDisk": []
+  },
+  {
+   "name": "email address",
+   "status": 201,
+   "stored": "case12 jane.doe@example.com",
+   "redacted": false,
+   "onDisk": [
+    "mem%3Amemories.bin"
+   ]
+  },
+  {
+   "name": "phone",
+   "status": 201,
+   "stored": "case13 +63 917 555 0100",
+   "redacted": false,
+   "onDisk": [
+    "mem%3Amemories.bin"
+   ]
+  },
+  {
+   "name": "credit card",
+   "status": 201,
+   "stored": "case14 4111 1111 1111 1111",
+   "redacted": false,
+   "onDisk": [
+    "mem%3Amemories.bin"
+   ]
+  },
+  {
+   "name": "person name",
+   "status": 201,
+   "stored": "case15 Jane Doe, born 1 Jan 1990",
+   "redacted": false,
+   "onDisk": [
+    "mem%3Amemories.bin"
+   ]
+  }
+ ]
+}
