@@ -1,0 +1,811 @@
+{
+ "Claude memory files, keyword": {
+  "cutoff": 0.76,
+  "held": {
+   "exact": {
+    "n": 9,
+    "ok": 9
+   },
+   "reworded": {
+    "n": 14,
+    "ok": 0
+   },
+   "correction": {
+    "n": 3,
+    "ok": 2
+   },
+   "rejected": {
+    "n": 3,
+    "ok": 1
+   },
+   "unresolved": {
+    "n": 3,
+    "ok": 0
+   },
+   "missing": {
+    "n": 16,
+    "ok": 12
+   }
+  },
+  "fresh": {
+   "reworded": {
+    "n": 8,
+    "ok": 0
+   },
+   "missing": {
+    "n": 8,
+    "ok": 7
+   }
+  },
+  "dev": {
+   "exact": {
+    "n": 7,
+    "ok": 6
+   },
+   "reworded": {
+    "n": 8,
+    "ok": 0
+   },
+   "correction": {
+    "n": 1,
+    "ok": 0
+   },
+   "rejected": {
+    "n": 1,
+    "ok": 1
+   },
+   "unresolved": {
+    "n": 1,
+    "ok": 1
+   },
+   "missing": {
+    "n": 8,
+    "ok": 6
+   }
+  },
+  "all": {
+   "exact": {
+    "n": 16,
+    "ok": 15
+   },
+   "reworded": {
+    "n": 30,
+    "ok": 0
+   },
+   "correction": {
+    "n": 4,
+    "ok": 2
+   },
+   "rejected": {
+    "n": 4,
+    "ok": 2
+   },
+   "unresolved": {
+    "n": 4,
+    "ok": 1
+   },
+   "missing": {
+    "n": 32,
+    "ok": 25
+   }
+  },
+  "wantedInTop3": "20/58",
+  "precisionPct": 100,
+  "foreignResults": 7,
+  "oldVersionReturned": 0,
+  "msMedian": 15.8,
+  "msP95": 17.5,
+  "wrong": [
+   "dev exact a4 got nothing (): red dot while listening",
+   "dev reworded m1 got nothing (): how do we measure similarity between two pieces of writing",
+   "held reworded m2 got nothing (): what happens when bringing in a file goes wrong again and again",
+   "held reworded m4 got nothing (): why did the overnight load say the storage was busy",
+   "dev reworded m5 got nothing (): how do we handle photographed documents",
+   "held reworded m11 got nothing (): can a reply be given without citing its origin",
+   "dev reworded j3 got nothing (): heating control loses its connection overnight",
+   "held reworded j6 got nothing (): how do we stop the pet from triggering the corridor lamps",
+   "held reworded j5 got nothing (): can I unlock the entrance just by speaking",
+   "dev reworded j10 got nothing (): do the lamps still work when the central controller fails",
+   "held reworded j4 got nothing (): where do we try out new lighting moods",
+   "held reworded j11 got nothing (): what do the window shades do on hot days",
+   "held reworded a1 got nothing (): how long is each recording piece",
+   "dev reworded a3 got nothing (): does anybody sign off the recap before it goes out",
+   "held reworded a4 got nothing (): how does the user know the microphone is on",
+   "dev reworded a5 got nothing (): what do we call people we cannot recognise",
+   "held reworded a6 got nothing (): will colleagues see the hints when I present my desktop",
+   "held reworded a10 got nothing (): format for follow-up tasks",
+   "dev reworded c1 got nothing (): ordering of vacancies",
+   "held reworded c4 got nothing (): when do we give up on an employer that never answers",
+   "held reworded c6 got nothing (): what if the advert does not mention salary",
+   "dev reworded c5 got nothing (): how are motivation letters produced",
+   "held reworded c10 got nothing (): does the extension look at web sites by itself",
+   "dev correction j9b got nothing (): how do we learn the current state of a device",
+   "held correction a9b got nothing (): where are summaries cached",
+   "held rejected j7 got nothing (): can we record the cameras in the cloud",
+   "held rejected c7 got nothing (): could applications be sent automatically",
+   "held unresolved m9 got nothing (): do we index large email attachments",
+   "held unresolved a8 got nothing (): how long do we keep raw recordings",
+   "held unresolved c8 got nothing (): are recruiters stored as contacts",
+   "dev missing - got j2 (1.00): wake word threshold in the kitchen",
+   "held missing - got c3 (1.00): when is the weekly report exported",
+   "held missing - got c1 (1.00): are job posts ranked by date",
+   "dev missing - got j1 (1.00): MQTT broker port",
+   "held missing - got j3 (1.00): how is the thermostat fixed",
+   "held missing - got a2 (1.00): scaling factor of the second monitor",
+   "fresh reworded m2 got nothing (): how often do we try a broken import again",
+   "fresh reworded m8 got nothing (): why not send our data to an outside search provider",
+   "fresh reworded j6 got nothing (): what keeps the cat from turning on lamps",
+   "fresh reworded j5 got nothing (): is speech enough to get into the house",
+   "fresh reworded a6 got nothing (): can other people on the call see the suggested answers",
+   "fresh reworded a5 got nothing (): where do the names of the people talking come from",
+   "fresh reworded c6 got nothing (): why are some adverts pushed down the list",
+   "fresh reworded c4 got nothing (): no response for three weeks",
+   "fresh missing - got j3 (1.00): SYN-2077"
+  ]
+ },
+ "Claude memory files, keyword, only files naming the project": {
+  "cutoff": 0.26,
+  "held": {
+   "exact": {
+    "n": 9,
+    "ok": 9
+   },
+   "reworded": {
+    "n": 14,
+    "ok": 0
+   },
+   "correction": {
+    "n": 3,
+    "ok": 3
+   },
+   "rejected": {
+    "n": 3,
+    "ok": 3
+   },
+   "unresolved": {
+    "n": 3,
+    "ok": 3
+   },
+   "missing": {
+    "n": 16,
+    "ok": 12
+   }
+  },
+  "fresh": {
+   "reworded": {
+    "n": 8,
+    "ok": 2
+   },
+   "missing": {
+    "n": 8,
+    "ok": 4
+   }
+  },
+  "dev": {
+   "exact": {
+    "n": 7,
+    "ok": 7
+   },
+   "reworded": {
+    "n": 8,
+    "ok": 2
+   },
+   "correction": {
+    "n": 1,
+    "ok": 1
+   },
+   "rejected": {
+    "n": 1,
+    "ok": 1
+   },
+   "unresolved": {
+    "n": 1,
+    "ok": 1
+   },
+   "missing": {
+    "n": 8,
+    "ok": 8
+   }
+  },
+  "all": {
+   "exact": {
+    "n": 16,
+    "ok": 16
+   },
+   "reworded": {
+    "n": 30,
+    "ok": 4
+   },
+   "correction": {
+    "n": 4,
+    "ok": 4
+   },
+   "rejected": {
+    "n": 4,
+    "ok": 4
+   },
+   "unresolved": {
+    "n": 4,
+    "ok": 4
+   },
+   "missing": {
+    "n": 32,
+    "ok": 24
+   }
+  },
+  "wantedInTop3": "32/58",
+  "precisionPct": 68,
+  "foreignResults": 0,
+  "oldVersionReturned": 0,
+  "msMedian": 16.3,
+  "msP95": 18.9,
+  "wrong": [
+   "dev reworded m1 got nothing (): how do we measure similarity between two pieces of writing",
+   "held reworded m2 got nothing (): what happens when bringing in a file goes wrong again and again",
+   "held reworded m4 got nothing (): why did the overnight load say the storage was busy",
+   "dev reworded m5 got nothing (): how do we handle photographed documents",
+   "held reworded m11 got nothing (): can a reply be given without citing its origin",
+   "dev reworded j3 got nothing (): heating control loses its connection overnight",
+   "held reworded j6 got nothing (): how do we stop the pet from triggering the corridor lamps",
+   "held reworded j5 got nothing (): can I unlock the entrance just by speaking",
+   "held reworded j4 got nothing (): where do we try out new lighting moods",
+   "held reworded j11 got nothing (): what do the window shades do on hot days",
+   "held reworded a1 got a8 (0.50): how long is each recording piece",
+   "dev reworded a3 got nothing (): does anybody sign off the recap before it goes out",
+   "held reworded a4 got a5 (0.33): how does the user know the microphone is on",
+   "dev reworded a5 got nothing (): what do we call people we cannot recognise",
+   "held reworded a6 got nothing (): will colleagues see the hints when I present my desktop",
+   "held reworded a10 got nothing (): format for follow-up tasks",
+   "dev reworded c1 got nothing (): ordering of vacancies",
+   "held reworded c4 got nothing (): when do we give up on an employer that never answers",
+   "held reworded c6 got nothing (): what if the advert does not mention salary",
+   "held reworded c10 got nothing (): does the extension look at web sites by itself",
+   "held missing - got m4 (0.33): resolution of error SYN-9999",
+   "held missing - got m1 (0.33): who pays for the domain name",
+   "held missing - got a1 (0.33): which languages does the assistant translate",
+   "held missing - got a2 (0.50): how is the thermostat fixed",
+   "fresh reworded m2 got nothing (): how often do we try a broken import again",
+   "fresh reworded j6 got nothing (): what keeps the cat from turning on lamps",
+   "fresh reworded j5 got nothing (): is speech enough to get into the house",
+   "fresh reworded a6 got nothing (): can other people on the call see the suggested answers",
+   "fresh reworded c6 got nothing (): why are some adverts pushed down the list",
+   "fresh reworded c4 got nothing (): no response for three weeks",
+   "fresh missing - got m4 (0.33): what did SYN-1043 turn out to be",
+   "fresh missing - got j2 (0.33): which colour are the kitchen walls",
+   "fresh missing - got a3 (0.50): does the meeting summary include photos",
+   "fresh missing - got c5 (0.50): which fonts does the cover letter use"
+  ]
+ },
+ "PROJECT_STATE.md, keyword": {
+  "cutoff": 0.26,
+  "held": {
+   "exact": {
+    "n": 9,
+    "ok": 9
+   },
+   "reworded": {
+    "n": 14,
+    "ok": 0
+   },
+   "correction": {
+    "n": 3,
+    "ok": 3
+   },
+   "rejected": {
+    "n": 3,
+    "ok": 3
+   },
+   "unresolved": {
+    "n": 3,
+    "ok": 3
+   },
+   "missing": {
+    "n": 16,
+    "ok": 12
+   }
+  },
+  "fresh": {
+   "reworded": {
+    "n": 8,
+    "ok": 2
+   },
+   "missing": {
+    "n": 8,
+    "ok": 4
+   }
+  },
+  "dev": {
+   "exact": {
+    "n": 7,
+    "ok": 7
+   },
+   "reworded": {
+    "n": 8,
+    "ok": 2
+   },
+   "correction": {
+    "n": 1,
+    "ok": 1
+   },
+   "rejected": {
+    "n": 1,
+    "ok": 1
+   },
+   "unresolved": {
+    "n": 1,
+    "ok": 1
+   },
+   "missing": {
+    "n": 8,
+    "ok": 8
+   }
+  },
+  "all": {
+   "exact": {
+    "n": 16,
+    "ok": 16
+   },
+   "reworded": {
+    "n": 30,
+    "ok": 4
+   },
+   "correction": {
+    "n": 4,
+    "ok": 4
+   },
+   "rejected": {
+    "n": 4,
+    "ok": 4
+   },
+   "unresolved": {
+    "n": 4,
+    "ok": 4
+   },
+   "missing": {
+    "n": 32,
+    "ok": 24
+   }
+  },
+  "wantedInTop3": "32/58",
+  "precisionPct": 70,
+  "foreignResults": 0,
+  "oldVersionReturned": 0,
+  "msMedian": 0.5,
+  "msP95": 0.5,
+  "wrong": [
+   "dev reworded m1 got nothing (): how do we measure similarity between two pieces of writing",
+   "held reworded m2 got nothing (): what happens when bringing in a file goes wrong again and again",
+   "held reworded m4 got nothing (): why did the overnight load say the storage was busy",
+   "dev reworded m5 got nothing (): how do we handle photographed documents",
+   "held reworded m11 got nothing (): can a reply be given without citing its origin",
+   "dev reworded j3 got nothing (): heating control loses its connection overnight",
+   "held reworded j6 got nothing (): how do we stop the pet from triggering the corridor lamps",
+   "held reworded j5 got nothing (): can I unlock the entrance just by speaking",
+   "held reworded j4 got nothing (): where do we try out new lighting moods",
+   "held reworded j11 got nothing (): what do the window shades do on hot days",
+   "held reworded a1 got a8 (0.50): how long is each recording piece",
+   "dev reworded a3 got nothing (): does anybody sign off the recap before it goes out",
+   "held reworded a4 got a5 (0.33): how does the user know the microphone is on",
+   "dev reworded a5 got nothing (): what do we call people we cannot recognise",
+   "held reworded a6 got nothing (): will colleagues see the hints when I present my desktop",
+   "held reworded a10 got nothing (): format for follow-up tasks",
+   "dev reworded c1 got nothing (): ordering of vacancies",
+   "held reworded c4 got nothing (): when do we give up on an employer that never answers",
+   "held reworded c6 got nothing (): what if the advert does not mention salary",
+   "held reworded c10 got nothing (): does the extension look at web sites by itself",
+   "held missing - got m4 (0.33): resolution of error SYN-9999",
+   "held missing - got m11 (0.33): who pays for the domain name",
+   "held missing - got a4 (0.33): which languages does the assistant translate",
+   "held missing - got a2 (0.50): how is the thermostat fixed",
+   "fresh reworded m2 got nothing (): how often do we try a broken import again",
+   "fresh reworded j6 got nothing (): what keeps the cat from turning on lamps",
+   "fresh reworded j5 got nothing (): is speech enough to get into the house",
+   "fresh reworded a6 got nothing (): can other people on the call see the suggested answers",
+   "fresh reworded c6 got nothing (): why are some adverts pushed down the list",
+   "fresh reworded c4 got nothing (): no response for three weeks",
+   "fresh missing - got m4 (0.33): what did SYN-1043 turn out to be",
+   "fresh missing - got j2 (0.33): which colour are the kitchen walls",
+   "fresh missing - got a3 (0.50): does the meeting summary include photos",
+   "fresh missing - got c5 (0.50): which fonts does the cover letter use"
+  ]
+ },
+ "PROJECT_STATE.md + same search": {
+  "cutoff": 0.25,
+  "held": {
+   "exact": {
+    "n": 9,
+    "ok": 9
+   },
+   "reworded": {
+    "n": 14,
+    "ok": 13
+   },
+   "correction": {
+    "n": 3,
+    "ok": 3
+   },
+   "rejected": {
+    "n": 3,
+    "ok": 3
+   },
+   "unresolved": {
+    "n": 3,
+    "ok": 3
+   },
+   "missing": {
+    "n": 16,
+    "ok": 12
+   }
+  },
+  "fresh": {
+   "reworded": {
+    "n": 8,
+    "ok": 8
+   },
+   "missing": {
+    "n": 8,
+    "ok": 2
+   }
+  },
+  "dev": {
+   "exact": {
+    "n": 7,
+    "ok": 7
+   },
+   "reworded": {
+    "n": 8,
+    "ok": 8
+   },
+   "correction": {
+    "n": 1,
+    "ok": 1
+   },
+   "rejected": {
+    "n": 1,
+    "ok": 1
+   },
+   "unresolved": {
+    "n": 1,
+    "ok": 1
+   },
+   "missing": {
+    "n": 8,
+    "ok": 7
+   }
+  },
+  "all": {
+   "exact": {
+    "n": 16,
+    "ok": 16
+   },
+   "reworded": {
+    "n": 30,
+    "ok": 29
+   },
+   "correction": {
+    "n": 4,
+    "ok": 4
+   },
+   "rejected": {
+    "n": 4,
+    "ok": 4
+   },
+   "unresolved": {
+    "n": 4,
+    "ok": 4
+   },
+   "missing": {
+    "n": 32,
+    "ok": 21
+   }
+  },
+  "wantedInTop3": "57/58",
+  "precisionPct": 73,
+  "foreignResults": 0,
+  "oldVersionReturned": 0,
+  "msMedian": 23.8,
+  "msP95": 53.9,
+  "wrong": [
+   "held reworded j4 got j10 (0.27): where do we try out new lighting moods",
+   "held missing - got m10b (0.33): when is the weekly report exported",
+   "dev missing - got j8 (0.36): garage door motor brand",
+   "held missing - got a4 (0.60): which languages does the assistant translate",
+   "held missing - got c3 (0.27): which database does the import worker use",
+   "held missing - got c3 (0.39): how often is the tax form updated",
+   "fresh missing - got j2 (0.28): which colour are the kitchen walls",
+   "fresh missing - got j7 (0.35): how many cameras are installed",
+   "fresh missing - got a1 (0.30): which microphone should be bought",
+   "fresh missing - got a3 (1.03): does the meeting summary include photos",
+   "fresh missing - got c9b (0.65): how many interviews were held last month",
+   "fresh missing - got c5 (1.20): which fonts does the cover letter use"
+  ]
+ },
+ "Claude memory files + same search": {
+  "cutoff": 0.25,
+  "held": {
+   "exact": {
+    "n": 9,
+    "ok": 9
+   },
+   "reworded": {
+    "n": 14,
+    "ok": 13
+   },
+   "correction": {
+    "n": 3,
+    "ok": 3
+   },
+   "rejected": {
+    "n": 3,
+    "ok": 3
+   },
+   "unresolved": {
+    "n": 3,
+    "ok": 3
+   },
+   "missing": {
+    "n": 16,
+    "ok": 5
+   }
+  },
+  "fresh": {
+   "reworded": {
+    "n": 8,
+    "ok": 7
+   },
+   "missing": {
+    "n": 8,
+    "ok": 1
+   }
+  },
+  "dev": {
+   "exact": {
+    "n": 7,
+    "ok": 7
+   },
+   "reworded": {
+    "n": 8,
+    "ok": 7
+   },
+   "correction": {
+    "n": 1,
+    "ok": 1
+   },
+   "rejected": {
+    "n": 1,
+    "ok": 1
+   },
+   "unresolved": {
+    "n": 1,
+    "ok": 1
+   },
+   "missing": {
+    "n": 8,
+    "ok": 3
+   }
+  },
+  "all": {
+   "exact": {
+    "n": 16,
+    "ok": 16
+   },
+   "reworded": {
+    "n": 30,
+    "ok": 27
+   },
+   "correction": {
+    "n": 4,
+    "ok": 4
+   },
+   "rejected": {
+    "n": 4,
+    "ok": 4
+   },
+   "unresolved": {
+    "n": 4,
+    "ok": 4
+   },
+   "missing": {
+    "n": 32,
+    "ok": 9
+   }
+  },
+  "wantedInTop3": "57/58",
+  "precisionPct": 66,
+  "foreignResults": 31,
+  "oldVersionReturned": 0,
+  "msMedian": 118.2,
+  "msP95": 171.4,
+  "wrong": [
+   "held reworded j4 got j10 (0.27): where do we try out new lighting moods",
+   "dev reworded a3 got c9b (0.60): does anybody sign off the recap before it goes out",
+   "dev missing - got j2 (1.76): wake word threshold in the kitchen",
+   "held missing - got c3 (1.94): when is the weekly report exported",
+   "dev missing - got j8 (0.35): garage door motor brand",
+   "held missing - got m2 (0.31): which error did the vacuum robot report",
+   "held missing - got m4 (0.41): kubernetes ingress timeout",
+   "dev missing - got m3 (1.35): how many characters are in a chunk",
+   "held missing - got c9b (0.25): what time does the coffee machine start",
+   "held missing - got c1 (1.88): are job posts ranked by date",
+   "held missing - got a4 (0.59): which languages does the assistant translate",
+   "dev missing - got j1 (1.66): MQTT broker port",
+   "held missing - got j3 (1.20): how is the thermostat fixed",
+   "held missing - got m3 (1.22): which database does the import worker use",
+   "held missing - got m2 (0.29): what is our refund policy",
+   "dev missing - got j5 (1.25): who may open the front door",
+   "held missing - got c3 (0.40): how often is the tax form updated",
+   "held missing - got a2 (1.30): scaling factor of the second monitor",
+   "fresh reworded c6 got m2 (0.32): why are some adverts pushed down the list",
+   "fresh missing - got j3 (1.30): SYN-2077",
+   "fresh missing - got j2 (0.27): which colour are the kitchen walls",
+   "fresh missing - got j7 (0.35): how many cameras are installed",
+   "fresh missing - got j8 (0.36): which microphone should be bought",
+   "fresh missing - got a3 (1.03): does the meeting summary include photos",
+   "fresh missing - got c9b (0.66): how many interviews were held last month",
+   "fresh missing - got c5 (1.20): which fonts does the cover letter use"
+  ]
+ },
+ "Reviewed notes": {
+  "cutoff": 0.25,
+  "held": {
+   "exact": {
+    "n": 9,
+    "ok": 9
+   },
+   "reworded": {
+    "n": 14,
+    "ok": 13
+   },
+   "correction": {
+    "n": 3,
+    "ok": 3
+   },
+   "rejected": {
+    "n": 3,
+    "ok": 3
+   },
+   "unresolved": {
+    "n": 3,
+    "ok": 3
+   },
+   "missing": {
+    "n": 16,
+    "ok": 12
+   }
+  },
+  "fresh": {
+   "reworded": {
+    "n": 8,
+    "ok": 8
+   },
+   "missing": {
+    "n": 8,
+    "ok": 2
+   }
+  },
+  "dev": {
+   "exact": {
+    "n": 7,
+    "ok": 7
+   },
+   "reworded": {
+    "n": 8,
+    "ok": 8
+   },
+   "correction": {
+    "n": 1,
+    "ok": 1
+   },
+   "rejected": {
+    "n": 1,
+    "ok": 1
+   },
+   "unresolved": {
+    "n": 1,
+    "ok": 1
+   },
+   "missing": {
+    "n": 8,
+    "ok": 7
+   }
+  },
+  "all": {
+   "exact": {
+    "n": 16,
+    "ok": 16
+   },
+   "reworded": {
+    "n": 30,
+    "ok": 29
+   },
+   "correction": {
+    "n": 4,
+    "ok": 4
+   },
+   "rejected": {
+    "n": 4,
+    "ok": 4
+   },
+   "unresolved": {
+    "n": 4,
+    "ok": 4
+   },
+   "missing": {
+    "n": 32,
+    "ok": 21
+   }
+  },
+  "wantedInTop3": "57/58",
+  "precisionPct": 73,
+  "foreignResults": 0,
+  "oldVersionReturned": 0,
+  "msMedian": 29.7,
+  "msP95": 41.7,
+  "wrong": [
+   "held reworded j4 got j10 (0.27): where do we try out new lighting moods",
+   "held missing - got m10b (0.34): when is the weekly report exported",
+   "dev missing - got j8 (0.35): garage door motor brand",
+   "held missing - got a4 (0.60): which languages does the assistant translate",
+   "held missing - got c3 (0.27): which database does the import worker use",
+   "held missing - got c3 (0.39): how often is the tax form updated",
+   "fresh missing - got j2 (0.27): which colour are the kitchen walls",
+   "fresh missing - got j7 (0.35): how many cameras are installed",
+   "fresh missing - got a1 (0.30): which microphone should be bought",
+   "fresh missing - got a3 (1.03): does the meeting summary include photos",
+   "fresh missing - got c9b (0.65): how many interviews were held last month",
+   "fresh missing - got c5 (1.20): which fonts does the cover letter use"
+  ]
+ },
+ "cost": {
+  "claudeMemory": {
+   "bytes": 16990,
+   "indexTokensEverySession": 1138,
+   "readAllTokens": 4248
+  },
+  "projectState": {
+   "bytes": 4837,
+   "tokensPerProjectFile": [
+    343,
+    315,
+    286,
+    265
+   ]
+  },
+  "notes": {
+   "bytes": 110592,
+   "tokensPerAnswer": 97
+  }
+ },
+ "trace": {
+  "sampleResult": {
+   "id": "N-863be48a7563",
+   "project": "Mindora",
+   "status": "active",
+   "text": "Note vectors are compared with cosine distance, because scores stay comparable between short and long notes.",
+   "source": {
+    "agent": "claude-code",
+    "session": "synthetic-claude-code-m1",
+    "date": "2026-12-21"
+   },
+   "approved": {
+    "by": "test reviewer",
+    "at": "2026-12-20T21:11:10.537Z"
+   },
+   "supersedes": null,
+   "supersededBy": null,
+   "score": 1.72
+  },
+  "historyOfCorrection": [
+   [
+    "active",
+    "The status page of the import service listens on port 7002 and refreshes every minute."
+   ],
+   [
+    "superseded",
+    "The status page of the import service listens on port 7001 and refreshes every minute."
+   ]
+  ]
+ },
+ "reviewerAskedAboutSimilar": "6/46",
+ "correctionsOfferedOldNote": 4
+}

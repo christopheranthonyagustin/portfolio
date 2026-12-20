@@ -1,5 +1,14 @@
 # Known issues
 
+## Reviewed-notes mode (2026-12-21)
+| Issue | Effect |
+|---|---|
+| The `iii` engine writes to `C:\Users\chris\.iii` on every start; no setting moves it | AgentMemory itself was not run; only its search classes |
+| A same-user program can write the database file directly | The review gate holds only for writes through the service |
+| Abstention | "Nothing found" for 21 of 32 unanswerable questions |
+| Instruction-like text is found by a short phrase list | 1 of 5 test phrases not flagged |
+| Native model runtime is outside Node's permission model | The network guard and file limits do not cover it |
+
 ## Confirmed by test (0.9.38, synthetic data)
 | Issue | Effect |
 |---|---|

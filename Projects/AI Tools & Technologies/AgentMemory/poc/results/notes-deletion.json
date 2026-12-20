@@ -1,0 +1,64 @@
+{
+ "passed": 11,
+ "total": 11,
+ "results": [
+  {
+   "name": "before: words and vectors are in the file",
+   "pass": true
+  },
+  {
+   "name": "forget removes the note and its older version",
+   "pass": true,
+   "got": {
+    "deleted": [
+     "N-0899656d2a2b",
+     "N-47727a685002"
+    ]
+   }
+  },
+  {
+   "name": "search no longer finds the current version",
+   "pass": true
+  },
+  {
+   "name": "search no longer finds the older version",
+   "pass": true
+  },
+  {
+   "name": "get of the deleted note fails",
+   "pass": true
+  },
+  {
+   "name": "other notes are untouched",
+   "pass": true
+  },
+  {
+   "name": "no text or vector bytes left on disk (service running)",
+   "pass": true,
+   "got": {
+    "text": [],
+    "vectors": []
+   }
+  },
+  {
+   "name": "still gone after restart",
+   "pass": true
+  },
+  {
+   "name": "acknowledged deletion survives a forced kill (no bytes)",
+   "pass": true,
+   "got": []
+  },
+  {
+   "name": "acknowledged deletion survives a forced kill (search)",
+   "pass": true
+  },
+  {
+   "name": "database intact",
+   "pass": true,
+   "got": {
+    "integrity_check": "ok"
+   }
+  }
+ ]
+}

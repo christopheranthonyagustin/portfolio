@@ -1,0 +1,14 @@
+// node scripts/notes.mjs  -> starts the reviewed-notes service and prints two fresh keys. Keys are never written to a file.
+// node scripts/notes.mjs review -> asks for the reviewer key and goes through the waiting notes one by one.
+import { spawn } from 'node:child_process'; import { randomBytes } from 'node:crypto'; import { join } from 'node:path'; import { pathToFileURL } from 'node:url'; import { createInterface } from 'node:readline/promises';
+import { POC, CACHE, cleanEnv } from './env.mjs';
+export const flags = [`--permission`, `--allow-addons`, `--allow-fs-read=${join(POC, '*')}`, `--allow-fs-write=${join(CACHE, 'notes-data', '*')}`, `--import=${pathToFileURL(join(POC, 'notes/no-network.mjs')).href}`];
+export function launch({ port = 3811, db = 'notes.db', agent, reviewer, stdio = 'inherit' }) { return spawn(process.execPath, [...flags, join(POC, 'notes/server.mjs')], { cwd: POC, stdio, windowsHide: true, env: { ...cleanEnv('notes'), NOTES_PORT: String(port), NOTES_DB: db, NOTES_AGENT_KEY: agent, NOTES_REVIEWER_KEY: reviewer } }); }
+export const caller = (port, key) => async (path, body = {}) => { const r = await fetch(`http://127.0.0.1:${port}/${path}`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key }, body: JSON.stringify(body) }); return { status: r.status, body: await r.json() }; };
+if (process.argv[1]?.endsWith('notes.mjs')) {
+  if (process.argv[2] !== 'review') { const agent = randomBytes(24).toString('hex'), reviewer = randomBytes(24).toString('hex'); console.log('agent key   ', agent, '\nreviewer key', reviewer, '(keep this one away from agents)'); launch({ agent, reviewer }); }
+  else { if (!process.stdin.isTTY) throw Error('review needs a person at a terminal'); const rl = createInterface({ input: process.stdin, output: process.stdout }); const c = caller(3811, (await rl.question('reviewer key: ')).trim()), who = await rl.question('your name: ');
+    for (const p of (await c('pending')).body.pending ?? []) { console.log(`\n[${p.project}] ${p.status}${p.flagged ? '  !! reads like an instruction' : ''}\n${p.text}\nfrom ${p.source.agent}, ${p.source.session}, ${p.source.date}`); p.similar.forEach((s, i) => console.log(`  similar ${i + 1}: (${s.status}) ${s.text}`));
+      const a = (await rl.question(p.similar.length ? 'number = corrects that note, s = separate note, d = discard, Enter = later: ' : 'a = approve, d = discard, Enter = later: ')).trim().toLowerCase(); const old = p.similar[+a - 1];
+      if (a === 'd') console.log((await c('discard', { proposal: p.id })).body); else if (a === 'a' && !p.similar.length || a === 's' || old) console.log((await c('approve', { proposal: p.id, digest: p.digest, reviewer: who, supersedes: old?.id, separate: a === 's', acceptFlagged: p.flagged && (await rl.question('type DATA to accept it as data: ')) === 'DATA' })).body); } rl.close(); }
+}

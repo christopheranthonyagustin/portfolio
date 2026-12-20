@@ -2,6 +2,9 @@
 
 **Documentation only. Nothing here is implemented or approved.** Mindora was not read, called or changed for this plan. It uses the Phase 1 review and the test results.
 
+## After the reviewed-notes experiment (2026-12-21)
+Nothing here should be built. The experiment found no value that Mindora does not already cover: reviewed `PROJECT_STATE.md` files with meaning-based search matched reviewed notes on every question, and Mindora already indexes those files with its own vector search. Mindora was not used in the test, so how well its search does on this dataset is **not tested**. If agent decisions need more structure later, the smaller step is inside Mindora's own process: keep decisions in the state files (reviewed through Git), with a status per line and the commit as provenance. See [Reviewed notes](Reviewed-Notes-Results.md).
+
 ## Roles
 | Mindora | AgentMemory |
 |---|---|

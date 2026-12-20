@@ -1,0 +1,10 @@
+AGENTMEMORY: CURRENT STATE (2026-12-21). Text file on purpose: Mindora indexes .md files. No secrets here.
+
+PHASE     Finished. Reviewed-notes experiment done. Recommendation REJECT (see Reviewed-Notes-Results.md). Nothing deployed.
+BRANCH    claude/project-thread-qpssqz (the PoC is not on the checkout's current branch; commit without touching the working tree).
+RULES     Synthetic data only. No Mindora, Qdrant, Ollama, n8n; no hooks, MCP or capture; no external AI services.
+          Never start the iii engine (poc/scripts/server.mjs): it writes to C:\Users\chris\.iii. No backups or copies.
+          Runtime files only in poc/.cache (ignored by Git, skipped by Mindora).
+TESTS     node poc/tests/compare.mjs | notes-security.mjs (63/65; 2 known limits) | notes-deletion.mjs (11/11) | notes-crash.mjs | notes-perf.mjs | notes-corrections.mjs (10/10)
+          Models and library: node poc/scripts/install-notes.mjs (needs network once).
+OPEN      None. Reopen only with an engine that stays in its folder and a clear gain over PROJECT_STATE.md with the same search.

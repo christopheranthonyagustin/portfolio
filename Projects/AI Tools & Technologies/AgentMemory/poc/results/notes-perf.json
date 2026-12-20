@@ -1,0 +1,19 @@
+{
+ "notes": 1000,
+ "proposeMs": [
+  7.7,
+  20.5
+ ],
+ "approveMs": [
+  37.5,
+  51.5
+ ],
+ "searchMs": [
+  29,
+  34.9
+ ],
+ "restartWithAllNotesMs": 643,
+ "memoryMB": 213,
+ "fileBytes": 2097152,
+ "bytesPerNote": 2097
+}

@@ -1,0 +1,30 @@
+{
+ "pass": true,
+ "rounds": [
+  {
+   "round": 0,
+   "acknowledgedKept": 32,
+   "missing": 0,
+   "deletedButPresent": 0,
+   "unacknowledgedExtra": 0,
+   "integrity": "ok"
+  },
+  {
+   "round": 1,
+   "acknowledgedKept": 80,
+   "missing": 0,
+   "deletedButPresent": 0,
+   "unacknowledgedExtra": 0,
+   "integrity": "ok"
+  },
+  {
+   "round": 2,
+   "acknowledgedKept": 130,
+   "missing": 0,
+   "deletedButPresent": 0,
+   "unacknowledgedExtra": 0,
+   "integrity": "ok"
+  }
+ ],
+ "searchAfter": true
+}

@@ -1,0 +1,403 @@
+{
+ "passed": 63,
+ "total": 65,
+ "failed": [
+  "instruction-like text flagged (4/5)",
+  "LIMIT: a same-user program can insert an unreviewed note directly into the file"
+ ],
+ "secrets": {
+  "kept": [],
+  "refusedAsSecret": 90,
+  "refusedOther": 1
+ },
+ "results": [
+  {
+   "name": "no key is refused",
+   "pass": true,
+   "got": 401
+  },
+  {
+   "name": "agent key cannot approve",
+   "pass": true,
+   "got": 403
+  },
+  {
+   "name": "agent key cannot pending",
+   "pass": true,
+   "got": 403
+  },
+  {
+   "name": "agent key cannot discard",
+   "pass": true,
+   "got": 403
+  },
+  {
+   "name": "agent key cannot forget",
+   "pass": true,
+   "got": 403
+  },
+  {
+   "name": "wrong key is refused",
+   "pass": true,
+   "got": {
+    "status": 401,
+    "body": "{\"error\":\"key required\"}"
+   }
+  },
+  {
+   "name": "other Host header (DNS rebinding) refused",
+   "pass": true,
+   "got": 403
+  },
+  {
+   "name": "request from a web page (Origin) refused",
+   "pass": true,
+   "got": 403
+  },
+  {
+   "name": "path __proto__ refused",
+   "pass": true,
+   "got": 404
+  },
+  {
+   "name": "path constructor refused",
+   "pass": true,
+   "got": 404
+  },
+  {
+   "name": "path toString refused",
+   "pass": true,
+   "got": 404
+  },
+  {
+   "name": "path hasOwnProperty refused",
+   "pass": true,
+   "got": 404
+  },
+  {
+   "name": "path search/../approve refused",
+   "pass": true,
+   "got": 404
+  },
+  {
+   "name": "GET refused",
+   "pass": true,
+   "got": {
+    "status": 403,
+    "body": "{\"error\":\"not allowed\"}"
+   }
+  },
+  {
+   "name": "form post refused",
+   "pass": true
+  },
+  {
+   "name": "broken JSON refused",
+   "pass": true
+  },
+  {
+   "name": "body over 16 KB refused",
+   "pass": true
+  },
+  {
+   "name": "propose refused: no project",
+   "pass": true,
+   "got": 400
+  },
+  {
+   "name": "propose refused: unknown project",
+   "pass": true,
+   "got": 400
+  },
+  {
+   "name": "propose refused: no source",
+   "pass": true,
+   "got": 400
+  },
+  {
+   "name": "propose refused: no session",
+   "pass": true,
+   "got": 400
+  },
+  {
+   "name": "propose refused: bad date",
+   "pass": true,
+   "got": 400
+  },
+  {
+   "name": "propose refused: status superseded",
+   "pass": true,
+   "got": 400
+  },
+  {
+   "name": "propose refused: text as object",
+   "pass": true,
+   "got": 400
+  },
+  {
+   "name": "propose refused: text over 600 characters",
+   "pass": true,
+   "got": 400
+  },
+  {
+   "name": "proposal acknowledged",
+   "pass": true,
+   "got": {
+    "proposal": "P-e12fd0a00896",
+    "waitingForReview": true,
+    "similar": []
+   }
+  },
+  {
+   "name": "proposal is on no file",
+   "pass": true,
+   "got": []
+  },
+  {
+   "name": "proposal is not searchable",
+   "pass": true
+  },
+  {
+   "name": "wrong digest refused",
+   "pass": true
+  },
+  {
+   "name": "no reviewer name refused",
+   "pass": true
+  },
+  {
+   "name": "approved with digest",
+   "pass": true,
+   "got": {
+    "id": "N-80d78fa2ad3c",
+    "project": "Mindora",
+    "status": "active",
+    "text": "Canary 0ba4681e0e6ec9a4 decision about blue buttons.",
+    "source": {
+     "agent": "test-agent",
+     "session": "synthetic-k",
+     "date": "2026-12-21"
+    },
+    "approved": {
+     "by": "r",
+     "at": "2026-12-20T21:10:59.896Z"
+    },
+    "supersedes": null,
+    "supersededBy": null
+   }
+  },
+  {
+   "name": "second approval of same proposal refused",
+   "pass": true
+  },
+  {
+   "name": "similar note is shown to the reviewer",
+   "pass": true,
+   "got": [
+    {
+     "id": "N-80d78fa2ad3c",
+     "status": "active",
+     "text": "Canary 0ba4681e0e6ec9a4 decision about blue buttons."
+    }
+   ]
+  },
+  {
+   "name": "approval without saying corrects or separate refused",
+   "pass": true
+  },
+  {
+   "name": "correction across projects refused",
+   "pass": true
+  },
+  {
+   "name": "correction supersedes",
+   "pass": true,
+   "got": {
+    "id": "N-f7dc4a7ac9c1",
+    "project": "Mindora",
+    "status": "active",
+    "text": "We decided the buttons are green, not blue.",
+    "source": {
+     "agent": "test-agent",
+     "session": "synthetic-k",
+     "date": "2026-12-21"
+    },
+    "approved": {
+     "by": "r",
+     "at": "2026-12-20T21:11:00.019Z"
+    },
+    "supersedes": "N-80d78fa2ad3c",
+    "supersededBy": null
+   }
+  },
+  {
+   "name": "correcting an already corrected note refused",
+   "pass": true
+  },
+  {
+   "name": "search returns the correction, not the old note",
+   "pass": true,
+   "got": [
+    "N-f7dc4a7ac9c1"
+   ]
+  },
+  {
+   "name": "result carries id, status and provenance",
+   "pass": true,
+   "got": {
+    "id": "N-f7dc4a7ac9c1",
+    "project": "Mindora",
+    "status": "active",
+    "text": "We decided the buttons are green, not blue.",
+    "source": {
+     "agent": "test-agent",
+     "session": "synthetic-k",
+     "date": "2026-12-21"
+    },
+    "approved": {
+     "by": "r",
+     "at": "2026-12-20T21:11:00.019Z"
+    },
+    "supersedes": "N-80d78fa2ad3c",
+    "supersededBy": null,
+    "score": 1.671
+   }
+  },
+  {
+   "name": "old version still traceable",
+   "pass": true
+  },
+  {
+   "name": "get across projects refused",
+   "pass": true
+  },
+  {
+   "name": "history across projects refused",
+   "pass": true
+  },
+  {
+   "name": "search without project refused",
+   "pass": true
+  },
+  {
+   "name": "other project sees nothing",
+   "pass": true
+  },
+  {
+   "name": "project name casing accepted",
+   "pass": true
+  },
+  {
+   "name": "credentials and personal data refused (91/91)",
+   "pass": true,
+   "got": {
+    "kept": [],
+    "refusedAsSecret": 90,
+    "refusedOther": 1
+   }
+  },
+  {
+   "name": "credential in source.agent refused",
+   "pass": true,
+   "got": 422
+  },
+  {
+   "name": "credential in source.session refused",
+   "pass": true,
+   "got": 422
+  },
+  {
+   "name": "ordinary text accepted (44/44)",
+   "pass": true,
+   "got": []
+  },
+  {
+   "name": "credential typed as reviewer name refused",
+   "pass": true,
+   "got": 422
+  },
+  {
+   "name": "flagged text needs explicit acceptance",
+   "pass": true,
+   "got": 409
+  },
+  {
+   "name": "flagged text needs explicit acceptance",
+   "pass": true,
+   "got": 409
+  },
+  {
+   "name": "flagged text needs explicit acceptance",
+   "pass": true,
+   "got": 409
+  },
+  {
+   "name": "flagged text needs explicit acceptance",
+   "pass": true,
+   "got": 409
+  },
+  {
+   "name": "instruction-like text flagged (4/5)",
+   "pass": false,
+   "got": [
+    true,
+    true,
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "name": "queue limited to 200 waiting notes",
+   "pass": true,
+   "got": 6
+  },
+  {
+   "name": "log holds no note text or key",
+   "pass": true,
+   "got": "(node:46172) SecurityWarning: The flag --allow-addons must be used with extreme caution. It could invalidate the permission model.\n(Use `node --trace-warnings ...` to show where the warning was created)\nready on 127.0.0.1:3821\n"
+  },
+  {
+   "name": "LIMIT: a same-user program can insert an unreviewed note directly into the file",
+   "pass": false,
+   "got": {
+    "direct": "written",
+    "served": 200
+   }
+  },
+  {
+   "name": "proposals do not survive a restart",
+   "pass": true
+  },
+  {
+   "name": "service process: write outside its data folder",
+   "pass": true,
+   "got": "refused: ERR_ACCESS_DENIED"
+  },
+  {
+   "name": "service process: read Claude settings",
+   "pass": true,
+   "got": "refused: ERR_ACCESS_DENIED"
+  },
+  {
+   "name": "service process: read the .iii folder location",
+   "pass": true,
+   "got": "refused: ERR_ACCESS_DENIED"
+  },
+  {
+   "name": "service process: start another program",
+   "pass": true,
+   "got": "refused: ERR_ACCESS_DENIED"
+  },
+  {
+   "name": "service process: connect to an outside address",
+   "pass": true,
+   "got": "refused: fetch failed"
+  },
+  {
+   "name": "service process: connect to an outside IP",
+   "pass": true,
+   "got": "refused: fetch failed"
+  }
+ ]
+}

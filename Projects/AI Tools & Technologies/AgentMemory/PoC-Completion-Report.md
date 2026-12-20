@@ -2,6 +2,8 @@
 
 2026-12-20 · AgentMemory 0.9.38 · synthetic data only
 
+> **Superseded on 2026-12-21:** the reviewed-notes experiment ended with REJECT. See [Reviewed notes](Reviewed-Notes-Results.md).
+
 ## Recommendation: CONTINUE RESEARCH
 AgentMemory stores and finds coding memories reliably when the question uses the same words. It is **not safe for real sessions, and not trustworthy enough as a record of current decisions**. It is not ready for a security review, because known weaknesses are still open.
 

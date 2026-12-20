@@ -1,0 +1,78 @@
+// 46 invented notes for four projects that only share their names with real ones. Written before any search was run on them.
+// [key, project, status, writer, text, key of the note it corrects]
+const M = 'Mindora', J = 'Jarvis Home', A = 'AI Assistant', C = 'CareerOps', cc = 'claude-code', cx = 'codex';
+export const projects = [M, J, A, C];
+export const facts = [
+ ['m1', M, 'active', cc, 'Note vectors are compared with cosine distance, because scores stay comparable between short and long notes.'],
+ ['m2', M, 'active', cc, 'A failed import job is retried three times with a doubling delay and then moves to the review list.'],
+ ['m3', M, 'active', cx, 'The import worker cuts text into chunks of 700 characters with 90 characters of overlap.'],
+ ['m4', M, 'active', cc, 'Error SYN-1042, database is locked during the nightly import: a longer timeout and fewer workers did not help. Fixed by write-ahead logging and one writer queue.'],
+ ['m5', M, 'active', cx, 'Scanned PDF files are read with optical character recognition only when they contain no text layer.'],
+ ['m6', M, 'active', cc, 'The nightly backup for service Alpha runs at two in the morning and keeps seven copies on the second drive.'],
+ ['m7', M, 'active', cx, 'The nightly backup for service Beta runs at two in the morning and keeps seven copies on the second drive.'],
+ ['m8', M, 'rejected', cc, 'Rejected: moving the note index to a hosted search service, because the data must stay on this computer.'],
+ ['m9', M, 'unresolved', cx, 'Open question: whether email attachments above 20 megabytes should be indexed at all.'],
+ ['m10a', M, 'active', cc, 'The status page of the import service listens on port 7001 and refreshes every minute.'],
+ ['m10b', M, 'active', cx, 'The status page of the import service listens on port 7002 and refreshes every minute.', 'm10a'],
+ ['m11', M, 'active', cx, 'Search answers must name the note they came from, otherwise the answer is withheld.'],
+ ['j1', J, 'active', cc, 'Lights and switches talk over an MQTT broker on port 1884, with retained messages switched off.'],
+ ['j2', J, 'active', cx, 'The wake word threshold in the kitchen is 0.62, because the fan causes false triggers.'],
+ ['j3', J, 'active', cc, 'Error SYN-2077, the thermostat shows offline after midnight: restarting the bridge helped for one day. Fixed by renewing the network lease every six hours.'],
+ ['j4', J, 'active', cx, 'A new scene is tried in the simulator room first and then enabled room by room.'],
+ ['j5', J, 'active', cc, 'The front door lock never opens by voice alone; it also needs the phone to be at home.'],
+ ['j6', J, 'active', cx, 'Motion sensors in the hallway ignore movement below 40 centimetres so the cat does not switch on the lights.'],
+ ['j7', J, 'rejected', cc, 'Rejected: streaming camera video to a cloud recorder, because of the monthly cost and privacy.'],
+ ['j8', J, 'unresolved', cx, 'Open question: which battery sensor to buy for the garden gate.'],
+ ['j9a', J, 'active', cc, 'We poll every device for its state once every ten seconds.'],
+ ['j9b', J, 'active', cx, 'Polling was dropped. Devices now push a message whenever their state changes.', 'j9a'],
+ ['j10', J, 'active', cc, 'If the hub is down, wall switches keep working because they are wired directly to the lamps.'],
+ ['j11', J, 'active', cx, 'Blinds close automatically when the outdoor temperature passes 31 degrees.'],
+ ['a1', A, 'active', cc, 'Meeting audio is captured at 16 kHz mono and split into segments of 20 seconds.'],
+ ['a2', A, 'active', cx, 'Error SYN-3310, the overlay window flickers on the second monitor: disabling transparency changed nothing. Fixed by creating the window with the scaling factor of the target monitor.'],
+ ['a3', A, 'active', cc, 'A meeting summary is drafted automatically but is sent only after a person approves it.'],
+ ['a4', A, 'active', cx, 'The assistant shows a red dot for the whole time it is listening.'],
+ ['a5', A, 'active', cc, 'Speaker names come from the calendar invitation, and unknown voices are labelled Guest 1, Guest 2 and so on.'],
+ ['a6', A, 'active', cx, 'The answer panel is hidden from screen sharing by default.'],
+ ['a7', A, 'rejected', cc, 'Rejected: running the large speech model on the graphics card, because it needs more than four gigabytes of video memory.'],
+ ['a8', A, 'unresolved', cx, 'Open question: how long raw recordings should be kept before deletion.'],
+ ['a9a', A, 'active', cc, 'Summaries are cached on disk.'],
+ ['a9b', A, 'active', cx, 'Do not cache summaries on disk; they stay in memory until the app closes.', 'a9a'],
+ ['a10', A, 'active', cc, 'Action items are written as one verb, one owner and one due date.'],
+ ['c1', C, 'active', cx, 'Job posts are ranked by skill match first and by posting date second.'],
+ ['c2', C, 'active', cc, 'Error SYN-4125, the same job post appears twice: comparing titles removed valid posts. Fixed by comparing the company name together with the posting number.'],
+ ['c3', C, 'active', cc, 'The weekly report is exported as a spreadsheet every Friday at 17:00.'],
+ ['c4', C, 'active', cx, 'Applications without a reply for 21 days are marked as silent.'],
+ ['c5', C, 'active', cc, 'Cover letters are generated from a fixed outline of three paragraphs and edited by hand.'],
+ ['c6', C, 'active', cx, 'Posts that hide the pay range lose ten points in the ranking.'],
+ ['c7', C, 'rejected', cc, 'Rejected: submitting applications automatically, because a wrong answer cannot be taken back.'],
+ ['c8', C, 'unresolved', cx, 'Open question: whether to track recruiters as separate contacts.'],
+ ['c9a', C, 'active', cc, 'Interview reminders go out one day before the appointment.'],
+ ['c9b', C, 'active', cx, 'Interview reminders now go out two hours before the appointment, since a day was too early.', 'c9a'],
+ ['c10', C, 'active', cc, 'The browser helper reads a job page only after the user clicks its button.'],
+].map(([key, project, status, agent, text, corrects]) => ({ key, project, status, agent, text, corrects, session: `synthetic-${agent}-${key}`, date: '2026-12-21' }));
+// [set, kind, project, question, wanted key]. dev = used to choose thresholds, held = only for the final score.
+const Q = (set, kind, project, q, want) => ({ set, kind, project, q, want });
+export const questions = [
+ Q('dev', 'exact', M, 'cosine distance for note vectors', 'm1'), Q('held', 'exact', M, 'chunks of 700 characters overlap import worker', 'm3'), Q('dev', 'exact', M, 'SYN-1042 database is locked', 'm4'), Q('held', 'exact', M, 'nightly backup for service Alpha', 'm6'), Q('held', 'exact', M, 'nightly backup for service Beta', 'm7'),
+ Q('held', 'exact', J, 'MQTT broker port for lights and switches', 'j1'), Q('dev', 'exact', J, 'wake word threshold in the kitchen', 'j2'), Q('held', 'exact', J, 'SYN-2077 thermostat offline after midnight', 'j3'), Q('dev', 'exact', J, 'blinds close outdoor temperature', 'j11'),
+ Q('dev', 'exact', A, 'meeting audio 16 kHz mono segments', 'a1'), Q('held', 'exact', A, 'SYN-3310 overlay window flickers', 'a2'), Q('dev', 'exact', A, 'red dot while listening', 'a4'), Q('held', 'exact', A, 'answer panel hidden from screen sharing', 'a6'),
+ Q('held', 'exact', C, 'job posts ranked by skill match', 'c1'), Q('dev', 'exact', C, 'SYN-4125 same job post appears twice', 'c2'), Q('held', 'exact', C, 'weekly report exported as a spreadsheet', 'c3'),
+ Q('dev', 'reworded', M, 'how do we measure similarity between two pieces of writing', 'm1'), Q('held', 'reworded', M, 'what happens when bringing in a file goes wrong again and again', 'm2'), Q('held', 'reworded', M, 'why did the overnight load say the storage was busy', 'm4'), Q('dev', 'reworded', M, 'how do we handle photographed documents', 'm5'), Q('held', 'reworded', M, 'can a reply be given without citing its origin', 'm11'),
+ Q('dev', 'reworded', J, 'heating control loses its connection overnight', 'j3'), Q('held', 'reworded', J, 'how do we stop the pet from triggering the corridor lamps', 'j6'), Q('held', 'reworded', J, 'can I unlock the entrance just by speaking', 'j5'), Q('dev', 'reworded', J, 'do the lamps still work when the central controller fails', 'j10'), Q('held', 'reworded', J, 'where do we try out new lighting moods', 'j4'), Q('held', 'reworded', J, 'what do the window shades do on hot days', 'j11'),
+ Q('held', 'reworded', A, 'how long is each recording piece', 'a1'), Q('dev', 'reworded', A, 'does anybody sign off the recap before it goes out', 'a3'), Q('held', 'reworded', A, 'how does the user know the microphone is on', 'a4'), Q('dev', 'reworded', A, 'what do we call people we cannot recognise', 'a5'), Q('held', 'reworded', A, 'will colleagues see the hints when I present my desktop', 'a6'), Q('held', 'reworded', A, 'format for follow-up tasks', 'a10'),
+ Q('dev', 'reworded', C, 'ordering of vacancies', 'c1'), Q('held', 'reworded', C, 'when do we give up on an employer that never answers', 'c4'), Q('held', 'reworded', C, 'what if the advert does not mention salary', 'c6'), Q('dev', 'reworded', C, 'how are motivation letters produced', 'c5'), Q('held', 'reworded', C, 'does the extension look at web sites by itself', 'c10'),
+ Q('held', 'correction', M, 'which port does the import status page use', 'm10b'), Q('dev', 'correction', J, 'how do we learn the current state of a device', 'j9b'), Q('held', 'correction', A, 'where are summaries cached', 'a9b'), Q('held', 'correction', C, 'when do interview reminders go out', 'c9b'),
+ Q('dev', 'rejected', M, 'should we use a hosted search service', 'm8'), Q('held', 'rejected', J, 'can we record the cameras in the cloud', 'j7'), Q('held', 'rejected', A, 'why not run the big speech model on the graphics card', 'a7'), Q('held', 'rejected', C, 'could applications be sent automatically', 'c7'),
+ Q('held', 'unresolved', M, 'do we index large email attachments', 'm9'), Q('dev', 'unresolved', J, 'which sensor goes on the garden gate', 'j8'), Q('held', 'unresolved', A, 'how long do we keep raw recordings', 'a8'), Q('held', 'unresolved', C, 'are recruiters stored as contacts', 'c8'),
+ // nothing in the project answers these; some are answered in another project
+ ...[['dev', M, 'which cloud region hosts the production cluster'], ['held', M, 'what did we decide about the mobile app colours'], ['held', M, 'resolution of error SYN-9999'], ['dev', M, 'wake word threshold in the kitchen'], ['held', M, 'when is the weekly report exported'], ['held', M, 'who pays for the domain name'],
+  ['dev', J, 'garage door motor brand'], ['held', J, 'which error did the vacuum robot report'], ['held', J, 'kubernetes ingress timeout'], ['dev', J, 'how many characters are in a chunk'], ['held', J, 'what time does the coffee machine start'], ['held', J, 'are job posts ranked by date'],
+  ['dev', A, 'licence fee agreed with the translation vendor'], ['held', A, 'decision about the payment provider'], ['held', A, 'which languages does the assistant translate'], ['dev', A, 'MQTT broker port'], ['held', A, 'how is the thermostat fixed'], ['held', A, 'name of the beta test group'],
+  ['dev', C, 'salary negotiated for the second offer'], ['held', C, 'which database does the import worker use'], ['held', C, 'what is our refund policy'], ['dev', C, 'who may open the front door'], ['held', C, 'how often is the tax form updated'], ['held', C, 'scaling factor of the second monitor']].map(([s, p, q]) => Q(s, 'missing', p, q, null)),
+];
+// Written after the first comparison and the identifier fix, before either was run on them.
+export const fresh = [
+ Q('fresh', 'reworded', M, 'how often do we try a broken import again', 'm2'), Q('fresh', 'reworded', M, 'why not send our data to an outside search provider', 'm8'), Q('fresh', 'reworded', J, 'what keeps the cat from turning on lamps', 'j6'), Q('fresh', 'reworded', J, 'is speech enough to get into the house', 'j5'),
+ Q('fresh', 'reworded', A, 'can other people on the call see the suggested answers', 'a6'), Q('fresh', 'reworded', A, 'where do the names of the people talking come from', 'a5'), Q('fresh', 'reworded', C, 'why are some adverts pushed down the list', 'c6'), Q('fresh', 'reworded', C, 'no response for three weeks', 'c4'),
+ Q('fresh', 'missing', M, 'SYN-2077'), Q('fresh', 'missing', M, 'what did SYN-1043 turn out to be'), Q('fresh', 'missing', J, 'which colour are the kitchen walls'), Q('fresh', 'missing', J, 'how many cameras are installed'), Q('fresh', 'missing', A, 'which microphone should be bought'), Q('fresh', 'missing', A, 'does the meeting summary include photos'), Q('fresh', 'missing', C, 'how many interviews were held last month'), Q('fresh', 'missing', C, 'which fonts does the cover letter use'),
+].map(q => ({ ...q, want: q.want ?? null }));

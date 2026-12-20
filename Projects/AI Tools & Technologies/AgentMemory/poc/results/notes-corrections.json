@@ -1,0 +1,55 @@
+{
+ "offered": "10/10",
+ "res": [
+  {
+   "k": "m3",
+   "offered": true,
+   "others": 1
+  },
+  {
+   "k": "m6",
+   "offered": true,
+   "others": 2
+  },
+  {
+   "k": "j2",
+   "offered": true,
+   "others": 1
+  },
+  {
+   "k": "j11",
+   "offered": true,
+   "others": 1
+  },
+  {
+   "k": "a1",
+   "offered": true,
+   "others": 1
+  },
+  {
+   "k": "a4",
+   "offered": true,
+   "others": 1
+  },
+  {
+   "k": "c3",
+   "offered": true,
+   "others": 1
+  },
+  {
+   "k": "c4",
+   "offered": true,
+   "others": 1
+  },
+  {
+   "k": "j5",
+   "offered": true,
+   "others": 1
+  },
+  {
+   "k": "c1",
+   "offered": true,
+   "others": 1
+  }
+ ]
+}
